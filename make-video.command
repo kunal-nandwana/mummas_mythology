@@ -36,7 +36,7 @@ node tools/build.js "$t" || { read -n 1 -s -r -p "Build failed. Press any key to
 echo ""
 echo "How do you want to render?"
 echo "  1. Quick draft only        (half size, no motion blur, a few minutes: check voice, timing and music)"
-echo "  2. Final only              (1080x1920 with motion blur, best quality, slow)"
+echo "  2. Final only              (1080x1920 with motion blur, best quality: about 1-2 hours on an M1)"
 echo "  3. Draft first, then final (recommended)"
 read -p "Type 1, 2 or 3 and press Enter [3]: " mode
 [ -z "$mode" ] && mode=3
@@ -54,8 +54,8 @@ if [ "$mode" = "1" ] || [ "$mode" = "3" ]; then
   fi
 fi
 if [ "$mode" = "2" ]; then
-  echo ""; echo "=== Final: 1080x1920 with motion blur (about 20-40 minutes on an M1; keep the Mac plugged in) ==="
-  node tools/render.js "$t" --blur $EXTRA || { read -n 1 -s -r -p "Render failed. Press any key to close."; exit 1; }
+  echo ""; echo "=== Final: 1080x1920 with motion blur (about 1-2 hours for a 2-minute video on an M1; keep the Mac plugged in and awake) ==="
+  caffeinate -dimsu node tools/render.js "$t" --blur $EXTRA || { read -n 1 -s -r -p "Render failed. Press any key to close."; exit 1; }
 fi
 echo ""
 open "$t"
