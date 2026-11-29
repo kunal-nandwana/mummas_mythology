@@ -2449,7 +2449,8 @@ function VIDEO(cfg){
    Build: node tools/build.js sita-agnipariksha-short-form
    Look: look:'mumma' (rim light, bokeh, motes, diya glow) + depth layers (sky/far/mid/art/near) with parallax in every shot, camera keys, face close-ups
          at the 4 emotional beats (Ram's harsh words, Sita's tears, Sita walking into the fire, Agni bringing her out). Front rig.
-   Eight scenes, each with its own background and its own scene music (music:'scenes'; recipes sa-* in music/scene-library/library.json):
+   SOUND (owner, Nov 2026): this video has NO music and NO sound effects at all (no scene music, no beeps at scene changes, no key-moment sounds): voice only.
+   Eight scenes, each with its own background (the sa-* scene music recipes stay in the library, unused here):
      1 Lanka at dusk after the war (burning ruins, smoke, vanar sena far away)   2 Ram and Sita face to face (cold, tense light)
      3 Sita's sorrow, then calm (dark, still sky)   4 the agni-kund (huge flames, Lakshman building it)   5 divine sky (Brahma, devas, Vishnu + Lakshmi)
      6 Agni Dev lifts Sita out (rays, petals)   7 Ram explains (warm, soft light)   8 Pushpak Vimana over the sea and Ram Setu (golden evening).
@@ -2596,7 +2597,7 @@ const WITHSITA=shots=>shots.map(sh=>{ if(!sh.sita) return sh; const a=sh.art, f=
 VIDEO({
   title:'सीता की अग्निपरीक्षा', format:'short', target:116,
   keywords:['सीता','श्रीराम','रावण','लंका','लक्ष्मण','अग्निदेव','अग्नि','ब्रह्मा','विष्णु','लक्ष्मी','पवित्रता','आँसू','पुष्पक','सेतु','निष्कलंक','संदेह','भरत','सुग्रीव','विभीषण','देवता','दिव्य','कठोर'],
-  look:'mumma', music:'scenes', sfx:true, minShot:2.2, ending:3.2, handheld:.5, captionChars:24,
+  look:'mumma', music:false, sfx:false, transitionSound:'none', minShot:2.2, ending:3.2, handheld:.5, captionChars:24,
   shots:WITHSITA([
     /* ===== scene 1: Lanka at dusk after the war ===== */
     /* 1 — HOOK: a burning banner fills the frame (embers, a shake), then the camera springs back to burning Lanka and the vanar sena far away */
