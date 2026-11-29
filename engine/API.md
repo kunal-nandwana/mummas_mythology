@@ -183,3 +183,10 @@ Verses: shots with `calli` (or a `॥` line) count as chanted. With a recording,
 - **New characters:** **DRAUPADI** (dark-blue saree with gold border, gold jewellery, loose open hair), **DURYODHAN** (tall gold crown, dark red + gold armour and cape, broad; poses `heroic`/`hip`, `props:{front:'gada'}`), **DHARMA** (golden skin, white-gold dhoti, kirita crown, halo, white beard).
 - **`shwan(x,y,s,{flip,walk,up,gold,glow})`** (scenes.js): plain brown village dog seen from the side, facing right. `walk:true` swings the legs, `up:true` raises the head, `gold:true` + `glow:0..1` gives the golden Dharma form with a halo and slow rays. Put it in `front`/`art`/`mid`; it is not a rig character. For moving it use `A('walk:dx:dur:delay', shwan(...))`.
 - Seated look without a sit pose: put the throne back in `art`, the seat front panel in `front`, and stand the character behind it (see shot 24 of `mahaprasthan-short-form/story.js`).
+
+
+## v10 (Sita Agnipariksha video, Nov 2026)
+- **New characters:** **AGNI** (fire-red broad god, flame-orange kirita + halo, saffron aura; put a flame piece behind him), **LAKSHMI** (golden-saffron saree, rose pallu, gold crown, halo, 4 arms with lotuses).
+- **Voice tighten (render.js, default on):** `tools/tighten.js` caps every pause inside `voice.m4a` at `--maxgap 0.25` s (silence = below `--tightdb -35` dB, raised automatically in a noisy room; a breath is kept; 15 ms equal-power cross-fade per cut) BEFORE the picture sync, so shots, captions and scene music follow the tightened voice. `--notighten` = off. Cached as hidden `.voice-tight.wav`; tap-sync and voice-report use the same file (taps belong to it). Test: `node tools/tighten.js --selftest`.
+- **Two music layers:** `--musicvol` = your track in music/ (default 0.5), `--scenemusicvol` = scene library music (default 1, or 0.6 when your track also plays; it also ducks under your track). `--noextmusic`, `--noscenemusic`, `--nomusic`.
+- `make-video.command` asks: 1 draft, 2 final (`--blur`, 1080x1920), 3 draft then final.

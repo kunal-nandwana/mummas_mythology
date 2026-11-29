@@ -4251,6 +4251,308 @@
         "lead": 0.6
       },
       "auto": true
+    },
+    "sa-lanka-dusk": {
+      "mood": "shock",
+      "desc": "Sita Agnipariksha: Lanka at dusk after the war: low drone, slow heavy heartbeat, one lonely minor bansuri",
+      "level": [0.8, 0.7],
+      "pad": {
+        "chords": "deep",
+        "seg": 8,
+        "amp": 0.34
+      },
+      "drums": {
+        "step": 1.6,
+        "pat": [1, 0, 0.5, 0],
+        "amp": 0.3,
+        "f": [-24],
+        "len": 0.7
+      },
+      "melody": {
+        "kind": "flute",
+        "scale": "MIN",
+        "oct": 0,
+        "amp": 0.11,
+        "note": [2.2, 3.6],
+        "rest": [2.4, 4],
+        "phrase": [2, 3],
+        "start": 2,
+        "lead": 0.6
+      }
+    },
+    "sa-harsh": {
+      "mood": "anger",
+      "desc": "Sita Agnipariksha: Ram's harsh words: heavy, tense low drums, dark pad, grinding bowed line",
+      "level": [1, 1.18],
+      "pad": {
+        "chords": "deep",
+        "seg": 6,
+        "amp": 0.4
+      },
+      "drums": {
+        "step": 0.9,
+        "pat": [1, 0, 0, 0.6, 0, 0.4, 0, 0],
+        "amp": 0.42,
+        "f": [-24, -22],
+        "len": 0.6
+      },
+      "melody": {
+        "kind": "bow",
+        "scale": "MIN",
+        "oct": 0,
+        "amp": 0.09,
+        "note": [1.2, 2.2],
+        "rest": [0.6, 1.6],
+        "phrase": [2, 4],
+        "rise": 0.3,
+        "start": 1,
+        "lead": 0.3,
+        "gap": 1
+      },
+      "hit": {
+        "drum": {
+          "f": -24,
+          "amp": 0.6,
+          "len": 1
+        }
+      }
+    },
+    "sa-shock": {
+      "mood": "shock",
+      "desc": "Sita Agnipariksha: Sita hears the words: one low drum + bell, then a hush",
+      "level": [0.95, 0.45],
+      "pad": {
+        "chords": "deep",
+        "seg": 6,
+        "amp": 0.22
+      },
+      "hit": {
+        "drum": {
+          "f": -24,
+          "amp": 0.7,
+          "len": 0.9
+        },
+        "bell": {
+          "f": -12,
+          "amp": 0.2,
+          "len": 4.5
+        }
+      }
+    },
+    "sa-tears": {
+      "mood": "sad",
+      "desc": "Sita Agnipariksha: Sita's tears: soft slow strings, almost nothing else",
+      "level": [0.5, 0.42],
+      "pad": {
+        "chords": "min",
+        "seg": 10,
+        "amp": 0.36
+      },
+      "melody": {
+        "kind": "bow",
+        "scale": "MIN",
+        "oct": 12,
+        "amp": 0.085,
+        "note": [2.8, 4.4],
+        "rest": [1.6, 3],
+        "phrase": [2, 3],
+        "start": 0.6,
+        "lead": 0.8
+      }
+    },
+    "sa-resolve": {
+      "mood": "calm",
+      "desc": "Sita Agnipariksha: Sita calm and resolved: quiet open pad, slow low bansuri, one distant bell",
+      "level": [0.55, 0.72],
+      "pad": {
+        "chords": "open",
+        "seg": 9,
+        "amp": 0.42
+      },
+      "melody": {
+        "kind": "flute",
+        "scale": "MIN",
+        "oct": 0,
+        "amp": 0.12,
+        "note": [2.4, 4],
+        "rest": [2, 3.4],
+        "phrase": [2, 3],
+        "start": 1,
+        "lead": 0.8
+      },
+      "bells": {
+        "every": 9,
+        "notes": [19],
+        "amp": 0.06,
+        "len": 5,
+        "start": 2
+      }
+    },
+    "sa-agni": {
+      "mood": "anger",
+      "desc": "Sita Agnipariksha: the agni-kund: a FIRE SWELL: deep pad rising, drum roll that builds, pulsing low drum, bowed line, bells at the peak",
+      "level": [0.85, 1.4],
+      "pad": {
+        "chords": "deep",
+        "seg": 5,
+        "amp": 0.46
+      },
+      "drums": {
+        "step": 0.6,
+        "pat": [1, 0, 0.4, 0, 0.7, 0, 0.4, 0.3],
+        "amp": 0.34,
+        "f": [-22, -19],
+        "len": 0.5
+      },
+      "roll": {
+        "every": 4.5,
+        "count": 11,
+        "f": -20,
+        "amp": 0.42
+      },
+      "melody": {
+        "kind": "bow",
+        "scale": "MIN",
+        "oct": 12,
+        "amp": 0.1,
+        "note": [0.8, 1.6],
+        "rest": [0.3, 1],
+        "phrase": [3, 5],
+        "rise": 0.5,
+        "start": 1.5,
+        "lead": 0.2,
+        "gap": 1
+      },
+      "bells": {
+        "every": 6,
+        "notes": [12],
+        "amp": 0.07,
+        "len": 4,
+        "start": 3
+      }
+    },
+    "sa-divine": {
+      "mood": "divine",
+      "desc": "Sita Agnipariksha: Brahma and the devas appear: BELLS + a rich CHOIR-like pad + slow harp",
+      "level": [0.78, 0.92],
+      "pad": {
+        "chords": "divine",
+        "seg": 9,
+        "amp": 0.62,
+        "rich": true
+      },
+      "bells": {
+        "every": 2.8,
+        "notes": [24, 12, 19, 24],
+        "amp": 0.13,
+        "len": 5,
+        "start": 0.1
+      },
+      "arp": {
+        "scale": "MAJ",
+        "oct": 12,
+        "pattern": [0, 2, 4, 2, 5, 4],
+        "step": 0.9,
+        "amp": 0.08,
+        "ring": 2.2,
+        "lead": 0.6
+      }
+    },
+    "sa-agni-out": {
+      "mood": "divine",
+      "desc": "Sita Agnipariksha: Agni Dev lifts Sita out: glowing pad, bells, rising harp, hopeful flute",
+      "level": [0.8, 1.12],
+      "pad": {
+        "chords": "divine",
+        "seg": 9,
+        "amp": 0.58,
+        "rich": true
+      },
+      "bells": {
+        "every": 3.2,
+        "notes": [24, 19, 12],
+        "amp": 0.12,
+        "len": 5,
+        "start": 0.2
+      },
+      "arp": {
+        "scale": "MAJ",
+        "oct": 12,
+        "pattern": [0, 1, 2, 3, 4, 5, 6, 7],
+        "step": 0.45,
+        "amp": 0.1,
+        "ring": 2,
+        "lead": 0.5
+      },
+      "melody": {
+        "kind": "flute",
+        "scale": "MAJ",
+        "oct": 12,
+        "amp": 0.15,
+        "note": [1.4, 2.6],
+        "rest": [0.8, 1.8],
+        "phrase": [3, 4],
+        "rise": 0.6,
+        "lead": 1
+      }
+    },
+    "sa-ram-explains": {
+      "mood": "hope",
+      "desc": "Sita Agnipariksha: Ram explains: warm soft light, gentle pad, soft harp, quiet flute",
+      "level": [0.62, 0.75],
+      "pad": {
+        "chords": "maj",
+        "seg": 8,
+        "amp": 0.5,
+        "rich": true
+      },
+      "arp": {
+        "scale": "MAJ",
+        "oct": 12,
+        "pattern": [0, 2, 4, 5, 4, 2],
+        "step": 0.7,
+        "amp": 0.09,
+        "ring": 1.6,
+        "lead": 0.4
+      },
+      "melody": {
+        "kind": "flute",
+        "scale": "MAJ",
+        "oct": 12,
+        "amp": 0.12,
+        "note": [1.8, 3],
+        "rest": [1.4, 3],
+        "phrase": [2, 3],
+        "start": 1,
+        "lead": 0.8
+      }
+    },
+    "sa-pushpak": {
+      "mood": "hope",
+      "desc": "Sita Agnipariksha: Pushpak Vimana over the sea at golden evening: calm bansuri, wide pad, a few soft bells",
+      "level": [0.7, 0.55],
+      "pad": {
+        "chords": "maj",
+        "seg": 10,
+        "amp": 0.46
+      },
+      "melody": {
+        "kind": "flute",
+        "scale": "MAJ",
+        "oct": 12,
+        "amp": 0.19,
+        "note": [1.8, 3.4],
+        "rest": [1.2, 2.8],
+        "phrase": [3, 4],
+        "lead": 0.5
+      },
+      "bells": {
+        "every": 7,
+        "notes": [24, 19],
+        "amp": 0.06,
+        "len": 5,
+        "start": 1
+      }
     }
   }
 }

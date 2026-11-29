@@ -2,7 +2,7 @@
 /* =====================================================================
    VOICE REPORT: measures your recording (pauses, pace, loudness) and shows how the shots line up with it.
    Writes <topic>/voice-report.md. Nothing is changed in your audio.
-     node tools/voice-report.js <topic-folder> [--voice file]
+     node tools/voice-report.js <topic-folder> [--voice file] [--notighten] [--maxgap 0.25]
    It also runs automatically every time you make a video with your voice (render.js / make-video.command).
    Paste the report into the Kiro chat if something doesn't line up: it lets Kiro "see" your timing.
    ===================================================================== */
@@ -25,6 +25,15 @@ function findVoice(topic,given){
   for(const d of [DIR, ROOT]){ const f=fs.readdirSync(d).filter(n=>VS.AUDIO_EXT.test(n) && n!==topic+'.mp4' && !/^\./.test(n) && !/-v\d+\.wav$/.test(n))
       .sort((a,b)=>(/^voice/i.test(b)?1:0)-(/^voice/i.test(a)?1:0)); if(f.length) return path.join(d,f[0]); }
   return null; }
+
+/* the recording the whole pipeline works on: your file with every pause inside it capped at --maxgap (0.25 s), see tools/tighten.js.
+   --notighten = your file as it is. Taps (tap-sync.js) and the report belong to the file this returns, so tap-sync, voice-report and render.js must all call it. */
+function prepareVoice(voice,args,log){
+  const T=require('./tighten'), o=T.optsFromArgs(args||process.argv.slice(2));
+  if(!voice || !o.on) return {file:voice, tightened:false};
+  const r=T.prepare(voice,o,log||console.log);
+  if(!r.ok){ (log||console.log)('! could not tighten the recording ('+r.error+'): using it as it is'); return {file:voice, tightened:false}; }
+  return {file:r.file, tightened:true, stats:r.stats, original:voice}; }
 
 /* how long each narration shot should take in the voice, in seconds at the plan pace (the sync fit shares the real recording out by these).
    Normal lines: by the number of letters. Chanted verses (shot.calli, or a line containing ॥) are spoken much slower than
@@ -94,7 +103,7 @@ function writeReport(topic,A,extra){
     md+=`\nIf one shot starts at the wrong moment, tell Kiro e.g. "shot 7 should start at 0:31.8" (Kiro adds \`rec:'0:31.8'\` to that shot).\n\n## Your pauses\n\n${sync.pauses.slice(0,120).map(p=>`${mmss(p.s)} (${p.len.toFixed(2)} s)`).join(' · ')||'none'}\n`; }
   fs.writeFileSync(out,md); return out; }
 
-module.exports={loadPlan, findVoice, analyse, writeReport, textWeights, chantLearned, syncInputs};
+module.exports={loadPlan, findVoice, prepareVoice, analyse, writeReport, textWeights, chantLearned, syncInputs};
 
 if(require.main===module){
   const args=process.argv.slice(2), topic=(args.find(a=>!a.startsWith('--'))||'').replace(/\/$/,'');
@@ -103,7 +112,7 @@ if(require.main===module){
   if(spawnSync('ffmpeg',['-version']).status!==0){ console.error('✗ ffmpeg is not installed. Run setup-mac.command first.'); process.exit(1); }
   const voice=findVoice(topic,given);
   if(!voice || !fs.existsSync(voice)){ console.error(`✗ No voice recording found. Put it in ${topic}/ as voice.m4a (m4a, mp3, wav, qta all work).`); process.exit(1); }
-  const A=analyse(topic,voice);
+  const prep=prepareVoice(voice,args), A=analyse(topic,prep.file);
   if(!A.ok){ console.error(`✗ ffmpeg cannot read ${path.basename(voice)} (${A.error}). Export it from your recorder as .m4a or .wav.`); process.exit(1); }
   const f=writeReport(topic,A); console.log('✓ wrote '+path.relative(ROOT,f));
 }
