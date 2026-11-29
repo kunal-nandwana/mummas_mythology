@@ -141,6 +141,10 @@ function VIDEO(cfg){
         /* sscale:at[:dur]  grows from nothing around the group's own (0,0) with a springy overshoot (burst-outs: snakes, sparks, rays) */
         case 'sscale':{ const k=springK((lt-a[0])/(a[1]||.5),.55,11); tr=`scale(${Math.max(0.001,k).toFixed(3)})`; op=lt<a[0]?0:Math.min(1,k*3); break; }
         case 'fadeout':{ op=1-clamp01((lt-a[0])/a[1]); break; }
+        /* blink:period[:offset]  eyelids: shown for 0.13 s once per period (sitaDevi) */
+        case 'blink':{ const u=(((t+(a[1]||0)+ph*0)/a[0])%1+1)%1*a[0]; op=u<0.13?1:0; break; }
+        /* talk:rate  a talking mouth that opens and closes (sitaDevi) */
+        case 'talk':{ op=Math.sin(t*a[0]*6.283+1.7*Math.sin(t*2.3))>0.15?1:0; break; }
         /* draw:at:dur  lines inside (paths with pathLength="1" stroke-dasharray="1") are drawn in; used by famTree/timeline/mapRoute */
         case 'draw':{ const k=easeIO(clamp01((lt-a[0])/a[1])); e.querySelectorAll('[pathLength]').forEach(q=>q.style.strokeDashoffset=(1-k).toFixed(4)); op=k>0?1:0; break; }
         case 'fadein':{ op=clamp01((lt-a[0])/a[1]); break; }

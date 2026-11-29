@@ -79,7 +79,7 @@ const KUND_FAR=()=>`<path d="M-20 820 Q140 780 300 812 Q440 786 560 820 L560 100
   `<g fill="#0e0507" opacity=".95">${[20,64,110,432,478,524].map((x,i)=>`<g transform="translate(${x} ${846+(i%3)*8}) scale(.8)"><circle cx="0" cy="-60" r="14"/><path d="M-22 6 Q-20 -44 0 -48 Q20 -44 22 6Z"/></g>`).join('')}</g>`+banner(24,850,110,'#e0762a')+banner(520,850,100,'#c8442a',true);
 const saKund=(cx,y,w)=>`<path d="M${cx-w/2-30} ${y+40} L${cx+w/2+30} ${y+40} L${cx+w/2+6} ${y+10} L${cx-w/2-6} ${y+10}Z" fill="#2a1612"/><path d="M${cx-w/2-6} ${y+10} L${cx+w/2+6} ${y+10} L${cx+w/2-14} ${y-22} L${cx-w/2+14} ${y-22}Z" fill="#3a1e18"/><path d="M${cx-w/2-30} ${y+40} L${cx+w/2+30} ${y+40}" stroke="#ff9a3a" stroke-width="3" opacity=".6"/><path d="M${cx-w/2-6} ${y+10} L${cx+w/2+6} ${y+10}" stroke="#ff9a3a" stroke-width="3" opacity=".6"/>`;
 const saLogs=(cx,y,w,n,delay,dy)=>{ let o=''; for(let i=0;i<n;i++){ const row=Math.floor(i/3), col=i%3, lx=cx-w*.3+col*w*.3+(row%2)*10, ly=y-12-row*17;
-  o+=A(`rise:${-dy}:.5:${(delay+i*.38).toFixed(2)}`,`<g transform="translate(${r1(lx)} ${r1(ly)}) rotate(${(i%2?-4:3)})"><rect x="-${r1(w*.17)}" y="-8" width="${r1(w*.34)}" height="16" rx="8" fill="#5a3418"/><circle cx="${r1(w*.17)}" cy="0" r="8" fill="#8a5a2a"/></g>`); } return o; };
+  o+=A(`rise:${-dy}:.5:${(delay+i*.38).toFixed(2)}`,`<g transform="translate(${r1(lx)} ${r1(ly)}) rotate(${(i%2?-4:3)})"><rect x="-${r1(w*.17)}" y="-8" width="${r1(w*.34)}" height="16" rx="8" fill="#7a4a22" stroke="#ffb060" stroke-width="1.5"/><rect x="-${r1(w*.15)}" y="-6" width="${r1(w*.3)}" height="4" rx="2" fill="#c88a4a"/><circle cx="${r1(w*.17)}" cy="0" r="8" fill="#c8945a" stroke="#ffb060" stroke-width="1.5"/></g>`); } return o; };
 const KUND_ART=(logsFn)=>`<path d="M-20 880 Q270 856 560 878 L560 1000 L-20 1000Z" fill="#1c0b0a"/>`+saKund(270,812,300)+saGlow(270,830,260,'#ff7a1a',.55)+(logsFn?logsFn():'');
 const KUND_BLAZE=()=>saGlow(270,700,300,'#ff7a1a',.6)+saFlameRow(120,420,812,7,2.6,3)+saFlame(270,812,3.9,4)+A('pulse:3',saGlow(270,560,150,'#ffd27a',.5))+wsparks(110,430,420,820,22,'#ffc860');
 const KUND=(logsFn,blaze)=>({sky:KUND_SKY, far:KUND_FAR, mid:blaze?KUND_BLAZE:()=>'', art:()=>KUND_ART(logsFn), near:()=>saSmoke(960,.4,12,40)+`<path d="M-20 1000 L-20 960 Q80 944 140 976 L170 1000Z" fill="#080304"/><path d="M560 1000 L560 954 Q480 940 430 976 L400 1000Z" fill="#080304"/>`});
@@ -129,17 +129,28 @@ const saPushFront=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})">`+A(
   `<path d="M-224 24 Q-100 76 40 68 Q150 62 226 8" fill="none" stroke="#8a5a14" stroke-width="3" opacity=".6"/></g>`)+`</g>`;
 const saPushpak=(x,y,s)=>({back:saPushBack(x,y,s), front:saPushFront(x,y,s)});
 
+/* ---------- Mata Sita: the hand-drawn sitaDevi() piece (engine/scenes.js), not the jointed rig ----------
+   SD(x,y,s,opts,move): move = {walk:[dx,dur,delay], inAt, inDur, outAt, outDur}. A shot's sita:()=>SD(..) is drawn on top of its art layer (same depth as the actors). */
+const SD=(x,y,s,o,m)=>{ m=m||{}; let g=sitaDevi(x,y,s,o);
+  if(m.walk) g=A(`walk:${m.walk[0]}:${m.walk[1]}:${m.walk[2]||0}`,g);
+  if(m.inAt!==undefined) g=A(`fadein:${m.inAt}:${m.inDur||.7}`,g);
+  if(m.outAt!==undefined) g=A(`fadeout:${m.outAt}:${m.outDur||.7}`,g); return g; };
+/* Agni Dev carries Sita in his arms: she lies across them, eyes closed, then opens them */
+const CARRIED=()=>A('fadein:.5:.7',A('rise:40:.9:.4',`<g transform="rotate(-80 352 684)">${sitaDevi(352,684,.62,{pose:'heart',expr:'serene',eyes:'closed',openAt:3,glow:true,veil:true})}</g>`));
+
 /* ---------- costume tweaks ---------- */
 const SITA_PURE={aura:'gw', halo:[0,-282,40]};        // Sita after the fire: glowing
 const RAM_DIVINE={aura:'gw', halo:[0,-282,50]};       // the memory of his divine form
 const DEVA_B=Object.assign({},{top:'#8ab4ff'}), DEVA_P={top:'#ffb4c0'};
 
 /* ---------- the story ---------- */
+/* every shot's sita:()=>svg is drawn on top of its art layer (same depth as the actors) */
+const WITHSITA=shots=>shots.map(sh=>{ if(!sh.sita) return sh; const a=sh.art, f=sh.sita; return Object.assign({},sh,{art:()=>(a?a():'')+f()}); });
 VIDEO({
   title:'सीता की अग्निपरीक्षा', format:'short', target:116,
   keywords:['सीता','श्रीराम','रावण','लंका','लक्ष्मण','अग्निदेव','अग्नि','ब्रह्मा','विष्णु','लक्ष्मी','पवित्रता','आँसू','पुष्पक','सेतु','निष्कलंक','संदेह','भरत','सुग्रीव','विभीषण','देवता','दिव्य','कठोर'],
   look:'mumma', music:'scenes', sfx:true, minShot:2.2, ending:3.2, handheld:.5, captionChars:24,
-  shots:[
+  shots:WITHSITA([
     /* ===== scene 1: Lanka at dusk after the war ===== */
     /* 1 — HOOK: a burning banner fills the frame (embers, a shake), then the camera springs back to burning Lanka and the vanar sena far away */
     { line:'लंका में रावण के वध के बाद', scene:'sa-lanka-dusk', mood:'anger', fx:'embers', capTop:130, ...LANKA(), shake:[0,.7,2.6],
@@ -151,7 +162,7 @@ VIDEO({
       cam:{keys:[[0,270,660,1.0],[3.4,250,640,1.2]]},
       cast:[
         {c:RAMA, x:140, y:890, s:.94, expr:'calm', acts:[[0,'stand+lookR']]},
-        {c:SITA, x:395, y:896, s:.9, expr:'sad', walk:{from:170,dur:1.8}, acts:[[0,'stand+lookL'],[1.9,'grief',.5]]}] },
+        ], sita:()=>SD(395,896,.92,{pose:'heart',expr:'sad',look:-1},{walk:[170,1.8]}) },
 
     /* ===== scene 2: face to face, cold and tense ===== */
     /* 3 — "harsh words": two-shot, cold light, Ram's hand comes up */
@@ -159,28 +170,28 @@ VIDEO({
       cam:{keys:[[0,270,650,1.0],[3.2,190,630,1.4]]},
       cast:[
         {c:RAMA, x:150, y:890, s:.96, expr:'angry', talk:true, acts:[[0,'stand+lookR'],[1.2,'accuse+lookR',.5]]},
-        {c:SITA, x:390, y:896, s:.92, expr:'sad', acts:[[0,'stand+lookL'],[1.8,'recoil',.5]]}] },
+        ], sita:()=>SD(390,896,.94,{pose:'heart',expr:'sad',look:-1,expr2:[1.8,'surprise']}) },
 
     /* 4 — FACE CLOSE-UP: Ram's harsh words (anger) */
     { line:'उन्होंने कहा कि यह युद्ध उन्होंने माता सीता के लिए नहीं,', scene:'sa-harsh', mood:'anger', tr:'zoom', capTop:130, ...COLD(),
       cam:{keys:[[0,152,628,2.15],[3.6,150,622,2.6]]}, shake:[1.9,.5,2],
       cast:[
         {c:RAMA, x:150, y:890, s:.96, expr:'angry', talk:true, acts:[[0,'accuse+lookR'],[2,'rage+lookR',.4]]},
-        {c:SITA, x:390, y:896, s:.92, expr:'sad', acts:[[0,'recoil+lookL']]}] },
+        ], sita:()=>SD(390,896,.94,{pose:'heart',expr:'sad',look:-1}) },
 
     /* 5 — still on Ram, a low angle rising to his eyes */
     { line:'बल्कि अपने कुल के सम्मान के लिए लड़ा था,', scene:'sa-harsh', mood:'anger', tr:'cut', capTop:130, ...COLD(),
       cam:{keys:[[0,170,760,1.5],[2.8,152,610,2.45]]},
       cast:[
         {c:RAMA, x:150, y:890, s:.96, expr:'angry', talk:true, acts:[[0,'rage+lookR'],[1.6,'accuse+lookR',.4]]},
-        {c:SITA, x:390, y:896, s:.92, expr:'sad', acts:[[0,'recoil+lookL']]}] },
+        ], sita:()=>SD(390,896,.94,{pose:'heart',expr:'sad',look:-1,tears:true}) },
 
     /* 6 — FACE CLOSE-UP: Sita's shock */
     { line:'और रावण के यहाँ रहने के कारण', scene:'sa-shock', mood:'shock', tr:'whip', capTop:130, ...COLD(),
       cam:{keys:[[0,388,650,2.0],[3.0,388,646,2.4]]},
       cast:[
         {c:RAMA, x:150, y:890, s:.96, expr:'angry', acts:[[0,'accuse+lookR']]},
-        {c:SITA, x:390, y:896, s:.92, expr:'surprise', tears:true, acts:[[0,'shock'],[.9,'recoil',.4]]}] },
+        ], sita:()=>SD(390,896,.94,{pose:'open',expr:'surprise',look:-1,expr2:[1.2,'sad'],tears:true}) },
 
     /* 7 — "go wherever you wish": Ram points away; three faint far-off lights; Sita alone and small */
     { line:'वह जहाँ चाहें, भरत, सुग्रीव या विभीषण के पास, जा सकती हैं।', scene:'sa-harsh', mood:'anger', tr:'cut', capTop:130, ...COLD(),
@@ -188,54 +199,54 @@ VIDEO({
       front:WAYS,
       cast:[
         {c:RAMA, x:150, y:890, s:.96, expr:'angry', talk:true, acts:[[0,'accuse+lookR'],[1.4,'point+lookR',.5]]},
-        {c:SITA, x:360, y:896, s:.92, expr:'sad', tears:true, acts:[[0,'recoil+lookL'],[3.0,'grief',.6]]}] },
+        ], sita:()=>SD(360,896,.94,{pose:'heart',expr:'sad',look:-1,tears:true,tilt:-4}) },
 
     /* ===== scene 3: Sita in sorrow, then calm and resolved (dark, still sky) ===== */
     /* 8 — "her heart was deeply hurt" */
     { line:'यह सुनकर माता सीता का मन अत्यंत दुखी हुआ।', scene:'sa-tears', mood:'sad', tr:'dip', capTop:130, ...SOR(),
       cam:{keys:[[0,270,660,1.2],[4.0,270,646,1.55]]},
-      cast:[{c:SITA, x:270, y:900, s:1.0, expr:'sad', acts:[[0,'stand'],[.8,'grief',.7]]}] },
+      cast:[], sita:()=>SD(270,900,1.02,{pose:'heart',expr:'sad',tilt:-5}) },
 
     /* 9 — FACE CLOSE-UP: the tears (iris closes in on her face) */
     { line:'माता के आँखों से आँसू छलक पड़े।', scene:'sa-tears', mood:'sad', tr:'iris', trAt:[270,640], capTop:130, ...SOR(), fx:'dust',
       cam:{keys:[[0,270,640,2.35],[3.2,270,636,2.75]]},
-      cast:[{c:SITA, x:270, y:900, s:1.0, expr:'sad', tears:true, acts:[[0,'weep']]}] },
+      cast:[], sita:()=>SD(270,900,1.02,{pose:'weep',expr:'sad',tears:true}) },
 
     /* 10 — she lifts her head: sorrow turns to resolve */
     { line:'उन्होंने कहा कि भले ही रावण ने उनका अपहरण किया हो,', scene:'sa-resolve', mood:'sad', tr:'dissolve', capTop:130, ...SOR(),
       cam:{keys:[[0,270,640,2.3],[4.0,270,630,2.0]]},
-      cast:[{c:SITA, x:270, y:900, s:1.0, expr:'sad', exprKeys:[[0,'sad'],[2.6,'serene']], tears:true, talk:true, acts:[[0,'weep'],[1.4,'lookUp',.7],[2.4,'stand',.6]]}] },
+      cast:[], sita:()=>SD(270,900,1.02,{pose:'heart',expr:'sad',expr2:[2.6,'serene'],tears:true,talk:true}) },
 
     /* 11 — her love for Ram: hands at her heart, a soft golden light */
     { line:'पर उनका प्रेम हमेशा श्रीराम के लिए ही रहा,', scene:'sa-resolve', mood:'calm', tr:'fade', capTop:130, ...SOR(),
       cam:{keys:[[0,270,700,1.5],[3.4,270,672,1.8]]},
-      front:()=>A('fadein:.8:1.4',saGlow(270,706,90,'#ffd27a',.6)),
-      cast:[{c:SITA, x:270, y:900, s:1.02, expr:'serene', talk:true, acts:[[0,'stand'],[.7,'namaste',.7]]}] },
+      front:()=>A('fadein:.8:1.4',`<ellipse cx="270" cy="640" rx="120" ry="200" fill="url(#gw)" opacity=".35"/>`),
+      cast:[], sita:()=>SD(270,900,1.04,{pose:'namaste',expr:'serene',talk:true,glow:true}) },
 
     /* 12 — "better than living in the doubt of society": Sita small, ringed by the watching crowd */
     { line:'और समाज के संदेह के बीच जीने से बेहतर है', scene:'sa-resolve', mood:'sad', tr:'wipe', capTop:130, ...SOR(),
       cam:{keys:[[0,270,610,1.0],[3.6,270,650,1.2]]},
       front:CROWD, mid:()=>SOR_MID()+saGlow(270,760,200,'#8fa4d8',.35),
-      cast:[{c:SITA, x:270, y:880, s:.8, expr:'calm', talk:true, acts:[[0,'stand'],[1.6,'lookUp',.7]]}] },
+      cast:[], sita:()=>SD(270,880,.82,{pose:'down',expr:'serene',talk:true}) },
 
     /* 13 — FACE CLOSE-UP: resolved; the sky is dark and still, a white light grows behind her */
     { line:'कि वह अपनी पवित्रता सिद्ध करें।', scene:'sa-resolve', mood:'calm', tr:'zoom', capTop:130, ...SOR(),
       mid:()=>SOR_MID()+A('fadein:.4:2.4',saGlow(270,600,230,'#fff0c8',.55)),
       cam:{keys:[[0,270,640,1.7],[3.0,270,622,2.2]]},
-      cast:[{c:SITA, x:270, y:900, s:1.02, expr:'serene', talk:true, acts:[[0,'lookUp'],[1.4,'stand',.5]], aura:'gw'}] },
+      cast:[], sita:()=>SD(270,900,1.04,{pose:'heart',expr:'serene',talk:true,glow:true}) },
 
     /* ===== scene 4: the agni-kund ===== */
     /* 14 — Lakshman builds the kund: logs drop in one by one, Sita watches calmly */
     { line:'उन्होंने लक्ष्मण जी से अग्नि तैयार करने को कहा', scene:'sa-agni', mood:'sad', tr:'dissolve', capTop:130, fx:'embers', ...KUND(()=>saLogs(270,812,300,9,.3,90),false),
-      cam:{keys:[[0,260,660,1.15],[4.2,290,650,1.35]]},
+      cam:{keys:[[0,280,660,1.08],[4.2,285,650,1.22]]},
       cast:[
-        {c:LAKSHMAN, x:105, y:896, s:1.0, expr:'sad', acts:[[0,'carry+lookR'],[1.8,'point+lookR',.5]]},
-        {c:SITA, x:455, y:900, s:.88, expr:'serene', acts:[[0,'namaste+lookL']]}] },
+        {c:LAKSHMAN, x:140, y:896, s:.96, expr:'sad', acts:[[0,'carry+lookR'],[1.8,'point+lookR',.5]]},
+        ], sita:()=>SD(430,900,.9,{pose:'namaste',expr:'serene',look:-1}) },
 
     /* 15 — FACE CLOSE-UP: the fire is lit, Sita calls Agni Dev with folded hands, eyes closed */
     { line:'और अग्निदेव का आह्वान कर', scene:'sa-agni', mood:'anger', tr:'flash', capTop:130, fx:'sparks', ...KUND(()=>saLogs(270,812,300,9,-9,0),true),
       cam:{keys:[[0,270,640,1.7],[3.0,270,622,2.2]]},
-      cast:[{c:SITA, x:270, y:900, s:1.1, expr:'serene', eyes:'closed', talk:true, acts:[[0,'namaste']]}] },
+      cast:[], sita:()=>SD(270,900,1.12,{pose:'namaste',expr:'serene',eyes:'closed',talk:true,glow:true}) },
 
     /* 16 — FACE-OF-THE-STORY MOMENT: Sita walks into the flames and is hidden by them; Lakshman and Ram look away */
     { line:'अग्नि में प्रवेश कर गईं।', scene:'sa-agni', mood:'shock', tr:'cut', capTop:130, fx:'sparks', ...KUND(()=>saLogs(270,812,300,9,-9,0),true),
@@ -245,7 +256,7 @@ VIDEO({
       cast:[
         {c:LAKSHMAN, x:60, y:900, s:.86, expr:'sad', acts:[[0,'grief+lookAway']]},
         {c:RAMA, x:490, y:890, s:.72, expr:'sad', acts:[[0,'bowHead']]},
-        {c:SITA, x:290, y:892, s:.9, expr:'serene', walk:{from:-210,dur:1.9}, acts:[[0,'namaste'],[1.9,'namaste']], exit:{at:2.2, fade:.7}}] },
+        ], sita:()=>SD(290,892,.92,{pose:'namaste',expr:'serene'},{walk:[-210,1.9],outAt:2.2}) },
 
     /* ===== scene 5: the divine sky ===== */
     /* 17 — Brahma and the devas appear in golden light (glow) */
@@ -270,9 +281,9 @@ VIDEO({
       cam:{keys:[[0,270,700,1.1],[4.6,270,640,1.0]]},
       cast:[
         {c:RAMA, x:165, y:896, s:.98, expr:'serene', acts:[[0,'stand']], exit:{at:1.6, fade:.8}},
-        {c:SITA, x:385, y:896, s:.94, expr:'serene', acts:[[0,'stand']], exit:{at:1.6, fade:.8}},
+
         {c:VISHNU, x:165, y:896, s:.98, expr:'serene', enter:{fade:.9, delay:1.5}, acts:[[0,'stand'],[2.4,'bless',.6]]},
-        {c:LAKSHMI, x:385, y:896, s:.94, expr:'serene', enter:{fade:.9, delay:1.7}, acts:[[0,'stand']], props:{front:'lotus'}}] },
+        ], sita:()=>SD(385,896,.96,{pose:'down',expr:'serene'},{outAt:1.6,outDur:.8})+SD(385,896,.96,{lakshmi:true,pose:'bless',expr:'serene'},{inAt:1.7,inDur:.9}) },
 
     /* ===== scene 6: Agni Dev lifts Sita out ===== */
     /* 20 — FACE-LEVEL MOMENT: Agni carries Sita out of the flames, glowing, with rays and petals (flash from the fire) */
@@ -281,14 +292,14 @@ VIDEO({
       cam:{keys:[[0,270,780,1.0],[2.4,270,700,1.3,'spring'],[4.6,270,650,1.45]]},
       cast:[
         {c:AGNI, x:270, y:918, s:1.18, expr:'serene', enter:{fade:.7, delay:.1, rise:60}, acts:[[0,'hold']]},
-        {c:SITA, with:SITA_PURE, x:270, y:930, s:.78, expr:'serene', eyes:'closed', openAt:3, enter:{fade:.7, delay:.5, rise:40}, acts:[[0,'namaste']]}] },
+        ], front:CARRIED },
 
     /* 21 — FACE CLOSE-UP: Sita unharmed and radiant; Agni bears witness */
     { line:'और साक्षी दिया कि वे पूर्णतः निष्कलंक हैं।', scene:'sa-agni-out', mood:'joy', tr:'dissolve', fx:'petals', capTop:130, ...AGNI_BG(),
       cam:{keys:[[0,300,680,1.6],[3.6,282,636,2.1]]},
       cast:[
         {c:AGNI, x:420, y:918, s:1.0, expr:'serene', talk:true, acts:[[0,'bless'],[1.4,'offer',.6]]},
-        {c:SITA, with:SITA_PURE, x:240, y:900, s:1.1, expr:'serene', exprKeys:[[0,'serene'],[1.6,'smile']], acts:[[0,'namaste'],[1.8,'stand',.6]]}] },
+        ], sita:()=>SD(240,900,1.12,{pose:'namaste',expr:'serene',expr2:[1.6,'smile'],glow:true,halo:true}) },
 
     /* ===== scene 7: Ram explains, warm and soft ===== */
     /* 22 — FACE CLOSE-UP: Ram, gentle, "I never doubted you" */
@@ -296,48 +307,48 @@ VIDEO({
       cam:{keys:[[0,270,660,1.2],[1.8,160,628,1.85],[6.0,156,622,2.15]]},
       cast:[
         {c:RAMA, x:150, y:890, s:.96, expr:'serene', talk:true, acts:[[0,'stand+lookR'],[1.8,'explain+lookR',.6]]},
-        {c:SITA, with:SITA_PURE, x:390, y:896, s:.92, expr:'serene', acts:[[0,'stand+lookL']]}] },
+        ], sita:()=>SD(390,896,.94,{pose:'down',expr:'serene',look:-1,glow:true}) },
 
     /* 23 — the three worlds: three soft rings of light above them */
     { line:'वे चाहते थे कि तीनों लोकों के सामने यह सत्य प्रमाणित हो', scene:'sa-ram-explains', mood:'hope', tr:'cut', capTop:130, ...WARM(), far:()=>WARM_FAR()+TRILOKA(),
       cam:{keys:[[0,270,520,1.0],[4.4,270,640,1.12]]},
       cast:[
         {c:RAMA, x:170, y:890, s:.94, expr:'serene', talk:true, acts:[[0,'stand'],[1.2,'explain',.6],[3.0,'lookUp',.6]]},
-        {c:SITA, with:SITA_PURE, x:372, y:896, s:.9, expr:'serene', acts:[[0,'stand+lookL'],[2.6,'lookUp',.6]]}] },
+        ], sita:()=>SD(372,896,.92,{pose:'heart',expr:'serene',look:-1,glow:true}) },
 
     /* 24 — FACE CLOSE-UP: Sita, relieved, a smile through the last tear */
     { line:'ताकि कोई भी उन पर संदेह न कर सके।', scene:'sa-ram-explains', mood:'joy', tr:'dissolve', fx:'petals', capTop:130, ...WARM(),
       cam:{keys:[[0,300,662,1.8],[3.2,296,634,2.3]]},
       cast:[
-        {c:SITA, with:SITA_PURE, x:300, y:900, s:1.08, expr:'serene', exprKeys:[[0,'serene'],[1.4,'smile']], tears:true, acts:[[0,'stand'],[1.6,'namaste',.6]]}] },
+        ], sita:()=>SD(300,900,1.1,{pose:'namaste',expr:'serene',expr2:[1.4,'smile'],tears:true,glow:true}) },
 
     /* ===== scene 8: Pushpak Vimana over the sea and Ram Setu ===== */
     /* 25 — the Pushpak flies over the sea; Ram Setu below in the golden evening */
     { line:'बाद में पुष्पक विमान से लौटते हुए', scene:'sa-pushpak', mood:'hope', tr:'wipe', fx:'petals', capTop:130, ...SEA(),
-      mid:()=>SETU()+saPushpak(300,470,.46).back,
-      front:()=>saPushpak(300,470,.46).front,
-      cam:{keys:[[0,230,680,1.0],[4.0,300,560,1.18]]},
+      mid:SETU, art:()=>A('slide:-120:30:4.4:0',saPushpak(300,560,.62).back),
+      front:()=>A('slide:-120:30:4.4:0',saPushpak(300,560,.62).front),
+      cam:{keys:[[0,250,640,1.0],[4.4,290,560,1.15]]},
       cast:[
-        {c:RAMA, x:285, y:472, s:.27, expr:'serene', acts:[[0,'stand']]},
-        {c:SITA, with:SITA_PURE, x:330, y:474, s:.26, expr:'serene', acts:[[0,'stand']]},
-        {c:LAKSHMAN, x:250, y:474, s:.25, expr:'calm', acts:[[0,'stand']]}] },
+        {c:LAKSHMAN, x:236, y:562, s:.36, expr:'calm', walk:{from:-120,dur:4.4}, acts:[[0,'stand']]},
+        {c:RAMA, x:290, y:560, s:.38, expr:'serene', walk:{from:-120,dur:4.4}, acts:[[0,'stand+lookR']]}],
+      sita:()=>A('slide:-120:30:4.4:0',sitaDevi(345,562,.38,{pose:'down',expr:'serene',look:-1,glow:true})) },
 
     /* 26 — closer on the deck: Ram turns to Sita and points down at the bridge */
     { line:'श्रीराम ने माता सीता को बताया', scene:'sa-pushpak', mood:'joy', tr:'cut', fx:'petals', capTop:130, ...SEA(),
-      mid:()=>SETU()+saPushpak(270,860,.92).back,
+      mid:SETU, art:()=>saPushpak(270,860,.92).back,
       front:()=>saPushpak(270,860,.92).front,
       cam:{keys:[[0,270,700,1.0],[3.4,270,660,1.12]]},
       cast:[
         {c:RAMA, x:190, y:858, s:.8, expr:'serene', talk:true, acts:[[0,'stand+lookR'],[1.0,'point+lookR',.5]]},
-        {c:SITA, with:SITA_PURE, x:350, y:860, s:.78, expr:'smile', acts:[[0,'stand+lookL'],[1.8,'lookDown',.6]]}] },
+        ], sita:()=>SD(350,860,.8,{pose:'heart',expr:'smile',look:-1,glow:true}) },
 
     /* 27 — last picture: the bridge for her; the Pushpak drifts on into the evening, hopeful and peaceful (dip into it, then the natural ending) */
     { line:'कि उन्होंने यह सेतु और रावण का वध उन्हीं के लिए किया था।', scene:'sa-pushpak', mood:'hope', tr:'dip', fx:'petals', capTop:130, ...SEA(),
-      mid:()=>SETU()+A('fadein:0:3',saGlow(220,820,200,'#fff0c0',.5))+saPushpak(270,860,.92).back,
+      mid:()=>SETU()+A('fadein:0:3',saGlow(220,820,200,'#fff0c0',.5)), art:()=>saPushpak(270,860,.92).back,
       front:()=>saPushpak(270,860,.92).front,
       cam:{keys:[[0,270,660,1.35],[3.0,270,640,1.15],[6.2,290,560,1.0]]},
       cast:[
         {c:RAMA, x:190, y:858, s:.8, expr:'serene', talk:true, acts:[[0,'stand+lookR'],[1.2,'explain+lookR',.6]]},
-        {c:SITA, with:SITA_PURE, x:350, y:860, s:.78, expr:'smile', tears:true, acts:[[0,'stand+lookL'],[2.6,'namaste',.6]]}] },
-  ]
+        ], sita:()=>SD(350,860,.8,{pose:'namaste',expr:'smile',look:-1,tears:true,glow:true}) },
+  ])
 });
