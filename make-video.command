@@ -35,28 +35,23 @@ for tool in node ffmpeg; do command -v $tool >/dev/null 2>&1 || { echo "✗ $too
 node tools/build.js "$t" || { read -n 1 -s -r -p "Build failed. Press any key to close."; exit 1; }
 echo ""
 echo "How do you want to render?"
-echo "  1. Quick draft only        (half size, no motion blur, a few minutes: check voice, timing and music)"
-echo "  2. Final only              (1080x1920 with motion blur, best quality: about 1-2 hours on an M1)"
-echo "  3. Draft first, then final (recommended)"
-read -p "Type 1, 2 or 3 and press Enter [3]: " mode
-[ -z "$mode" ] && mode=3
+echo "  1. Final, fast             (1080x1920, no motion blur: about 25-30 min for a 2-minute video)   <- just press Enter"
+echo "  2. Quick draft only        (half size, a few minutes: check voice, timing and music)"
+echo "  3. Final with motion blur  (1080x1920, smoother fast moves, about 4x slower: 1-2 hours)"
+read -p "Type 1, 2 or 3 and press Enter [1]: " mode
+[ -z "$mode" ] && mode=1
 # every pause inside your recording is cut to 0.25 s automatically (--maxgap 0.25). Add --notighten below to keep your pauses.
 # music: your track in music/ (--musicvol 0.5) and the scene music (--scenemusicvol) are two separate layers.
 EXTRA=""
-if [ "$mode" = "1" ] || [ "$mode" = "3" ]; then
-  echo ""; echo "=== Draft (quick) ==="
-  node tools/render.js "$t" --draft $EXTRA || { read -n 1 -s -r -p "Draft failed. Press any key to close."; exit 1; }
-  [ -f "$t/$t-draft.mp4" ] && open "$t/$t-draft.mp4"
-  if [ "$mode" = "3" ]; then
-    echo ""
-    read -p "Watch the draft. Press Enter to make the final video (type n to stop here): " go
-    [ "$go" = "n" ] && mode=1 || mode=2
-  fi
-fi
-if [ "$mode" = "2" ]; then
-  echo ""; echo "=== Final: 1080x1920 with motion blur (about 1-2 hours for a 2-minute video on an M1; keep the Mac plugged in and awake) ==="
-  caffeinate -dimsu node tools/render.js "$t" --blur $EXTRA || { read -n 1 -s -r -p "Render failed. Press any key to close."; exit 1; }
-fi
+case "$mode" in
+  2) echo ""; echo "=== Draft (quick) ==="
+     node tools/render.js "$t" --draft $EXTRA || { read -n 1 -s -r -p "Draft failed. Press any key to close."; exit 1; }
+     [ -f "$t/$t-draft.mp4" ] && open "$t/$t-draft.mp4" ;;
+  3) echo ""; echo "=== Final with motion blur (1-2 hours; keep the Mac plugged in) ==="
+     caffeinate -dimsu node tools/render.js "$t" --blur $EXTRA || { read -n 1 -s -r -p "Render failed. Press any key to close."; exit 1; } ;;
+  *) echo ""; echo "=== Final, fast: 1080x1920 ==="
+     caffeinate -dimsu node tools/render.js "$t" $EXTRA || { read -n 1 -s -r -p "Render failed. Press any key to close."; exit 1; } ;;
+esac
 echo ""
 open "$t"
 if [ -f "$t/voice-report.md" ]; then
