@@ -185,41 +185,23 @@ function voiceFilter(file){ if(opt('raw')) return null; let chain=voiceChain(); 
   let nIn=hasVoice?2:1; const eIn=extFile?nIn++:-1, mIn=sceneFile?nIn++:-1, sIn=sfxFile?nIn++:-1;
   const musicArgs = [...(extFile?['-stream_loop','-1','-i',extFile]:[]), ...(sceneFile?['-i',sceneFile]:[])], sfxArgs = sfxFile ? ['-i',sfxFile] : [];
   const vChain = hasVoice ? [vf, shift<0?`adelay=${Math.round(-shift*1000)}:all=1`:null, 'apad'].filter(Boolean).join(',') : null;
-  const fc=[], bed=[], nDuck=(extFile?1:0)+(sceneFile?1:0), vsL=['vsE','vsS'].slice(0,nDuck);   // one copy of the voice per music layer: the music ducks under it
-  if(hasVoice){
-    const vs=vsL.map(l=>`[${l}]`).join('');
-    if(CINEMA && !opt('raw')){ // dry voice (also drives the music ducking) + reverb tail mixed under it
-      fc.push(`[1:a]${vChain},asplit=${2+nDuck}[vd][vr]${vs}`, `[vr]${hallVerb()}[vw]`, `[vd][vw]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[v]`);
-    } else fc.push(nDuck?`[1:a]${vChain},asplit=${1+nDuck}[v]${vs}`:`[1:a]${vChain}[v]`);
-    bed.push('v'); }
   const fadeEnds=`afade=t=in:d=1.5,afade=t=out:st=${Math.max(0,duration-3.4).toFixed(2)}:d=3.4`;
   let envExpr='1';
   if(extFile && levels && levels.length && !opt('flatmusic')){ const g0=levels[0].g; const terms=[];
     for(let k=1;k<levels.length;k++){ const dg=levels[k].g-levels[k-1].g; if(Math.abs(dg)<0.005) continue; const b=levels[k].start; terms.push(`${dg.toFixed(3)}*min(1,max(0,(t-${(b-0.6).toFixed(2)})/1.2))`); }
     envExpr=`${g0.toFixed(3)}${terms.length?'+'+terms.join('+'):''}`; }
-  if(extFile){ fc.push(`[${eIn}:a]volume='${extVol}*(${envExpr})':eval=frame,${fadeEnds}${sceneFile?',asplit=2[em][emk]':'[em]'}`);
-    // your track tucks under the voice about 6 dB while you speak and swells back in the pauses
-    if(hasVoice){ fc.push('[em][vsE]sidechaincompress=threshold=0.1:ratio=2.5:attack=40:release=900[emd]'); bed.push('emd'); } else bed.push('em'); }
-  if(sceneFile){ fc.push(`[${mIn}:a]volume=${sceneVol},${fadeEnds}[sm]`);
-    // scene music is already levelled per scene: it ducks under the voice, and under your own track so the two layers never clash
-    let sl='sm';
-    if(hasVoice){ fc.push('[sm][vsS]sidechaincompress=threshold=0.035:ratio=2.5:attack=30:release=700[smv]'); sl='smv'; }
-    if(extFile){ fc.push(`[${sl}][emk]sidechaincompress=threshold=0.03:ratio=2.2:attack=80:release=900[smd]`); sl='smd'; }
-    bed.push(sl); }
-  let bedL=null;
-  if(bed.length>=2){ fc.push(`[${bed.join('][')}]amix=inputs=${bed.length}:duration=first:dropout_transition=0:normalize=0[bed]`); bedL='bed'; } else if(bed.length===1) bedL=bed[0];
-  if(sfxFile) fc.push(`[${sIn}:a]aresample=48000,lowpass=f=6000,volume=${sfxVol}[s]`);
-  let audioOut=['-map','0:v'];
-  if(bedL && sfxFile){ fc.push(`[${bedL}][s]amix=inputs=2:duration=first:dropout_transition=0:normalize=0,alimiter=limit=0.89[a]`); }
-  else if(bedL){ fc.push(`[${bedL}]alimiter=limit=0.89[a]`); }
-  else if(sfxFile){ fc.push('[s]anull[a]'); }
-  if(bedL||sfxFile) audioOut=['-filter_complex',fc.join(';'),'-map','0:v','-map','[a]','-c:a','aac','-b:a','192k'];
+  // voice + your track + scene music + sfx (tools/audiograph.js; `node tools/audiograph.js --selftest` checks every combination)
+  const AG=require('./audiograph');
+  const fc=AG.buildGraph({hasVoice, cinema:CINEMA&&!opt('raw'), vChain, verb:hallVerb(), extIn:eIn, sceneIn:mIn, sfxIn:sIn, extVol, envExpr, sceneVol, fadeEnds, sfxVol});
+  if(fc){ const ge=AG.checkGraph(fc); if(ge.length){ console.error('✗ internal audio mix error: '+ge.join('; ')+'\n  Please paste this line into the Kiro chat.'); process.exit(1); } }
+  const audioOut = fc ? ['-filter_complex',fc.join(';'),'-map','0:v','-map','[a]','-c:a','aac','-b:a','192k'] : ['-map','0:v'];
   const ff=spawn('ffmpeg',['-y','-hide_banner','-loglevel','error',
     '-f','image2pipe','-framerate',String(FPS*BLUR),'-c:v','mjpeg','-i','-', ...audioArgs, ...musicArgs, ...sfxArgs, ...audioOut,
     ...(BLUR>1?['-vf',`tmix=frames=${BLUR},trim=start_frame=${BLUR-1},framestep=${BLUR},setpts=N/(${FPS}*TB)`]:[]),
     '-c:v','libx264','-preset',DRAFT?'ultrafast':'veryfast','-crf',DRAFT?'26':'18','-pix_fmt','yuv420p','-r',String(FPS),'-t',D,'-movflags','+faststart', out],{stdio:['pipe','inherit','inherit']});
   ff.stdin.on('error',()=>{});
   const ffDone=new Promise(r=>ff.on('close',code=>r(code)));
+  let ffClosed=false; ffDone.then(code=>{ ffClosed=true; if(code) failure=failure||new Error(`ffmpeg stopped (code ${code}) after frame ${Math.floor(written/BLUR)}: see the ffmpeg message above. Nothing more is drawn.`); });
   const t0=Date.now();
   // time of sub-frame i: output frame f = floor(i/BLUR); sub-frames are spread evenly across the open shutter, centred on the frame time
   const subT=i=>{ if(BLUR===1) return i/FPS; const f=Math.floor(i/BLUR), j=i%BLUR; return Math.max(0,Math.min(duration-0.001,f/FPS+((j+0.5)/BLUR-0.5)*SHUTTER/FPS)); };

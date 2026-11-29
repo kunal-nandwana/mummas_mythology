@@ -403,3 +403,108 @@ function shwan(x,y,s,o){ o=Object.assign({flip:false,walk:false,up:false,gold:fa
     <path d="M-60 -98 C-30 -108 0 -104 20 -100" fill="none" stroke="${dark}" stroke-width="5" opacity=".35" stroke-linecap="round"/>
     ${leg(-62,-60,body,-16,3.2)}${leg(52,-62,body,16,3.2)}
     <path d="M50 -108 C58 -112 62 -104 62 -96" fill="${body}"/>${head}</g>`; }
+
+/* =====================================================================
+   SITA DEVI (Nov 2026): a hand-illustrated, graceful front-facing Mata Sita (not the jointed rig).
+   sitaDevi(x, y, s, opts) -> SVG. (x,y) = between the feet, s = scale (1 = about 370 px tall, like a rig character at s 1).
+   Face centre is at (x, y-322*s), so a face close-up is cam [t, x, y-322*s, 2.2+].
+   opts: pose 'down'|'namaste'|'heart'|'weep'|'open'|'bless'   expr 'serene'|'smile'|'sad'|'surprise'   expr2:[t,'smile'] (changes at t s)
+         eyes:'closed' (+ openAt:t)   tears:true   talk:true|[from,to]   tilt:deg (head)   look:-1|1 (eyes left/right)
+         glow:true (soft golden aura)   halo:true   crown:true (small gold mukut, default) | 'tall'   lakshmi:true (Lakshmi colours + tall crown + halo + lotus)
+         col:{saree,blouse,veil,border}   veil:false
+   Animated by itself: breathing, blinking, earrings + pallu + hair sway, talking mouth, tears. Wrap it in A('fadein:..'), A('walk:..') etc. to move it.
+   ===================================================================== */
+function sitaDevi(x,y,s,o){ o=o||{}; s=s||1;
+  const L=!!o.lakshmi, C=Object.assign(L?{saree:'#e8a21c',sareeD:'#b87410',blouse:'#c8285a',veil:'#f06a9a',border:'#fff0a0',pleat:'#c8840e'}
+                                        :{saree:'#b5142c',sareeD:'#7e0c1e',blouse:'#760c1c',veil:'#c8243c',border:'#f2c457',pleat:'#8e0e22'}, o.col||{});
+  const skin=o.skin||'#edb593', skinD='#c98a68', skinL='#f8d2b4', gold='#f2c457', goldD='#a8741a', hair='#160a08', lip='#c4475a';
+  const crown=o.crown===undefined?(L?'tall':true):o.crown, pose=o.pose||'down';
+  const seg=(a,b,w,col)=>`<path d="M${a[0]} ${a[1]} L${b[0]} ${b[1]}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`;
+  const lerpP=(a,b,t)=>[r1(a[0]+(b[0]-a[0])*t), r1(a[1]+(b[1]-a[1])*t)];
+  /* one arm: shoulder -> elbow -> wrist, slim and smooth, armlet + bangles, a soft hand */
+  const arm=(S,E,Wr,hand)=>{ let g=seg(S,E,11,skinD)+seg(S,E,9.6,skin)+seg(E,Wr,8.6,skinD)+seg(E,Wr,7.4,skin);
+    const am=lerpP(S,E,.42), am2=lerpP(S,E,.5); g+=seg(am,am2,11.5,gold);
+    const b1=lerpP(E,Wr,.78), b2=lerpP(E,Wr,.86), b3=lerpP(E,Wr,.93); g+=seg(b1,b2,9.4,gold)+seg(b2,b3,9.2,C.saree)+seg(b3,Wr,9,gold);
+    return g+(hand||`<ellipse cx="${Wr[0]}" cy="${r1(Wr[1]+6)}" rx="4.6" ry="7" fill="${skin}" stroke="${skinD}" stroke-width=".8"/>`); };
+  const SL=[-31,-284], SR=[31,-284];
+  let back='', front='';
+  const palm=(cx,cy,rot)=>`<g transform="translate(${cx} ${cy}) rotate(${rot||0})"><path d="M-4.6 0 Q-5.6 -9 -2.4 -15 Q0 -17 2.4 -15 Q5.6 -9 4.6 0 Q0 3 -4.6 0Z" fill="${skin}" stroke="${skinD}" stroke-width=".8"/><circle cx="0" cy="-7" r="1.4" fill="#c8303a" opacity=".8"/></g>`;
+  const lotus=(cx,cy,k)=>`<g transform="translate(${cx} ${cy}) scale(${k||1})">${[-26,-13,0,13,26].map(a=>`<path d="M0 0 Q-6 -10 0 -20 Q6 -10 0 0Z" transform="rotate(${a})" fill="${a===0?'#ffd6e2':'#ff9ab8'}" stroke="#fff0f4" stroke-width=".8"/>`).join('')}<circle cx="0" cy="-3" r="2.4" fill="#ffd25e"/></g>`;
+  if(pose==='namaste'){ front+=arm(SL,[-33,-236],[-6,-252],'')+arm(SR,[33,-236],[6,-252],''); front+=`<path d="M-5.4 -246 Q-6.6 -264 0 -276 Q6.6 -264 5.4 -246 Q0 -242 -5.4 -246Z" fill="${skin}" stroke="${skinD}" stroke-width=".9"/><path d="M0 -274 L0 -247" stroke="${skinD}" stroke-width=".8"/>`; }
+  else if(pose==='heart'){ front+=arm(SR,[38,-234],[34,-190])+arm(SL,[-35,-238],[-6,-262],palm(-2,-256,62)); }
+  else if(pose==='weep'){ front+=arm(SL,[-35,-238],[-6,-262],palm(-2,-256,62))+arm(SR,[34,-244],[17,-292],palm(15,-296,-28)); }
+  else if(pose==='open'){ front+=arm(SL,[-44,-238],[-58,-212],palm(-60,-206,-70))+arm(SR,[44,-238],[58,-212],palm(60,-206,70)); }
+  else if(pose==='bless'){ front+=arm(SL,[-40,-240],[-30,-270],palm(-30,-272,8))+arm(SR,[38,-238],[30,-232],'')+lotus(30,-236,1.1); }
+  else { front+=arm(SL,[-40,-236],[-35,-190])+arm(SR,[40,-236],[35,-190]); }
+  /* ---- back: aura, halo, veil, long open hair ---- */
+  if(o.glow||L) back+=A('pulse:1.6',`<ellipse cx="0" cy="-200" rx="150" ry="230" fill="url(#gw)" opacity=".55"/>`);
+  if(o.halo||L) back+=A('spin:60:0:-326',[...Array(16)].map((_,i)=>`<path d="M0 -326 L${r1(Math.cos(i*.3927)*70)} ${r1(-326+Math.sin(i*.3927)*70)} L${r1(Math.cos(i*.3927+.12)*70)} ${r1(-326+Math.sin(i*.3927+.12)*70)}Z" fill="#fff4c8" opacity=".35"/>`).join(''))+`<circle cx="0" cy="-326" r="48" fill="#fff6d0" opacity=".35"/><circle cx="0" cy="-326" r="48" fill="none" stroke="#ffe7a0" stroke-width="2.5"/>`;
+  if(o.veil!==false) back+=A('rock:1.2:.45:0:-340',`<path d="M-30 -338 C-36 -378 36 -378 30 -338 C44 -306 54 -276 60 -238 Q0 -226 -60 -238 C-54 -276 -44 -306 -30 -338Z" fill="${C.veil}" opacity=".93"/><path d="M-60 -238 C-54 -276 -44 -306 -30 -338 C-36 -378 36 -378 30 -338 C44 -306 54 -276 60 -238" fill="none" stroke="${C.border}" stroke-width="2.6"/><path d="M-56 -242 C-50 -278 -40 -306 -27 -336" fill="none" stroke="${C.border}" stroke-width="1" stroke-dasharray="1 4" stroke-linecap="round"/>`);
+  back+=A('rock:1.4:.5:0:-330',`<path d="M-25 -340 C-42 -318 -46 -270 -42 -200 Q-30 -192 -18 -206 L18 -206 Q30 -192 42 -200 C46 -270 42 -318 25 -340Z" fill="${hair}"/><path d="M-36 -300 C-40 -270 -38 -240 -36 -212 M36 -300 C40 -270 38 -240 36 -212" stroke="#3a2016" stroke-width="1.2" fill="none" opacity=".7"/>`);
+  /* ---- body: saree skirt with pleats + gold border, feet with alta + anklets ---- */
+  let body=`<g fill="${skin}"><ellipse cx="-9" cy="1" rx="7" ry="3.4"/><ellipse cx="9" cy="1" rx="7" ry="3.4"/></g><path d="M-16 1 h14 M2 1 h14" stroke="#d0303a" stroke-width="1.6" opacity=".8"/><path d="M-15 -2 h12 M3 -2 h12" stroke="${gold}" stroke-width="1.6"/>`;
+  body+=A('rock:.8:.35:0:-226',`<path d="M-23 -230 Q0 -224 23 -230 C34 -200 37 -160 39 -110 C41 -62 45 -22 50 -2 Q0 6 -50 -2 C-45 -22 -41 -62 -39 -110 C-37 -160 -34 -200 -23 -230Z" fill="${C.saree}"/>`+
+    `<path d="M18 -230 C28 -200 32 -160 34 -110 C36 -62 40 -22 50 -2 Q38 2 28 2 C30 -40 28 -100 22 -160Z" fill="${C.sareeD}" opacity=".45"/>`+
+    [[2,-12],[6,-2],[10,8],[14,18],[18,28]].map(([a,b])=>`<path d="M${a} -224 C${a+2} -160 ${b-4} -60 ${b} 2" stroke="${C.pleat}" stroke-width="1.4" fill="none" opacity=".8"/>`).join('')+
+    [[-6,-30],[0,-14],[6,2]].map(([a,b])=>`<path d="M${a} -224 C${a-2} -160 ${b+4} -60 ${b} 2" stroke="${C.pleat}" stroke-width="1.2" fill="none" opacity=".6"/>`).join('')+
+    `<path d="M-50 -2 Q0 6 50 -2 L49 -14 Q0 -6 -49 -14Z" fill="${C.border}"/><path d="M-49 -16 Q0 -8 49 -16" stroke="${C.border}" stroke-width="1.2" fill="none"/>`+
+    [-40,-28,-16,-4,8,20,32,44].map(px=>`<circle cx="${px}" cy="${r1(-8+Math.abs(px)*.05)}" r="1.6" fill="${C.sareeD}"/>`).join(''));
+  /* midriff, chest, neck, blouse */
+  body+=`<path d="M-22 -258 Q0 -252 22 -258 L23 -228 Q0 -223 -23 -228Z" fill="${skin}"/><path d="M-35 -287 Q-20 -297 -7 -297 L7 -297 Q20 -297 35 -287 L33 -268 L-33 -268Z" fill="${skin}"/>`+
+    `<path d="M-7 -306 L7 -306 L8 -294 Q0 -289 -8 -294Z" fill="${skinD}" opacity=".9"/>`+
+    `<path d="M-35 -287 Q-22 -295 -11 -291 Q0 -277 11 -291 Q22 -295 35 -287 L31 -262 Q16 -254 0 -256 Q-16 -254 -31 -262Z" fill="${C.blouse}"/><path d="M-11 -291 Q0 -277 11 -291" stroke="${C.border}" stroke-width="1.8" fill="none"/><path d="M-31 -262 Q-16 -254 0 -256 Q16 -254 31 -262" stroke="${C.border}" stroke-width="1.6" fill="none"/>`;
+  /* pallu: a wide drape from the left shoulder across the chest and the waist (modest, graceful), gold border on its edge */
+  body+=`<path d="M-21 -298 C2 -282 24 -264 35 -246 L31 -226 Q2 -221 -25 -227 C-31 -250 -35 -270 -37 -288Z" fill="${C.saree}"/>`+
+    `<path d="M-14 -292 C4 -276 20 -258 30 -240 M-26 -270 C-10 -258 8 -242 22 -228 M-30 -248 C-20 -240 -10 -232 -2 -224" stroke="${C.pleat}" stroke-width="1.3" fill="none" opacity=".75"/>`+
+    `<path d="M-21 -298 C2 -282 24 -264 35 -246" stroke="${C.border}" stroke-width="3" fill="none"/><path d="M-19 -293 C2 -278 21 -261 31 -246" stroke="${C.border}" stroke-width=".9" stroke-dasharray="1 4" stroke-linecap="round" fill="none"/>`;
+  const fall=A('rock:1.6:.55:-36:-290',`<path d="M-36 -290 C-52 -268 -58 -220 -57 -150 L-44 -148 C-45 -210 -40 -262 -28 -290Z" fill="${C.saree}"/><path d="M-57 -150 L-44 -148" stroke="${C.border}" stroke-width="3"/><path d="M-36 -290 C-52 -268 -58 -220 -57 -150" stroke="${C.border}" stroke-width="2" fill="none"/>`);
+  /* jewellery on the neck */
+  const neck=`<path d="M-11 -293 Q0 -282 11 -293" stroke="${gold}" stroke-width="2.6" fill="none"/><path d="M-13 -292 Q0 -272 13 -292" stroke="${gold}" stroke-width="1.6" fill="none"/>`+
+    [-8,-4,0,4,8].map(px=>`<circle cx="${px}" cy="${r1(-283+Math.abs(px)*-.6+8*(1-Math.abs(px)/13)*.9)}" r="1.4" fill="#d8283a"/>`).join('')+`<path d="M0 -277 l3 4 -3 5 -3 -5Z" fill="#d8283a" stroke="${gold}" stroke-width="1"/>`;
+  /* ---- head ---- */
+  const face=(ex,closed)=>{ const sad=ex==='sad', sm=ex==='smile', sur=ex==='surprise', bl=sur?-2.2:0;
+    const brow=sg=>sad?`M${sg*16} -334 Q${sg*10} -335.6 ${sg*4.4} -337.6`:`M${sg*16} ${-334+bl} Q${sg*10} ${-338.6+bl} ${sg*4.2} ${-335.6+bl}`;
+    let f=`<path d="${brow(-1)}" stroke="#2a140c" stroke-width="1.35" fill="none" stroke-linecap="round"/><path d="${brow(1)}" stroke="#2a140c" stroke-width="1.35" fill="none" stroke-linecap="round"/>`;
+    const lx=(o.look||0)*1.4;
+    const eye=sg=>{ const cx=sg*9.6; if(closed) return `<path d="M${cx-5.8} -326 Q${cx} -322.4 ${cx+5.8} -326" stroke="#1c0c08" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M${r1(cx-sg*-5.8)} -326 l${sg*2.4} -1.4" stroke="#1c0c08" stroke-width="1.2"/>`;
+      return `<path d="M${cx-5.8} -325.8 Q${cx} ${sur?-333.4:-331.6} ${cx+5.8} -325.8 Q${cx} -321.8 ${cx-5.8} -325.8Z" fill="#fbf6f0"/>`+
+        `<circle cx="${r1(cx+lx)}" cy="-326.2" r="3.1" fill="#4a2814"/><circle cx="${r1(cx+lx)}" cy="-326.2" r="1.7" fill="#140804"/><circle cx="${r1(cx+lx+.9)}" cy="-327.4" r=".95" fill="#fff"/>`+
+        `<path d="M${cx-6.4} -325.6 Q${cx} ${sur?-334.2:-332.4} ${cx+6.4} -325.8" stroke="#1c0c08" stroke-width="1.7" fill="none" stroke-linecap="round"/><path d="M${r1(cx+sg*6.2)} -326.2 l${sg*2.8} -2" stroke="#1c0c08" stroke-width="1.3" stroke-linecap="round"/>`+
+        `<path d="M${cx-5} -323.6 Q${cx} -321.6 ${cx+5} -323.6" stroke="#6a3a28" stroke-width=".7" fill="none" opacity=".7"/>`; };
+    f+=eye(-1)+eye(1);
+    const m = sur?`<ellipse cx="0" cy="-305" rx="2.6" ry="2.8" fill="#7a2030"/><path d="M-3.4 -306.4 Q0 -308.6 3.4 -306.4" stroke="${lip}" stroke-width="1.4" fill="none"/>`
+      : sm?`<path d="M-6 -306.6 Q0 -301.6 6 -306.6 Q0 -304.6 -6 -306.6Z" fill="${lip}"/><path d="M-6 -306.6 Q0 -305.6 6 -306.6" stroke="#8a2a3a" stroke-width=".9" fill="none"/>`
+      : sad?`<path d="M-5 -304.6 Q0 -306.8 5 -304.6 Q0 -303 -5 -304.6Z" fill="${lip}"/><path d="M-4.4 -304.4 Q0 -301.8 4.4 -304.4Z" fill="${lip}" opacity=".85"/>`
+      : `<path d="M-5.2 -305.6 Q-2.6 -307.4 0 -306.3 Q2.6 -307.4 5.2 -305.6 Q0 -304.4 -5.2 -305.6Z" fill="${lip}"/><path d="M-4.8 -305.4 Q0 -301.4 4.8 -305.4Z" fill="${lip}" opacity=".9"/><path d="M-5.4 -305.6 Q0 -304.6 5.4 -305.6" stroke="#8a2a3a" stroke-width=".7" fill="none"/>`;
+    f+=m; return f; };
+  let head=`<path d="M-7 -306 L7 -306 L8 -296 L-8 -296Z" fill="${skin}"/>`+
+    `<path d="M0 -352 C14 -352 22.5 -341 22.5 -327 C22.5 -313 14 -299.5 0 -295 C-14 -299.5 -22.5 -313 -22.5 -327 C-22.5 -341 -14 -352 0 -352Z" fill="${skin}"/>`+
+    `<path d="M14 -348 C22 -342 25 -332 24 -322 C23 -310 16 -300 6 -296 C14 -306 18 -318 18 -330 C18 -338 16 -344 14 -348Z" fill="${skinD}" opacity=".22"/>`+
+    `<ellipse cx="-13.5" cy="-314.5" rx="5" ry="2.8" fill="#ec7a78" opacity=".18"/><ellipse cx="13.5" cy="-314.5" rx="5" ry="2.8" fill="#ec7a78" opacity=".18"/>`+
+    `<path d="M.6 -323 Q2.4 -315 .6 -313 Q-1 -312 -2.8 -313" stroke="${skinD}" stroke-width="1" fill="none" stroke-linecap="round" opacity=".8"/><ellipse cx="-.4" cy="-319" rx="1.1" ry="3" fill="${skinL}" opacity=".6"/>`+
+    `<circle cx="3.2" cy="-312.6" r=".9" fill="#fff4d0"/>`;
+  // expression (with optional change at expr2 time) and blinking / closed eyes
+  const ex=o.expr||'serene', closed=o.eyes==='closed';
+  if(o.expr2) head+=A(`fadeout:${o.expr2[0]}:.35`,face(ex,closed))+A(`fadein:${o.expr2[0]}:.35`,face(o.expr2[1],closed));
+  else if(closed && o.openAt!==undefined) head+=A(`fadeout:${o.openAt}:.3`,face(ex,true))+A(`fadein:${o.openAt}:.3`,face(ex,false));
+  else head+=face(ex,closed);
+  if(!closed||o.openAt!==undefined) head+=A('blink:4.6',`<g fill="${skin}"><path d="M-16 -325.6 Q-9.6 -333.4 -3.4 -325.8 Q-9.6 -321 -16 -325.6Z"/><path d="M16 -325.6 Q9.6 -333.4 3.4 -325.8 Q9.6 -321 16 -325.6Z"/></g><path d="M-15.6 -325.6 Q-9.6 -322 -3.6 -325.6 M15.6 -325.6 Q9.6 -322 3.6 -325.6" stroke="#1c0c08" stroke-width="1.5" fill="none" stroke-linecap="round"/>`);
+  if(o.talk){ const tw=Array.isArray(o.talk)?o.talk:null, mo=`<ellipse cx="0" cy="-304.8" rx="3.6" ry="2.4" fill="#6a1a28"/><path d="M-4.6 -306 Q0 -308 4.6 -306" stroke="${lip}" stroke-width="1.6" fill="none"/><path d="M-3.6 -303 Q0 -301.6 3.6 -303" stroke="${lip}" stroke-width="1.6" fill="none"/>`;
+    head+=tw?A(`fadein:${tw[0]}:.1`,A(`fadeout:${tw[1]}:.2`,A('talk:4.5',mo))):A('talk:4.5',mo); }
+  if(o.tears){ head+=`<path d="M-15 -322 Q-9.6 -320 -4.4 -322" stroke="#cfe6ff" stroke-width="1.2" fill="none" opacity=".8"/><path d="M15 -322 Q9.6 -320 4.4 -322" stroke="#cfe6ff" stroke-width="1.2" fill="none" opacity=".8"/>`+
+    [[-11,0],[11,1.1],[-8,2.2]].map(([tx,ph])=>A(`drift:${tx<0?-1:1}:26:2.6`,`<path d="M${tx} -321 q-1.6 3 0 4.6 q1.6 -1.6 0 -4.6Z" fill="#dff0ff" opacity=".95"/>`)).join('')+
+    `<path d="M-12 -320 Q-13 -312 -12.4 -306" stroke="#dff0ff" stroke-width="1" fill="none" opacity=".55"/><path d="M12 -320 Q13 -312 12.4 -306" stroke="#dff0ff" stroke-width="1" fill="none" opacity=".55"/>`; }
+  /* hair on top (centre parting with sindoor), tikka, bindi, crown, earrings */
+  head+=`<path d="M-25.5 -324 C-28 -350 -14 -363 0 -363 C14 -363 28 -350 25.5 -324 C23 -337 14 -346 2.4 -347.6 L0 -345 L-2.4 -347.6 C-14 -346 -23 -337 -25.5 -324Z" fill="${hair}"/>`+
+    `<path d="M-22 -334 C-18 -344 -10 -348 -3 -348" stroke="#3a2218" stroke-width="1" fill="none"/><path d="M22 -334 C18 -344 10 -348 3 -348" stroke="#3a2218" stroke-width="1" fill="none"/>`+
+    `<path d="M0 -362 L0 -347" stroke="#d81e2e" stroke-width="1.8"/><path d="M0 -356 L0 -346" stroke="${gold}" stroke-width=".8"/><circle cx="0" cy="-344.4" r="2.6" fill="${gold}"/><path d="M0 -342.6 l1.6 2.6 -1.6 2.4 -1.6 -2.4Z" fill="#d81e2e"/>`+
+    `<circle cx="0" cy="-337" r="1.9" fill="#d81e2e"/><circle cx="0" cy="-337" r=".6" fill="#fff0c0"/>`;
+  if(crown){ const tall=crown==='tall'; head+=`<g stroke="${goldD}" stroke-width="1" fill="${gold}"><path d="M-20 -350 Q0 -360 20 -350 L18 -356 Q0 -366 -18 -356Z"/>`+
+      (tall?`<path d="M-14 -358 L-10 -382 L-4 -364 L0 -394 L4 -364 L10 -382 L14 -358 Q0 -366 -14 -358Z"/>`:`<path d="M-11 -359 L-7 -370 L-3 -362 L0 -374 L3 -362 L7 -370 L11 -359 Q0 -364 -11 -359Z"/>`)+`</g>`+
+      `<circle cx="0" cy="${tall?-372:-364}" r="2.2" fill="#d81e2e"/><circle cx="-10" cy="-357" r="1.3" fill="#2ab06a"/><circle cx="10" cy="-357" r="1.3" fill="#2ab06a"/>`+
+      [-15,-7.5,0,7.5,15].map(px=>`<circle cx="${px}" cy="${r1(-352.4-(1-Math.abs(px)/20)*4.4)}" r=".9" fill="#fff6dc"/>`).join(''); }
+  const jh=sg=>A(`rock:9:1.3:${sg*24.6}:-318`,`<g><circle cx="${sg*24.6}" cy="-317" r="1.8" fill="${gold}"/><path d="M${sg*24.6-4.2} -306 Q${sg*24.6} -316 ${sg*24.6+4.2} -306Z" fill="${gold}" stroke="${goldD}" stroke-width=".7"/><g fill="#fff0c8">${[-3,0,3].map(d=>`<circle cx="${sg*24.6+d}" cy="-304.6" r=".9"/>`).join('')}</g></g>`);
+  head+=jh(-1)+jh(1);
+  const headG=`<g transform="rotate(${o.tilt||(pose==='weep'?-7:0)} 0 -298) translate(0 -298) scale(.9) translate(0 298)">${head}</g>`;
+  const upper=A('bob:.7:.2',`${neck}${headG}`);
+  return `<g transform="translate(${r1(x)} ${r1(y)}) scale(${s})"><g transform="translate(0 -298) scale(.93) translate(0 298)">${back}</g>${fall}${body}${upper}${front}</g>`; }
