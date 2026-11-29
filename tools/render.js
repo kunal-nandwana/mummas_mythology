@@ -8,12 +8,18 @@
    Sync:   the silence at the start of your recording (recorder start + 3-2-1 count) is detected
            and cut automatically, so your first word lands on shot 1. Use --offset to nudge
            (+0.3 = voice 0.3 s later, -0.3 = earlier).
+   Tighten: ON by default. Every pause or gap INSIDE your recording is shortened to --maxgap 0.25 s (silence = quieter than --tightdb -35 dB; a noisy room raises that
+           level automatically; a breath is kept; every cut is a 15 ms cross-fade, so no clicks). This happens BEFORE the picture sync, so shot changes, caption words and
+           scene music follow the tightened voice and the video is shorter by the removed time. --notighten = use the recording as it is. Details: tools/tighten.js.
    Voice clean-up: ON by default (made for a Boya BY-M1 lapel mic): rumble cut, hiss/noise reduction, mouth-click removal,
            warmth + presence EQ, de-esser, compressor, loudness -14 LUFS (YouTube), peak limiter.
            --raw = no clean-up.  --denoise 12 = noise reduction in dB (default 12; try 18 for a noisy room, 0 = off).
    Cinema voice (trailer style, default for every video): deep chest, body, clarity, tighter compression and a dark hall reverb (about 1.6 s).
            --nocinema = off, --cinemawet 0.2 = more hall (default 0 = dry voice, no reverb since Nov 27 2026).
-   Music:  YOUR track from the music/ folder (first file, or story.js music:'part-of-file-name'). music:false = none.
+   Music:  two separate layers, each with its own volume: your external track (--musicvol, default 0.5) and the scene music of music:'scenes' / 'score'
+           (--scenemusicvol, default 1, or 0.6 when your track is also playing; it also steps back under your track so they never clash).
+           --noextmusic = no external track, --noscenemusic = no scene music, --nomusic = neither.
+           YOUR track from the music/ folder (first file, or story.js music:'part-of-file-name'). music:false = none.
            'score' = music composed scene by scene (changes with each mood, own volume per scene); 'calm'|'dark'|'bright' = generated loops. --music name / --nomusic / --musicvol 0.5 (default; 0.8 = louder, 0.3 = softer).
            It fades in and out and gets quieter whenever you speak.
            'scenes' = music from the SCENE SOUND LIBRARY (music/scene-library/library.json): each shot's scene:'name' has its own saved
@@ -54,10 +60,13 @@ const LONG=/format\s*:\s*['"]long['"]/.test(fs.readFileSync(path.join(DIR,'story
 const CINEMA=!opt('nocinema');
 // ---- find the voice file ----
 const VS=require('./voicesync'), VR=require('./voice-report');
-const voice=VR.findVoice(topic,opt('voice'));
+let voice=VR.findVoice(topic,opt('voice')), voiceOrig=voice, tight=null;
+// TIGHTEN (default on): every pause inside the recording is capped at --maxgap (0.25 s) BEFORE anything else is measured, so the shot changes,
+// captions and scene music below all follow the tightened voice and the video gets shorter by the same amount (tools/tighten.js). --notighten = off.
+if(voice && fs.existsSync(voice)){ const prep=VR.prepareVoice(voice,args); if(prep.tightened){ voice=prep.file; tight=prep.stats; } }
 let A=null;   // voice analysis: pauses, pace, loudness + the shot timing that follows the voice
 if(voice && fs.existsSync(voice)){ A=VR.analyse(topic,voice);
-  if(!A.ok){ console.error(`✗ ffmpeg cannot read your voice file: ${path.basename(voice)}\n  (${A.error})\n  Tip: in Voice Memos / your recorder, share or export it as .m4a or .wav, put it in the ${topic}/ folder as voice.m4a, and try again.`); process.exit(1); } }
+  if(!A.ok){ console.error(`✗ ffmpeg cannot read your voice file: ${path.basename(voiceOrig)}\n  (${A.error})\n  Tip: in Voice Memos / your recorder, share or export it as .m4a or .wav, put it in the ${topic}/ folder as voice.m4a, and try again.`); process.exit(1); } }
 // ---- where does speech start? (skip recorder start + countdown) ----
 function leadSilence(file){ const r=spawnSync('ffmpeg',['-hide_banner','-i',file,'-af','silencedetect=noise=-38dB:d=0.35','-f','null','-'],{encoding:'utf8'});
   const m=/silence_start: (-?[\d.]+)[\s\S]*?silence_end: ([\d.]+)/.exec(r.stderr||''); return (m && +m[1]<=0.05) ? +m[2] : 0; }
@@ -121,7 +130,7 @@ function voiceFilter(file){ if(opt('raw')) return null; let chain=voiceChain(); 
     const lead=syncStart!==null?syncStart:(A&&A.info&&A.info.silences[0]&&A.info.silences[0].s<=0.08?A.info.silences[0].e:leadSilence(voice)), off=+(opt('offset')||0);
     const first = voiceAt || 0;   // the voice starts when the narration starts (after any opening montage)
     shift = lead - 0.15 - first - off;      // seconds to cut from the start of the recording (negative = add delay)
-    console.log(`♪ voice: ${path.basename(voice)}  (speech starts at ${lead.toFixed(2)}s → aligned to shot 1${first?`, after the ${first.toFixed(1)}s opening`:''}${off?`, offset ${off}s`:''})`);
+    console.log(`♪ voice: ${path.basename(voiceOrig)}${tight?' (tightened)':''}  (speech starts at ${lead.toFixed(2)}s → aligned to shot 1${first?`, after the ${first.toFixed(1)}s opening`:''}${off?`, offset ${off}s`:''})`);
     vf = voiceFilter(voice);
     audioArgs = shift>=0 ? ['-ss',shift.toFixed(3),'-i',voice] : ['-i',voice];
   } else console.log('♪ no voice file found: rendering a silent video (put voice.m4a in the topic folder to add it)');
@@ -131,25 +140,40 @@ function voiceFilter(file){ if(opt('raw')) return null; let chain=voiceChain(); 
   // name contains it; music:false = none; 'calm'|'dark'|'bright' = the generated tracks (tools/make-music.js).
   const MDIR=path.join(ROOT,'music'), GEN={calm:1,dark:1,bright:1};
   const userTracks=fs.existsSync(MDIR)?fs.readdirSync(MDIR).filter(n=>VS.AUDIO_EXT.test(n) && !/-v\d+\.wav$/.test(n) && !/^\./.test(n)).sort():[];
-  const want = opt('nomusic') ? false : (opt('music') && opt('music')!==true ? opt('music') : (music===undefined ? null : music));
-  let musicFile=null, musicName='', scoreMade=false, scenesMode=false;
-  if(want===false){}
-  else if(want==='scenes'){ // scene sound library: each shot's scene has its own saved sound (tools/scene-audio.js)
-    musicFile=path.join(DIR,'.score-temp.wav'); musicName='scene sound library (changes with every scene)'; scoreMade=true; scenesMode=true;
+  // TWO separate music layers (each with its own volume):
+  //   scene layer    = music:'scenes' (scene sound library) or 'score': different music for every scene.   --scenemusicvol  (--noscenemusic = off)
+  //   external layer = YOUR track from music/ (first file, or --music name / music:'name'), 'calm'|'dark'|'bright' = generated.   --musicvol  (--noextmusic = off)
+  // With both, the scene layer is lowered by default and tucked under the external track so they never fight; both duck under your voice.
+  const SCENEKIND=v=>v==='scenes'||v==='score';
+  const optMusic = opt('music') && opt('music')!==true ? opt('music') : null, storyMusic = music===undefined ? null : music;
+  let sceneKind=null, extWant=null;     // extWant: false = none, null = the first track in music/, text = part of a file name
+  if(opt('nomusic')) extWant=false;
+  else if(SCENEKIND(optMusic)||SCENEKIND(storyMusic)){ sceneKind=SCENEKIND(optMusic)?optMusic:storyMusic; extWant=(optMusic&&!SCENEKIND(optMusic))?optMusic:null; if(opt('noextmusic')) extWant=false; }
+  else extWant = optMusic ? optMusic : storyMusic;
+  if(opt('noscenemusic')) sceneKind=null;
+  let sceneFile=null, extFile=null, sceneName='', extName='';
+  if(sceneKind==='scenes'){ // scene sound library: each shot's scene has its own saved sound (tools/scene-audio.js)
+    sceneFile=path.join(DIR,'.score-temp.wav'); sceneName='scene sound library (changes with every scene)';
     const SA=require('./scene-audio'); SA.ensure(levels.map(l=>({scene:l.scene,mood:l.mood}))).forEach(m=>console.log(`   ✚ new scene sound saved to the library: ${m.name} (${m.mood})`));
-    const sc=SA.makeSceneMusic(levels,duration,musicFile);
+    const sc=SA.makeSceneMusic(levels,duration,sceneFile);
     sc.plan.forEach((p,i)=>console.log(`   ♫ scene ${String(i+1).padStart(2)}  ${p.start.toFixed(1).padStart(5)}s  ${p.scene.padEnd(20)} ${p.mood.padEnd(7)} volume ${p.g0.toFixed(2)} → ${p.g1.toFixed(2)}${p.auto?'  (auto-made)':''}`));
     levels.forEach(l=>(l.focus||[]).forEach(f=>console.log(`   ★ ${f.t.toFixed(1).padStart(5)}s  dominant "${f.sound}": music steps back to ${Math.round(f.duck*100)}% for ${f.dur}s`))); }
-  else if(want==='score'){ // a score composed scene by scene from the story's moods (tools/make-score.js)
-    musicFile=path.join(DIR,'.score-temp.wav'); musicName='scene score (changes with every scene)'; scoreMade=true;
-    const plan=require('./make-score').makeScore(levels,duration,musicFile);
+  else if(sceneKind==='score'){ // a score composed scene by scene from the story's moods (tools/make-score.js)
+    sceneFile=path.join(DIR,'.score-temp.wav'); sceneName='scene score (changes with every scene)';
+    const plan=require('./make-score').makeScore(levels,duration,sceneFile);
     plan.forEach((p,i)=>console.log(`   ♫ scene ${String(i+1).padStart(2)}  ${p.start.toFixed(1).padStart(5)}s  ${p.mood.padEnd(7)} volume ${p.g0.toFixed(2)} → ${p.g1.toFixed(2)}`)); }
-  else if(want && GEN[want]){ musicFile=require('./make-music').fileOf(want); musicName=want+' (generated)';
-    if(!fs.existsSync(musicFile)){ try{ require('./make-music').makeTrack(want); }catch(e){ musicFile=null; } } }
-  else { const pick = want ? userTracks.find(n=>n.toLowerCase().includes(String(want).toLowerCase())) : userTracks[0];
-    if(pick){ musicFile=path.join(MDIR,pick); musicName=pick; }
-    else console.log(want ? `♫ no file in music/ matches "${want}": rendering without music` : '♫ no music yet: put a calm track (mp3 / m4a) in the music/ folder. See music/README.md'); }
-  if(musicFile) console.log(`♫ background music: ${musicName}${audioArgs.length?' (dips gently while you speak)':''}`);
+  if(extWant!==false){
+    if(extWant && GEN[extWant]){ extFile=require('./make-music').fileOf(extWant); extName=extWant+' (generated)';
+      if(!fs.existsSync(extFile)){ try{ require('./make-music').makeTrack(extWant); }catch(e){ extFile=null; } } }
+    else { const pick = extWant ? userTracks.find(n=>n.toLowerCase().includes(String(extWant).toLowerCase())) : userTracks[0];
+      if(pick){ extFile=path.join(MDIR,pick); extName=pick; }
+      else if(extWant) console.log(`♫ no file in music/ matches "${extWant}": no external track`);
+      else if(!sceneKind) console.log('♫ no music yet: put a calm track (mp3 / m4a) in the music/ folder. See music/README.md'); } }
+  const hasVoice=audioArgs.length>0;
+  const extVol=+(opt('musicvol')||0.5), svOpt=opt('scenemusicvol'), sceneBase=sceneKind==='score'?0.5:1;
+  const sceneVol = (svOpt!==null&&svOpt!==true&&isFinite(+svOpt)) ? +svOpt : (extFile ? +(sceneBase*0.6).toFixed(2) : (opt('musicvol')&&opt('musicvol')!==true ? +opt('musicvol') : sceneBase));
+  if(sceneFile) console.log(`♫ scene music: ${sceneName}, volume ${sceneVol}${extFile?' (lowered and tucked under your track so they do not clash)':''}${hasVoice?' (dips while you speak)':''}`);
+  if(extFile) console.log(`♫ your music track: ${extName}, volume ${extVol}${hasVoice?' (dips gently while you speak)':''}`);
   // ---- sound effects (whoosh, boom, gong...): made from the story's transitions/hook by tools/sfx.js ----
   let sfxFile=null;
   const sfxVol=+(opt('sfxvol')||0.35);
@@ -157,25 +181,33 @@ function voiceFilter(file){ if(opt('raw')) return null; let chain=voiceChain(); 
     // dominant key-moment sounds ignore the quiet sfx level (they play at ~0.9) and start early so their main hit lands exactly on the picture
     const evs=sfx.map(e=>e.dom?Object.assign({},e,{t:Math.max(0,e.t-(S.IMPACT[e.name]||0)),vol:(e.vol===undefined?1:e.vol)*0.9/sfxVol}):e);
     S.writeWav(sfxFile,S.renderSfx(evs,duration+0.5)); console.log(`♫ sound effects: ${sfx.filter(e=>!e.dom).length} soft (beeps at scene changes ...) + ${sfx.filter(e=>e.dom).length} dominant`); }
-  const hasVoice=audioArgs.length>0, vol=+(opt('musicvol')||(scenesMode?1:0.5)), D=duration.toFixed(2);
-  let nIn=hasVoice?2:1; const mIn=musicFile?nIn++:-1, sIn=sfxFile?nIn++:-1;
-  const musicArgs = musicFile ? (scoreMade ? ['-i',musicFile] : ['-stream_loop','-1','-i',musicFile]) : [], sfxArgs = sfxFile ? ['-i',sfxFile] : [];
+  const D=duration.toFixed(2);
+  let nIn=hasVoice?2:1; const eIn=extFile?nIn++:-1, mIn=sceneFile?nIn++:-1, sIn=sfxFile?nIn++:-1;
+  const musicArgs = [...(extFile?['-stream_loop','-1','-i',extFile]:[]), ...(sceneFile?['-i',sceneFile]:[])], sfxArgs = sfxFile ? ['-i',sfxFile] : [];
   const vChain = hasVoice ? [vf, shift<0?`adelay=${Math.round(-shift*1000)}:all=1`:null, 'apad'].filter(Boolean).join(',') : null;
-  const fc=[], bed=[];
+  const fc=[], bed=[], nDuck=(extFile?1:0)+(sceneFile?1:0), vsL=['vsE','vsS'].slice(0,nDuck);   // one copy of the voice per music layer: the music ducks under it
   if(hasVoice){
+    const vs=vsL.map(l=>`[${l}]`).join('');
     if(CINEMA && !opt('raw')){ // dry voice (also drives the music ducking) + reverb tail mixed under it
-      fc.push(`[1:a]${vChain},asplit=${musicFile?3:2}[vd][vr]${musicFile?'[vs]':''}`, `[vr]${hallVerb()}[vw]`, `[vd][vw]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[v]`);
-    } else fc.push(musicFile?`[1:a]${vChain},asplit=2[v][vs]`:`[1:a]${vChain}[v]`);
+      fc.push(`[1:a]${vChain},asplit=${2+nDuck}[vd][vr]${vs}`, `[vr]${hallVerb()}[vw]`, `[vd][vw]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[v]`);
+    } else fc.push(nDuck?`[1:a]${vChain},asplit=${1+nDuck}[v]${vs}`:`[1:a]${vChain}[v]`);
     bed.push('v'); }
+  const fadeEnds=`afade=t=in:d=1.5,afade=t=out:st=${Math.max(0,duration-3.4).toFixed(2)}:d=3.4`;
   let envExpr='1';
-  if(musicFile && !scoreMade && levels && levels.length && !opt('flatmusic')){ const g0=levels[0].g; const terms=[];
+  if(extFile && levels && levels.length && !opt('flatmusic')){ const g0=levels[0].g; const terms=[];
     for(let k=1;k<levels.length;k++){ const dg=levels[k].g-levels[k-1].g; if(Math.abs(dg)<0.005) continue; const b=levels[k].start; terms.push(`${dg.toFixed(3)}*min(1,max(0,(t-${(b-0.6).toFixed(2)})/1.2))`); }
     envExpr=`${g0.toFixed(3)}${terms.length?'+'+terms.join('+'):''}`; }
-  if(musicFile){ fc.push(`[${mIn}:a]volume='${vol}*(${envExpr})':eval=frame,afade=t=in:d=1.5,afade=t=out:st=${Math.max(0,duration-3.4).toFixed(2)}:d=3.4[m]`);
-    // music tucks under the voice: scene music is already set to a fixed level, so it ducks about 6 dB while you speak and swells back in pauses
-    if(hasVoice){ fc.push(scenesMode?'[m][vs]sidechaincompress=threshold=0.035:ratio=2.5:attack=30:release=700[md]':'[m][vs]sidechaincompress=threshold=0.1:ratio=2.5:attack=40:release=900[md]'); bed.push('md'); } else bed.push('m'); }
+  if(extFile){ fc.push(`[${eIn}:a]volume='${extVol}*(${envExpr})':eval=frame,${fadeEnds}${sceneFile?',asplit=2[em][emk]':'[em]'}`);
+    // your track tucks under the voice about 6 dB while you speak and swells back in the pauses
+    if(hasVoice){ fc.push('[em][vsE]sidechaincompress=threshold=0.1:ratio=2.5:attack=40:release=900[emd]'); bed.push('emd'); } else bed.push('em'); }
+  if(sceneFile){ fc.push(`[${mIn}:a]volume=${sceneVol},${fadeEnds}[sm]`);
+    // scene music is already levelled per scene: it ducks under the voice, and under your own track so the two layers never clash
+    let sl='sm';
+    if(hasVoice){ fc.push('[sm][vsS]sidechaincompress=threshold=0.035:ratio=2.5:attack=30:release=700[smv]'); sl='smv'; }
+    if(extFile){ fc.push(`[${sl}][emk]sidechaincompress=threshold=0.03:ratio=2.2:attack=80:release=900[smd]`); sl='smd'; }
+    bed.push(sl); }
   let bedL=null;
-  if(bed.length===2){ fc.push(`[${bed[0]}][${bed[1]}]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[bed]`); bedL='bed'; } else if(bed.length===1) bedL=bed[0];
+  if(bed.length>=2){ fc.push(`[${bed.join('][')}]amix=inputs=${bed.length}:duration=first:dropout_transition=0:normalize=0[bed]`); bedL='bed'; } else if(bed.length===1) bedL=bed[0];
   if(sfxFile) fc.push(`[${sIn}:a]aresample=48000,lowpass=f=6000,volume=${sfxVol}[s]`);
   let audioOut=['-map','0:v'];
   if(bedL && sfxFile){ fc.push(`[${bedL}][s]amix=inputs=2:duration=first:dropout_transition=0:normalize=0,alimiter=limit=0.89[a]`); }
@@ -210,8 +242,8 @@ function voiceFilter(file){ if(opt('raw')) return null; let chain=voiceChain(); 
   await flush();
   ff.stdin.end(); await Promise.all(pool.map(w=>w.browser.close().catch(()=>{})));
   const code=await ffDone; if(sfxFile) try{ fs.unlinkSync(sfxFile); }catch(e){}
-  if(scoreMade) try{ fs.unlinkSync(musicFile); }catch(e){}
+  if(sceneFile) try{ fs.unlinkSync(sceneFile); }catch(e){}
   if(code){ console.error(`\n✗ ffmpeg failed (code ${code}). Check that the voice file plays, or try again without it.`); process.exit(1); }
-  if(A && A.ok){ const f=VR.writeReport(topic,A,`| Music | ${musicFile?musicName+', volume '+vol+' (dips gently while you speak)':'none (put a track in music/)'} |\n`); console.log(`\n✓ voice report: ${path.relative(ROOT,f)}`); }
+  if(A && A.ok){ const f=VR.writeReport(topic,A,(tight?`| Tightened | ${tight.before.toFixed(1)} s → ${tight.after.toFixed(1)} s: ${tight.nCuts} long pauses cut to at most ${(+opt('maxgap')||0.25)} s (the times below are in the tightened recording) |\n`:'')+`| Scene music | ${sceneFile?sceneName+', volume '+sceneVol:'none'} |\n| Your music track | ${extFile?extName+', volume '+extVol:'none (put a track in music/)'} |\n`); console.log(`\n✓ voice report: ${path.relative(ROOT,f)}`); }
   console.log(`\n✓ ${path.relative(ROOT,out)}  (${(duration).toFixed(1)}s, ${shots.length} shots, ${VW*SCALE}x${VH*SCALE}, rendered in ${((Date.now()-t0)/60000).toFixed(1)} min)`);
 })().catch(e=>{ console.error('✗',e.message); process.exit(1); });

@@ -35,8 +35,10 @@ if(require.main!==module) return;
 
 const topic=(process.argv[2]||'').replace(/\/+$/,'');
 if(!topic||!fs.existsSync(path.join(ROOT,topic,'story.js'))){ console.error('Usage: node tools/tap-sync.js <topic-folder>'); process.exit(1); }
-const voice=VR.findVoice(topic,null);
-if(!voice||!fs.existsSync(voice)){ console.error(`✗ No recording found. Put your voice file in ${topic}/ (or the repo root) first.`); process.exit(1); }
+const voice0=VR.findVoice(topic,null);
+if(!voice0||!fs.existsSync(voice0)){ console.error(`✗ No recording found. Put your voice file in ${topic}/ (or the repo root) first.`); process.exit(1); }
+// you tap along with the TIGHTENED recording (extra pauses removed, same as render.js makes it), so the taps match the video. --notighten = your file as it is.
+const voice=VR.prepareVoice(voice0,process.argv.slice(3)).file;
 const {cfg,plan}=VR.loadPlan(topic), nar=plan.shots.slice(cfg.opening||0);
 // where the shots are now (so "start from shot N" jumps to the right place)
 let now=null; try{ const A=VR.analyse(topic,voice); if(A.ok&&A.sync) now=A.sync.cuts.slice(0,nar.length).map((c,i)=>i===0?A.sync.start:c); }catch(e){}

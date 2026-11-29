@@ -29,7 +29,34 @@ if ! has_voice; then
   echo "No voice file yet. To use your voice, put it in the folder  $t/  (any m4a, mp3, wav, qta file works)."
   read -p "Press Enter when ready (or just Enter to make the video without voice)..."
 fi
-node tools/build.js "$t" && node tools/render.js "$t"
+# the tools need node + ffmpeg (setup-mac.command installs them)
+for tool in node ffmpeg; do command -v $tool >/dev/null 2>&1 || { echo "✗ $tool is not installed. Double-click setup-mac.command first."; read -n 1 -s -r -p "Press any key to close."; exit 1; }; done
+[ -d node_modules/playwright ] || { echo "✗ The renderer is not installed. Double-click setup-mac.command first."; read -n 1 -s -r -p "Press any key to close."; exit 1; }
+node tools/build.js "$t" || { read -n 1 -s -r -p "Build failed. Press any key to close."; exit 1; }
+echo ""
+echo "How do you want to render?"
+echo "  1. Quick draft only        (half size, no motion blur, a few minutes: check voice, timing and music)"
+echo "  2. Final only              (1080x1920 with motion blur, best quality, slow)"
+echo "  3. Draft first, then final (recommended)"
+read -p "Type 1, 2 or 3 and press Enter [3]: " mode
+[ -z "$mode" ] && mode=3
+# every pause inside your recording is cut to 0.25 s automatically (--maxgap 0.25). Add --notighten below to keep your pauses.
+# music: your track in music/ (--musicvol 0.5) and the scene music (--scenemusicvol) are two separate layers.
+EXTRA=""
+if [ "$mode" = "1" ] || [ "$mode" = "3" ]; then
+  echo ""; echo "=== Draft (quick) ==="
+  node tools/render.js "$t" --draft $EXTRA || { read -n 1 -s -r -p "Draft failed. Press any key to close."; exit 1; }
+  [ -f "$t/$t-draft.mp4" ] && open "$t/$t-draft.mp4"
+  if [ "$mode" = "3" ]; then
+    echo ""
+    read -p "Watch the draft. Press Enter to make the final video (type n to stop here): " go
+    [ "$go" = "n" ] && mode=1 || mode=2
+  fi
+fi
+if [ "$mode" = "2" ]; then
+  echo ""; echo "=== Final: 1080x1920 with motion blur (about 20-40 minutes on an M1; keep the Mac plugged in) ==="
+  node tools/render.js "$t" --blur $EXTRA || { read -n 1 -s -r -p "Render failed. Press any key to close."; exit 1; }
+fi
 echo ""
 open "$t"
 if [ -f "$t/voice-report.md" ]; then
