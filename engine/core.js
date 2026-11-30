@@ -69,11 +69,16 @@ function VIDEO(cfg){
   const PLAN_DUR = SY && SY.durs ? planTiming(cfg).shots.map(s=>s.dur) : null;   // planned shot lengths, before the voice timing replaces them
   if(SY && SY.durs){ const o=cfg.opening||0;
     cfg.shots=cfg.shots.map((s,i)=> i>=o && SY.durs[i-o]>0 ? Object.assign({},s,{dur:SY.durs[i-o], speech:SY.speech?SY.speech[i-o]:undefined}) : s); }
-  const plan=planTiming(cfg), ENDING=plan.ending||0, DURATION=plan.duration, INTRO=plan.intro, NARR_END=plan.narrEnd, OUTRO=plan.outro;
+  const plan=planTiming(cfg), ENDING=plan.ending||0, NARR_DUR=plan.duration, INTRO=plan.intro, NARR_END=plan.narrEnd, OUTRO=plan.outro;
+  /* cfg.thumb = a still "thumbnail" shot AFTER the video has faded to black: {dur:1, blank:.35, ...any shot fields (sky/far/mid/art/near/cast/front/mood)}.
+     It is not part of the narration (no line, not in the voice sync, no music change, no beep); the black screen lasts `blank` s, then the still shows for `dur` s. */
+  const THUMB=cfg.thumb||null, THUMB_AT=THUMB?NARR_DUR+(THUMB.blank===undefined?.35:THUMB.blank):NARR_DUR, THUMB_DUR=THUMB?(THUMB.dur||1):0, DURATION=THUMB_AT+THUMB_DUR;
   const KEY=(cfg.keywords||[]);
   /* ---- look: extra polish, ON by default (cfg.look:false turns it off; an object tunes it) ---- */
   const LOOK = cfg.look===false ? null : Object.assign({rim:1, bokeh:1, motes:1, warm:.08, vig:.1}, (cfg.look&&typeof cfg.look==='object')?cfg.look:{});
   const SH = cfg.shots.map((s,i)=>Object.assign({}, s, plan.shots[i]));
+  const LASTN = SH.length-1;   // last narrated shot (the thumbnail shot, if any, is added after it)
+  if(THUMB) SH.push(Object.assign({mood:'hope'}, THUMB, {thumb:true, i:SH.length, start:THUMB_AT, end:DURATION, dur:THUMB_DUR, line:'', words:[], speakEnd:THUMB_AT, nocap:true, tr:'cut', speech:undefined, calli:undefined}));
   // speech clock (timing.js speechClock): story.js times inside a shot follow the real voice. Verse shots keep real time:
   // their calligraphy is already fitted to the chanting (fitCalli). shot.clock:false turns it off for one shot.
   SH.forEach((sc,i)=>{ const f=PLAN_DUR && sc.clock!==false && !(sc.calli && sc.calli.fit!==false) ? speechClock(sc,PLAN_DUR[i]) : null; sc.et=f||(lt=>lt);
@@ -180,10 +185,10 @@ function VIDEO(cfg){
       else { const a=K[i], b=K[i+1], u=(et-a[0])/(b[0]-a[0]), k=(b[4]==='snap'?easeSnap:b[4]==='spring'?springK:easeIO)(u); x=lerp(a[1],b[1],k); y=lerp(a[2],b[2],k); z=lerp(a[3],b[3],k); } }
     else { const k=easeIO(clamp01(lt/sc.dur)); x=lerp(c.from[0],c.to[0],k); y=lerp(c.from[1],c.to[1],k); z=lerp(c.from[2],c.to[2],k); }
     if(sc.shake){ const [st,du,amp]=sc.shake; const e=clamp01((et-st)/du); if(e>0&&e<1){ const f=(1-e)*amp; x+=Math.sin(lt*70)*f; y+=Math.cos(lt*57)*f; } }
-    if(HAND){ x+=Math.sin(t*0.83)*HAND*1.4+Math.sin(t*2.1)*HAND*0.35; y+=Math.cos(t*0.67)*HAND*1.1+Math.sin(t*1.9)*HAND*0.3; }
+    if(HAND && !sc.thumb){ x+=Math.sin(t*0.83)*HAND*1.4+Math.sin(t*2.1)*HAND*0.35; y+=Math.cos(t*0.67)*HAND*1.1+Math.sin(t*1.9)*HAND*0.3; }
     const hs=hookShake(t); x+=hs[0]; y+=hs[1];
     // keep the frame covered: centre point can't drift past the edge allowed by the zoom
-    if(ENDING>0 && sc===SH[SH.length-1] && lt>sc.dur){ const u=lt-sc.dur; z*=1+0.035*u/ENDING; y-=6*u/ENDING; }   // ending: slow, calm push-in
+    if(ENDING>0 && sc===SH[LASTN] && lt>sc.dur){ const u=lt-sc.dur; z*=1+0.035*u/ENDING; y-=6*u/ENDING; }   // ending: slow, calm push-in
     const mx=W/2/z, my=H/2/z; x=Math.max(mx,Math.min(W-mx,x)); y=Math.max(my,Math.min(H-my,y));
     return {x,y,z}; }
   const camCss=c=>`translate(${r1(W/2)}px,${r1(H/2)}px) scale(${c.z.toFixed(4)}) translate(${r1(-c.x)}px,${r1(-c.y)}px)`;
@@ -206,7 +211,7 @@ function VIDEO(cfg){
   const moodEl=document.querySelectorAll('#mood i'), scenesBox=$('scenes');
   const smooth=k=>{ k=clamp01(k); return k*k*(3-2*k); };
   function applyMood(t,idx){
-    const sc=SH[idx], pv=SH[Math.max(0,idx-1)], A0=moodOf(pv.mood), B0=moodOf(sc.mood), k=idx===0?1:smooth((t-(sc.start-0.2))/0.9), M={};
+    const sc=SH[idx], pv=SH[Math.max(0,idx-1)], A0=moodOf(pv.mood), B0=moodOf(sc.mood), k=(idx===0||sc.thumb)?1:smooth((t-(sc.start-0.2))/0.9), M={};
     for(const key in MOOD0) M[key]=mixV(A0[key],B0[key],k);
     if(t>=NARR_END && OUTRO>0) for(const key in MOOD0) M[key]=mixV(M[key],MOOD0[key],smooth((t-NARR_END)/0.5));
     const beat=Math.pow(Math.max(0,Math.sin(t*6.2)),6)+0.6*Math.pow(Math.max(0,Math.sin(t*6.2-1.1)),6), pu=1+M.pulse*(0.35*beat-0.1);
@@ -377,7 +382,7 @@ function VIDEO(cfg){
     SH.forEach((sc,i)=>{ if(t>=sc.start) cur=i; });
     SH.forEach((sc,i)=>{
       const tr=TRN[i], nx=TRN[i+1], pre=tr?tr.d/2:0, post=nx?nx.d/2:0;
-      const last=i===SH.length-1, endT=last&&ENDING>0 ? DURATION+1 : sc.end+post;
+      const last=i===LASTN, endT=last&&ENDING>0 ? (THUMB?THUMB_AT:DURATION+1) : sc.end+post;
       const on = i===0 ? t<endT : (t>=sc.start-pre && t<endT);
       sc.el.style.display=on?'block':'none'; if(!on) return;
       const isA=t>=sc.start&&t<sc.end; if(isA) active=i;
@@ -400,7 +405,7 @@ function VIDEO(cfg){
     });
     if(trOv && trOv.type==='glow'){ fl=Math.max(fl,0.28*Math.sin(Math.PI*trOv.p)); flash.style.background='radial-gradient(circle at 50% 45%,#fff0c0,#ffb45a)'; }
     trOverlay(trOv?trOv.type:null, trOv?trOv.p:0, trOv?trOv.sc:null);
-    if(ENDING>0){ const fb=smooth((t-(DURATION-1.5))/1.4); if(fb>fl){ fl=fb; flash.style.background='#000'; } }   // ending: gentle fade to black
+    if(ENDING>0 && t<THUMB_AT){ const fb=smooth((t-(NARR_DUR-1.5))/1.4); if(fb>fl){ fl=fb; flash.style.background='#000'; } }   // ending: gentle fade to black
     flash.style.opacity=fl.toFixed(3);
     applyMood(t,cur);
     if(LOOK) drawLook(t);
@@ -439,7 +444,7 @@ function VIDEO(cfg){
     /* scene change = a simple soft beep (no whoosh): a rising two-note tune into bright scenes, falling into dark ones, one note otherwise.
        cfg.transitionSound:'none' = silent transitions. */
     const UP={joy:1,hope:1,divine:1,calm:1}, DOWN={sad:1,anger:1,shock:1};
-    SH.forEach((sc,i)=>{ const tr=TRN[i];
+    SH.forEach((sc,i)=>{ const tr=TRN[i]; if(sc.thumb) return;
       if(i<OPEN){ add(sc.start,'tick',.7); }
       else if(i>0 && cfg.transitionSound!=='none'){ const m=moodOfShot(sc); add(sc.start-(tr?tr.d*.25:0), UP[m]?'beepUp':DOWN[m]?'beepDown':'beep', sc.tr==='cut'?.6:.85); }
       (sc.sfx||[]).forEach(e=>add(sc.start+sc.rt(e[0]),e[1],e[2]));
@@ -449,8 +454,8 @@ function VIDEO(cfg){
     return ev.sort((a,b)=>a.t-b.t); }
   /* background-music level per shot (the music swells and dips with the scene). shot.music = number overrides (1 = normal). */
   const MUSIC_G={calm:.9,joy:1.0,hope:1.15,anger:1.1,sad:.75,shock:.8,divine:1.0,neutral:.9};
-  const musicLevels=SH.map(s=>({start:s.start, end:s.end, mood:(typeof s.mood==='string'?s.mood:(s.mood&&s.mood.base)||'neutral'), m:(typeof s.music==='number'?s.music:null), scene:s.scene||null, focus:(s.focus?[].concat(s.focus):[]).map(f=>({t:+(s.start+s.rt(f.at||0)).toFixed(3),sound:f.sound||'slay',dur:f.dur||2.2,duck:f.duck===undefined?.3:f.duck})), g: typeof s.music==='number' ? s.music : (MUSIC_G[typeof s.mood==='string'?s.mood:(s.mood&&s.mood.base)||'neutral']||.85)}));
-  window.__ENGINE={ words:SH.map(s=>s.words.map(w=>({text:w.text,t:+w.t.toFixed(2)}))), musicLevels, voiceAt:plan.voiceAt, sfx:sfxEvents(), music:cfg.music, duration:DURATION, intro:INTRO, narrEnd:NARR_END, W, H, shots:SH.map(s=>({start:s.start,end:s.end,line:s.line})), seek:t=>render(t), ready:document.fonts?document.fonts.ready:Promise.resolve() };
+  const musicLevels=SH.filter(s=>!s.thumb).map(s=>({start:s.start, end:s.end, mood:(typeof s.mood==='string'?s.mood:(s.mood&&s.mood.base)||'neutral'), m:(typeof s.music==='number'?s.music:null), scene:s.scene||null, focus:(s.focus?[].concat(s.focus):[]).map(f=>({t:+(s.start+s.rt(f.at||0)).toFixed(3),sound:f.sound||'slay',dur:f.dur||2.2,duck:f.duck===undefined?.3:f.duck})), g: typeof s.music==='number' ? s.music : (MUSIC_G[typeof s.mood==='string'?s.mood:(s.mood&&s.mood.base)||'neutral']||.85)}));
+  window.__ENGINE={ words:SH.map(s=>s.words.map(w=>({text:w.text,t:+w.t.toFixed(2)}))), musicLevels, voiceAt:plan.voiceAt, sfx:sfxEvents(), music:cfg.music, duration:DURATION, audioEnd:NARR_DUR, intro:INTRO, narrEnd:NARR_END, W, H, shots:SH.map(s=>({start:s.start,end:s.end,line:s.line})), seek:t=>render(t), ready:document.fonts?document.fonts.ready:Promise.resolve() };
   window.__DUR=DURATION;
   if(!RENDER){ (function loop(){ const t=now(); if(!PROMPT && fixed===null && !paused && t>=DURATION-0.002){ t0=performance.now(); if(audio){audio.currentTime=0;audio.play().catch(()=>{});} }
       last=t; render(t); requestAnimationFrame(loop); })(); }

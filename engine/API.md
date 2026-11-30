@@ -14,6 +14,7 @@ VIDEO({ title, format:'short', target:72 /*sec*/, keywords:['..'],   // keywords
                   // 'scenes' = SCENE SOUND LIBRARY (see below): every shot has scene:'name' with its own saved music, smooth cross-fades, key-moment ducking.
                   // 'score' = older mood-only version (tools/make-score.js)
   ending:3.2,                      // natural finish (default): last scene holds + slow push-in, music fades, fade to black; 0 = stop at once
+  thumb:{dur:1, blank:.35, mood, sky/far/mid/art/near/cast/front/cam},  // optional 1-second still THUMBNAIL shown after the fade to black (not narration, no voice sync/music/beep). Owner picks that frame as the YouTube thumbnail. Used by arjuna-vanvas-short-form.
   handheld:.6, captionTop:400, captionChars:24, minShot:2.4, pace:13, audio:'file',
   shots:[ SHOT, ... ] })
 ```

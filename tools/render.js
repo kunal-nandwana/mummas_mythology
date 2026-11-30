@@ -121,8 +121,8 @@ function voiceFilter(file){ if(opt('raw')) return null; let chain=voiceChain(); 
   console.log(`▶ starting ${WORKERS} renderer${WORKERS>1?'s':''}${DRAFT?' (draft quality)':''} ...`);
   const pool=await Promise.all(Array.from({length:WORKERS},openWorker));
   if(errs.length){ console.error('✗ Page error:', errs[0]); process.exit(1); }
-  const R0=await pool[0].page.evaluate(()=>({duration:window.__ENGINE.duration, shots:window.__ENGINE.shots, music:window.__ENGINE.music, voiceAt:window.__ENGINE.voiceAt, sfx:window.__ENGINE.sfx, levels:window.__ENGINE.musicLevels}));
-  const {duration, shots, music, voiceAt, sfx, levels}=R0;
+  const R0=await pool[0].page.evaluate(()=>({duration:window.__ENGINE.duration, shots:window.__ENGINE.shots, music:window.__ENGINE.music, voiceAt:window.__ENGINE.voiceAt, sfx:window.__ENGINE.sfx, levels:window.__ENGINE.musicLevels, audioEnd:window.__ENGINE.audioEnd}));
+  const {duration, shots, music, voiceAt, sfx, levels}=R0, audioEnd=R0.audioEnd||duration;   // audioEnd = where the narration + ending fade stop (a cfg.thumb still after it is silent)
   const N=Math.ceil(duration*FPS), NT=N*BLUR, out=path.join(DIR,topic+(DRAFT?'-draft':'')+'.mp4');
 
   let shift=0, audioArgs=[], vf=null;
@@ -185,7 +185,7 @@ function voiceFilter(file){ if(opt('raw')) return null; let chain=voiceChain(); 
   let nIn=hasVoice?2:1; const eIn=extFile?nIn++:-1, mIn=sceneFile?nIn++:-1, sIn=sfxFile?nIn++:-1;
   const musicArgs = [...(extFile?['-stream_loop','-1','-i',extFile]:[]), ...(sceneFile?['-i',sceneFile]:[])], sfxArgs = sfxFile ? ['-i',sfxFile] : [];
   const vChain = hasVoice ? [vf, shift<0?`adelay=${Math.round(-shift*1000)}:all=1`:null, 'apad'].filter(Boolean).join(',') : null;
-  const fadeEnds=`afade=t=in:d=1.5,afade=t=out:st=${Math.max(0,duration-3.4).toFixed(2)}:d=3.4`;
+  const fadeEnds=`afade=t=in:d=1.5,afade=t=out:st=${Math.max(0,audioEnd-3.4).toFixed(2)}:d=3.4`;
   let envExpr='1';
   if(extFile && levels && levels.length && !opt('flatmusic')){ const g0=levels[0].g; const terms=[];
     for(let k=1;k<levels.length;k++){ const dg=levels[k].g-levels[k-1].g; if(Math.abs(dg)<0.005) continue; const b=levels[k].start; terms.push(`${dg.toFixed(3)}*min(1,max(0,(t-${(b-0.6).toFixed(2)})/1.2))`); }

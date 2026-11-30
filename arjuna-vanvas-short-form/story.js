@@ -1,13 +1,11 @@
-/* अर्जुन का वनवास — Short, about 60 s. Words come exactly from my-script.md.
-   Build: node tools/build.js arjuna-vanvas-short-form
+/* अर्जुन का वनवास — Short, about 50 s. Words come exactly from my-script.md (the owner's own script, hook question first, then the story).
    Story (Mahabharata, Adi Parva): Draupadi, wife of the five Pandavas; Narad's rule (a brother who enters the room while another is with her
-   goes into 12 years of exile); thieves steal a brahmin's cows; Arjuna's weapons are in that very room; he enters, takes the bow, saves the cows,
+   goes into exile); thieves steal a brahmin's cows; Arjuna's weapons are in that very room; he enters, takes the bow, saves the cows,
    then goes into exile anyway, with the shloka "न व्याजेन चरेद्धर्मम्...".
    Look (mumma): wide shots, small full-body characters, sky / far / mid / art / near layers in every shot for parallax.
-   Camera: smooth keyframes only (no 'spring'/'snap'). Close-ups only on shots 7a/7b (Arjuna), 11 (forgiveness), 12a/12b (the shloka).
-   Characters: standing figures hold still (breath, blink, mouth, one purposeful gesture). Walking only for Narad (4a), the brahmin running (6b),
-   the chase (10a) and Arjuna leaving (13). Hair, cloth, banners and flames move in the wind.
-   Hook text is ON for this video (the user asked for it). No intro, no end card. */
+   Camera: smooth keyframes only. Close-ups only on shots 11-13 (Arjuna, the shloka).
+   No slam-in hook text, no intro, no end card. After the fade to black a 1-second still THUMBNAIL (cfg.thumb) is shown, so the owner can pick that
+   frame as the YouTube thumbnail in the YouTube app. */
 
 /* ---------- own helpers (new for this video) ---------- */
 const GL=(x,y,r,col,op)=>[1,.78,.56,.36,.2].map((k,i)=>`<ellipse cx="${x}" cy="${y}" rx="${r1(r*k)}" ry="${r1(r*k*.94)}" fill="${col}" opacity="${r1(op*(.12+i*.17))}"/>`).join('');
@@ -107,16 +105,23 @@ const P=(c,x,y,s,o)=>Object.assign({c, x, y, s, gesture:false}, o||{});
 
 /* ---------- the story ---------- */
 VIDEO({
-  title:'अर्जुन का वनवास', format:'short', target:60,
-  keywords:['द्रौपदी','पांडव','नारद','नियम','वनवास','अर्जुन','युधिष्ठिर','ब्राह्मण','गायें','धनुष','धर्म','सत्य','इंद्रप्रस्थ','चोर','बारह'],
+  title:'अर्जुन का वनवास', format:'short', target:50,
+  keywords:['द्रौपदी','पांडव','नारद','नियम','वनवास','अर्जुन','युधिष्ठिर','ब्राह्मण','गायें','हथियार','धर्म','सत्य','महाभारत','आदिपर्व','चोर'],
   look:'mumma', music:'scenes', sfx:true, minShot:1.8, ending:3.0, handheld:.4,
-  hook:{at:.2, hold:1.5, words:[
-    {text:'पाँच पति,', size:96, y:350, delay:0},
-    {text:'एक द्रौपदी...', size:78, y:470, delay:.45},
-    {text:'और एक सख़्त नियम।', size:52, y:566, delay:.9}]},
+
+  /* 1-second thumbnail, shown after the fade to black (pick this frame as the YouTube thumbnail): Arjuna with his bow at sunset, the palace small behind, title in big letters */
+  thumb:{ dur:1, blank:.35, mood:'hope',
+    cam:{keys:[[0,270,480,1.0],[1,270,480,1.0]]},
+    sky:SKY_SUNSET, far:()=>SUNRAYS(270,640,.14,16)+SUNDISC(270,640,96,'#ffe2a0')+HILLS(760,'#c0605a',60)+PALACE(120,770,.42,'sun'),
+    mid:()=>FOREST(810,'#5a2c40',9,3,170,280),
+    art:()=>`<path d="M-20 850 Q270 820 560 856 L560 1000 L-20 1000Z" fill="#7a3a48"/>`,
+    near:()=>FOREST(1000,'#2a1428',6,9,110,190)+MOTES(16,300,900,'#ffd890',3),
+    cast:[ P(ARJUNA,270,930,1.2,{expr:'angry',props:{front:'bow'},acts:[[0,'heroic']]}) ],
+    front:()=>{ const T=(y,fs,fill,t)=>`<text x="270" y="${y}" text-anchor="middle" font-size="${fs}" fill="${fill}" style="font-family:'Mukta',sans-serif;font-weight:800;paint-order:stroke;stroke:#1a0a10;stroke-width:${r1(fs*.2)}px;stroke-linejoin:round">${t}</text>`;
+      return T(150,44,'#ffffff','द्रौपदी का सख़्त नियम')+T(290,112,'#ffd21f','अर्जुन का')+T(430,158,'#ffd21f','वनवास'); } },
   shots:[
-    /* 1 — HOOK. Pre-dawn, a closed chamber door glowing from within, five diyas on the sill. Hook text slams in over it. */
-    { line:'पाँच पति, एक द्रौपदी... और एक सख़्त नियम।', nocap:true, scene:'av-hook', mood:'hope', fx:'embers', dur:3.4,
+    /* 1 — the spoken hook question. Pre-dawn, a closed chamber door glowing from within, five diyas on the sill (no slam-in text: the hook is the user's own first line). */
+    { line:'द्रौपदी पाँच पतियों के साथ कैसे रहीं?', scene:'av-hook', mood:'hope', fx:'embers', dur:3.4,
       cam:{keys:[[0,270,560,1.0],[3.4,270,540,1.12]]},
       sky:SKY_PRE, far:()=>GL(270,520,260,'#ffcf80',.4)+PALACE(270,760,.8,'pre'),
       mid:()=>`<rect x="-20" y="740" width="580" height="300" fill="#2a2050"/>`+DOORWAY(270,860,150,330,{frame:'#7a4a22',line:'#2a1408',inner:'#ffd88a'}),
@@ -124,35 +129,15 @@ VIDEO({
       near:()=>[70,170,270,370,470].map((x,i)=>DIYA(x,930-(i%2)*6,1.9)).join('')+MOTES(14,300,900,'#ffdc90',1) },
 
     /* 2 — WIDE establishing: Indraprastha's huge palace at sunrise, golden light, slow push-in */
-    { line:'यह है इंद्रप्रस्थ का विशाल राजमहल, सुबह की सुनहरी रोशनी में।', scene:'av-palace', mood:'joy', tr:'glow', fx:'petals', capTop:130,
+    { line:'उन्होंने एक सख़्त नियम बनाया था, और अर्जुन ने उसे तोड़ दिया।', scene:'av-palace', mood:'joy', tr:'glow', fx:'petals', capTop:130,
       cam:{keys:[[0,270,610,1.0],[5,270,560,1.14]]},
       sky:SKY_DAY, far:()=>SUNRAYS(270,540,.1,14)+SUNDISC(380,520,46)+HILLS(740,'#e6c898',60)+A('drift:60:0:30',`<ellipse cx="90" cy="230" rx="110" ry="20" fill="#fff" opacity=".6"/><ellipse cx="400" cy="310" rx="130" ry="22" fill="#fff" opacity=".5"/>`),
       mid:()=>PALACE(270,810,.98,'gold')+BANN(40,430,120,'#d4482a')+BANN(500,430,120,'#e8a93c'),
       art:()=>`<rect x="-20" y="810" width="580" height="260" fill="#ecd29a"/>`+STEPS(822,'#f6e2b8','#ddb878')+`<path d="M-20 900 L560 900" stroke="#c89a50" stroke-width="3" opacity=".6"/>`,
       near:()=>PIL(-10,'#e6c078','#fff0c0',520)+PIL(550,'#e6c078','#fff0c0',520)+MIST(930,.25,18) },
 
-    /* 3 — WIDE: the five Pandavas and Draupadi together, seen from far across the courtyard (depth: Draupadi in front) */
-    { line:'द्रौपदी पाँचों पांडव भाइयों की पत्नी थीं।', scene:'av-court', mood:'calm', tr:'dissolve', capTop:130,
-      cam:{keys:[[0,270,660,1.0],[4.2,270,700,1.16]]},
-      sky:SKY_DAY, far:()=>SUNRAYS(270,500,.08,14)+HILLS(700,'#e8d0a0',50)+PALACE(270,740,.62,'gold'), mid:()=>TREE(40,812,.8,'#8aa86a','#a4c080')+TREE(500,806,.7,'#8aa86a','#a4c080')+BANN(110,560,100,'#d4482a')+BANN(430,560,100,'#e8a93c'),
-      art:()=>`<rect x="-20" y="800" width="580" height="260" fill="#efd8a2"/><path d="M-20 830 Q270 800 560 830" stroke="#d4b070" stroke-width="3" fill="none"/>`+[0,1,2,3,4,5,6].map(i=>`<path d="M${i*90-20} 830 L${i*130-190} 1000" stroke="#d8b478" stroke-width="2" opacity=".5"/>`).join(''),
-      near:()=>PIL(-16,'#dcb468','#fff0c0',560)+PIL(556,'#dcb468','#fff0c0',560)+A('drift:50:-10:12',`<ellipse cx="270" cy="960" rx="300" ry="30" fill="#fff4e0" opacity=".3"/>`),
-      cast:[
-        P(YUDHISHTHIRA,92,846,.4,{expr:'serene',acts:[[0,'stand']]}), P(BHIMA,170,852,.42,{expr:'calm',acts:[[0,'stand']]}),
-        P(ARJUNA,376,852,.4,{expr:'calm',acts:[[0,'stand']]}), P(NAKULA,448,848,.38,{expr:'calm',acts:[[0,'stand']]}), P(SAHADEVA,512,846,.38,{expr:'calm',acts:[[0,'stand']]}),
-        P(DRAUPADI,272,902,.46,{expr:'serene',acts:[[0,'stand']]})] },
-
-    /* 4a — Narad arrives: divine light shafts, golden glow transition, a steady walk */
-    { line:'तभी ऋषि नारद वहाँ पधारे।', scene:'av-narad', mood:'divine', tr:'glow', fx:'sparks', capTop:130,
-      cam:{keys:[[0,230,660,1.1],[3.2,300,660,1.0]]},
-      sky:SKY_DIV, far:()=>SUNRAYS(270,430,.12,14)+PALACE(400,720,.5,'gold')+HILLS(740,'#b8aada',50), mid:()=>SHAFTS(.12)+TREE(70,820,.9,'#7a9a8a','#9ab8a0')+TREE(486,816,.8,'#7a9a8a','#9ab8a0'),
-      art:()=>`<rect x="-20" y="812" width="580" height="260" fill="#d8c8b0"/><path d="M-20 900 Q270 850 560 890" stroke="#b8a488" stroke-width="30" fill="none" opacity=".4"/>`,
-      near:()=>MOTES(22,300,900,'#fff0b0',5)+MIST(950,.3,14),
-      cast:[ NARAD({x:290,y:880,s:.56,expr:'serene',walk:{from:-300,dur:3.0},acts:[[0,'stand']]}) ],
-      front:()=>VEENA(300,740,.5) },
-
-    /* 4b — Narad advises the brothers so they will not quarrel (hall, warm light) */
-    { line:'उन्होंने सलाह दी, ताकि भाइयों में आपस में झगड़ा न हो।', scene:'av-narad', mood:'calm', tr:'dissolve', capTop:130,
+    /* 3 — Narad advises the brothers (hall, warm light) */
+    { line:'ऋषि नारद की सलाह पर पांडवों ने नियम यह बनाया कि', scene:'av-narad', mood:'calm', tr:'dissolve', capTop:130,
       cam:{keys:[[0,320,700,1.0],[4.4,260,690,1.14]]},
       ...HALL('gold'),
       cast:[ NARAD({x:140,y:900,s:.62,expr:'serene',talk:true,acts:[[0,'stand'],[.6,'explain',.6]]}),
@@ -161,24 +146,24 @@ VIDEO({
         P(SAHADEVA,420,908,.4,{flip:true,expr:'calm',acts:[[0,'stand']]}), P(DRAUPADI,494,912,.44,{flip:true,expr:'serene',acts:[[0,'stand']]}) ],
       front:()=>VEENA(150,760,.52) },
 
-    /* 5a — the rule begins: Narad, one hand raised (wide hall, different light) */
-    { line:'नियम यह बना: जब द्रौपदी किसी एक भाई के साथ हों, और दूसरा भाई उस कक्ष में जाए,', scene:'av-rule', mood:'divine', tr:'wipe', fx:'embers', capTop:130,
+    /* 4 — the rule: Narad, one hand raised (wide hall, different light) */
+    { line:'द्रौपदी के साथ किसी भाई के रहते दूसरा अंदर गया,', scene:'av-rule', mood:'divine', tr:'wipe', fx:'embers', capTop:130,
       cam:{keys:[[0,200,690,1.0],[5.2,300,670,1.12]]},
       ...HALL('maroon'),
       cast:[ NARAD({x:330,y:900,s:.66,expr:'serene',talk:true,acts:[[0,'stand'],[.8,'point',.6]]}),
         P(YUDHISHTHIRA,110,868,.4,{expr:'serene',acts:[[0,'stand']]}), P(ARJUNA,176,872,.4,{expr:'calm',acts:[[0,'stand']]}), P(BHIMA,462,872,.42,{flip:true,expr:'calm',acts:[[0,'stand']]}) ],
       front:()=>VEENA(340,762,.55) },
 
-    /* 5b — the rule written in golden calligraphy over a glowing door and five lamps */
-    { line:'तो उसे बारह वर्ष का वनवास भुगतना होगा।', scene:'av-rule', mood:'divine', tr:'iris', trAt:[270,640], fx:'sparks', capTop:130,
-      cam:{keys:[[0,270,600,1.0],[5,270,570,1.1]]},
+    /* 5 — the rule written in golden calligraphy over a glowing door and five lamps */
+    { line:'तो उसे वनवास जाना होगा।', scene:'av-rule', mood:'divine', tr:'iris', trAt:[270,640], fx:'sparks', capTop:130, dur:3,
+      cam:{keys:[[0,270,600,1.0],[3,270,570,1.1]]},
       sky:()=>`<rect x="-20" y="-20" width="580" height="1000" fill="#1a0a16"/>`+GL(270,640,360,'#ffb050',.25), far:()=>SUNRAYS(270,660,.06,16)+DOORWAY(270,860,120,260,{frame:'#6a3a18',line:'#240e06',inner:'#ffd88a'}),
       mid:()=>[60,480].map(x=>PIL(x,'#6a3a28','#c88a58',380)).join(''), art:()=>`<rect x="-20" y="860" width="580" height="200" fill="#2a1018"/><rect x="-20" y="860" width="580" height="6" fill="#d8a040"/>`,
       near:()=>[100,190,270,350,440].map((x,i)=>DIYA(x,935,1.5)).join('')+MOTES(16,300,880,'#ffdc90',2),
-      calli:{lines:['द्रौपदी के साथ एक भाई हो,','और दूसरा कक्ष में आए,','तो बारह वर्ष का वनवास।'], silent:true, y:330, size:36, col:'#ffdf8a', delay:.5, gap:1.3, write:1.1, glow:true, scrim:true} },
+      calli:{lines:['किसी भाई के रहते','दूसरा अंदर गया,','तो वनवास जाना होगा।'], silent:true, y:330, size:36, col:'#ffdf8a', delay:.3, gap:.7, write:.8, glow:true, scrim:true} },
 
-    /* 6a — a moonlit night: thieves herd a brahmin's cows away across the plain, dust (wide, pan) */
-    { line:'एक रात, गाँव के पास चोर एक ब्राह्मण की गायें हाँककर भाग रहे थे।', scene:'av-night', mood:'sad', tr:'dip', fx:'flies', capTop:130,
+    /* 6 — thieves drive the cows away, a moonlit plain: thieves herd a brahmin's cows away across the plain, dust (wide, pan) */
+    { line:'एक दिन चोर ब्राह्मण की गायें चुरा ले गए', scene:'av-night', mood:'sad', tr:'dip', fx:'flies', capTop:130,
       cam:{keys:[[0,190,650,1.12],[5.2,350,650,1.0]]},
       sky:()=>SKY_NIGHT()+NSTARS(46,520,2)+NMOON(420,190,34), far:()=>HILLS(640,'#2a3568',90)+HUT(60,690,.8,true,'#2a2e5a','#1a1c3c')+HUT(150,700,.6,false,'#2a2e5a','#1a1c3c')+HUT(480,684,.7,true,'#2a2e5a','#1a1c3c'),
       mid:()=>TREE(30,780,.9,'#16203e','#1c2848')+TREE(520,770,.8,'#16203e','#1c2848')+`<path d="M-20 790 Q270 760 560 790 L560 1000 L-20 1000Z" fill="#232c52"/>`,
@@ -187,29 +172,8 @@ VIDEO({
       near:()=>MIST(950,.18,16)+MOTES(8,500,900,'#cdd6ff',7),
       cast:[ P(SOLDIER,150,870,.34,{with:THIEF_W,expr:'calm',walk:{from:-260,dur:3.6},acts:[[0,'stand']]}), P(SOLDIER,470,860,.32,{with:THIEF_W,expr:'calm',walk:{from:-260,dur:3.6,delay:.1},acts:[[0,'stand']]}) ] },
 
-    /* 6b — the brahmin runs towards the palace, calling out (low track, dust) */
-    { line:'ब्राह्मण महल की ओर दौड़ता हुआ पुकारने लगा।', scene:'av-run', mood:'shock', tr:'whip', fx:'dust', capTop:130,
-      cam:{keys:[[0,200,650,1.18],[3.4,330,650,1.04]]},
-      sky:()=>SKY_NIGHT()+NSTARS(40,520,6)+NMOON(110,170,30), far:()=>HILLS(650,'#1c2450',80)+PALACE(420,716,.48,'night')+GL(420,600,170,'#ffb860',.3),
-      mid:()=>TREE(60,790,.9,'#16203e','#1c2848')+TREE(500,786,.7,'#16203e','#1c2848')+`<path d="M-20 780 Q270 756 560 780 L560 1000 L-20 1000Z" fill="#232c52"/>`,
-      art:()=>`<path d="M-20 830 Q270 806 560 836 L560 1000 L-20 1000Z" fill="#2e3862"/><path d="M-20 900 Q270 860 560 880" stroke="#4a547c" stroke-width="30" fill="none" opacity=".45"/>`+DUSTC(210,890,1.1,.35,1.8),
-      near:()=>MIST(955,.16,13),
-      cast:[ P(BRAHMIN,340,896,.52,{with:BRAHMIN_W,expr:'surprise',talk:true,walk:{from:-300,dur:3.0},acts:[[0,'armUp']]}) ] },
-
-    /* 7a — CLOSE-UP: Arjuna hears the cry. mood shock (calm face, head turns toward the sound) */
-    { line:'अर्जुन ने वह पुकार सुनी।', dur:2.4, scene:'av-face', mood:'shock', tr:'cut', capTop:130,
-      cam:{keys:[[0,270,640,1.6],[2.4,270,610,1.9]]},
-      ...HALL('blue',{back:()=>GL(130,600,150,'#9aa8e0',.25)}),
-      cast:[ P(ARJUNA,270,900,1.1,{expr:'surprise',acts:[[0,'stand'],[.5,'lookR',.7]]}) ] },
-
-    /* 7b — CLOSE-UP: the dilemma turns to anger (mood anger), he looks down, then up toward the door */
-    { line:'उनके चेहरे पर दुविधा थी।', dur:2.8, scene:'av-face', mood:'anger', tr:'zoom', capTop:130,
-      cam:{keys:[[0,270,610,1.9],[2.8,270,590,2.25]]},
-      ...HALL('blue',{back:()=>GL(130,600,150,'#e08a7a',.25)}),
-      cast:[ P(ARJUNA,270,900,1.1,{expr:'angry',exprKeys:[[0,'sad'],[1.4,'angry']],acts:[[0,'lookDown'],[1.5,'lookUp',.8]]}) ] },
-
-    /* 8 — WIDE: the door is the centre; Arjuna outside, lamp light inside with Yudhishthira and Draupadi */
-    { line:'अर्जुन के हथियार उसी कक्ष में थे, जहाँ युधिष्ठिर और द्रौपदी थे।', scene:'av-door', mood:'calm', tr:'fade', capTop:130,
+    /* 7 — WIDE: the door is the centre; Arjuna outside, lamp light inside with Yudhishthira and Draupadi */
+    { line:'और अर्जुन के हथियार उसी कक्ष में थे जहाँ युधिष्ठिर द्रौपदी के साथ थे।', scene:'av-door', mood:'calm', tr:'fade', capTop:130,
       cam:{keys:[[0,270,680,1.0],[6,270,670,1.2]]},
       sky:()=>`<rect x="-20" y="-20" width="580" height="1000" fill="#262e5a"/>`, far:()=>[0,1,2,3].map(i=>`<rect x="${-10+i*140}" y="360" width="30" height="440" fill="#323c70"/>`).join('')+`<rect x="-20" y="320" width="580" height="30" fill="#3a4580"/>`,
       mid:()=>`<rect x="-20" y="360" width="580" height="500" fill="#3a4478"/>`+DOORWAY(270,820,190,380,{frame:'#c89a50',line:'#5a3a14',inner:'#ffe6a8'})+`<rect x="-20" y="820" width="580" height="14" fill="#6a5a8a"/>`+PIL(30,'#2e3868','#8a98d8',330)+PIL(510,'#2e3868','#8a98d8',330),
@@ -218,16 +182,16 @@ VIDEO({
       cast:[ P(YUDHISHTHIRA,236,822,.3,{expr:'serene',acts:[[0,'stand']]}), P(DRAUPADI,306,826,.31,{expr:'serene',acts:[[0,'stand']]}),
         P(ARJUNA,100,900,.56,{expr:'sad',acts:[[0,'stand'],[.8,'lookR',.8]]}) ] },
 
-    /* 9 — Arjuna goes in for the bow (dharma first). Draupadi and Yudhishthira are startled */
-    { line:'धर्म निभाने के लिए अर्जुन भीतर गए और धनुष उठा लिया। द्रौपदी और युधिष्ठिर चकित रह गए।', scene:'av-door', mood:'shock', tr:'iris', trAt:[270,700], capTop:130,
-      cam:{keys:[[0,230,700,1.0],[6,250,690,1.2]]},
+    /* 8 — Arjuna goes in for the bow (dharma first). Draupadi and Yudhishthira are startled */
+    { line:'धर्म निभाने के लिए अर्जुन अंदर गए,', scene:'av-door', mood:'shock', tr:'iris', trAt:[270,700], capTop:130,
+      cam:{keys:[[0,230,700,1.0],[3,250,690,1.2]]},
       ...HALL('warm',{mid:()=>`<g transform="translate(70 0)"><rect x="-26" y="560" width="92" height="250" rx="6" fill="#5a2a1c"/><path d="M-14 590 Q26 720 -14 800 M10 590 Q50 720 10 800" stroke="#e6c070" stroke-width="4" fill="none"/><path d="M40 600 L40 800" stroke="#d8c8a0" stroke-width="3"/></g>`}),
-      cast:[ P(ARJUNA,170,890,.62,{expr:'calm',acts:[[0,'point']],exit:{at:2.4,fade:.3}}),
-        P(ARJUNA,170,890,.62,{expr:'angry',props:{front:'bow'},enter:{fade:.3,delay:2.4},acts:[[0,'heroic']]}),
-        P(YUDHISHTHIRA,360,870,.5,{expr:'surprise',acts:[[0,'stand'],[3.2,'shock',.5]]}), P(DRAUPADI,448,876,.52,{expr:'surprise',acts:[[0,'stand'],[3.5,'recoil',.5]]}) ] },
+      cast:[ P(ARJUNA,170,890,.62,{expr:'calm',acts:[[0,'point']],exit:{at:1.4,fade:.3}}),
+        P(ARJUNA,170,890,.62,{expr:'angry',props:{front:'bow'},enter:{fade:.3,delay:1.4},acts:[[0,'heroic']]}),
+        P(YUDHISHTHIRA,360,870,.5,{expr:'surprise',acts:[[0,'stand'],[2.0,'shock',.5]]}), P(DRAUPADI,448,876,.52,{expr:'surprise',acts:[[0,'stand'],[2.2,'recoil',.5]]}) ] },
 
-    /* 10a — THE BIG SHOT: the chase. Fast camera, dust, arrows, thieves scatter, cows stay. */
-    { line:'अर्जुन ने चोरों का पीछा किया और तीर चलाए। चोर भाग गए और गायें बच गईं।', scene:'av-chase', mood:'anger', tr:'whip', fx:'dust', capTop:130, shake:[.2,3.4,2.2], focus:{at:1.2,sound:'bowshot',dur:2.4,duck:.3},
+    /* 9 — THE BIG SHOT: the chase. Fast camera, dust, arrows, thieves scatter, cows stay. */
+    { line:'हथियार उठाए और गायें बचा लीं।', scene:'av-chase', mood:'anger', tr:'whip', fx:'dust', capTop:130, shake:[.2,3.4,2.2], focus:{at:1.2,sound:'bowshot',dur:2.4,duck:.3},
       cam:{keys:[[0,120,650,1.35],[1.4,300,650,1.2],[2.8,380,650,1.25],[4.6,330,650,1.0]]},
       sky:()=>SKY_NIGHT()+NSTARS(50,520,4)+NMOON(150,170,36), far:()=>HILLS(640,'#1c2450',90)+HILLS(700,'#242d5a',60)+MIST(660,.12,10),
       mid:()=>TREE(40,770,.8,'#16203e','#1c2848')+TREE(500,764,.8,'#16203e','#1c2848')+COW(250,790,.34,'#8a7e6a',false,'#4a3e30')+COW(330,780,.3,'#7a7060',true,'#4a3e30'),
@@ -238,22 +202,20 @@ VIDEO({
       cast:[ P(ARJUNA,200,880,.5,{expr:'angry',props:{front:'bow'},walk:{from:-340,dur:2.8},acts:[[0,'heroic']]}),
         P(SOLDIER,430,830,.28,{with:THIEF_W,walk:{from:-60,dur:2.2},exit:{at:2.6,fade:1.0},acts:[[0,'stand']]}), P(SOLDIER,480,820,.26,{with:THIEF_W,walk:{from:-70,dur:2.2,delay:.1},exit:{at:2.4,fade:1.0},acts:[[0,'stand']]}) ] },
 
-    /* 10b — the cows are safe; the brahmin folds his hands to Arjuna (soft warm moonlight, hope) */
-    { line:'ब्राह्मण ने हाथ जोड़ दिए।', dur:2.6, scene:'av-chase', mood:'hope', tr:'dissolve', capTop:130,
-      cam:{keys:[[0,270,700,1.0],[2.6,270,690,1.1]]},
-      sky:()=>SKY_NIGHT()+NSTARS(46,520,8)+NMOON(400,180,40), far:()=>HILLS(650,'#1c2450',80)+GL(270,700,300,'#ffd890',.18),
-      mid:()=>TREE(40,780,.9,'#16203e','#1c2848')+TREE(506,776,.8,'#16203e','#1c2848')+COW(120,806,.4,'#b8a88c',false,'#5a4a38')+COW(420,810,.42,'#cdbda0',true,'#6a5a46'),
-      art:()=>`<path d="M-20 830 Q270 806 560 836 L560 1000 L-20 1000Z" fill="#2e3862"/>`+COW(250,862,.5,'#c4b496',false,'#6a5a46')+COW(70,896,.56,'#a89880',false,'#5a4a38'),
-      near:()=>MIST(955,.18,15)+MOTES(14,420,900,'#ffe2a0',4),
-      cast:[ P(BRAHMIN,190,900,.56,{with:BRAHMIN_W,expr:'serene',acts:[[0,'stand'],[.7,'namaste',.6]]}), P(ARJUNA,370,900,.56,{expr:'calm',props:{front:'bow'},acts:[[0,'carry']]}) ] },
-
-    /* 11 — CLOSE: Arjuna stands before Yudhishthira; he forgives and stops him (push-in from wide to close) */
-    { line:'लौटकर अर्जुन युधिष्ठिर के सामने आए। युधिष्ठिर ने माफ़ी देकर रोका, कहा, तुमने तो धर्म निभाया।', scene:'av-hall', mood:'sad', tr:'dip', capTop:130,
-      cam:{keys:[[0,270,700,1.05],[3.0,270,680,1.3],[8,270,640,1.75]]},
+    /* 10 — CLOSE: Arjuna stands before Yudhishthira; he forgives and stops him (push-in from wide to close) */
+    { line:'युधिष्ठिर ने माफ़ी देकर रोका, पर अर्जुन नहीं माने।', scene:'av-hall', mood:'sad', tr:'dip', capTop:130,
+      cam:{keys:[[0,270,700,1.05],[1.8,270,680,1.3],[3.8,270,640,1.75]]},
       ...HALL('warm'),
-      cast:[ P(ARJUNA,150,900,.98,{expr:'sad',acts:[[0,'bowHead']]}), P(YUDHISHTHIRA,392,900,1.0,{flip:true,expr:'serene',talk:true,acts:[[0,'stand'],[3.4,'give',.6]]}) ] },
+      cast:[ P(ARJUNA,150,900,.98,{expr:'sad',acts:[[0,'bowHead']]}), P(YUDHISHTHIRA,392,900,1.0,{flip:true,expr:'serene',talk:true,acts:[[0,'stand'],[1.6,'give',.6]]}) ] },
 
-    /* 12a — the shloka in golden calligraphy over Arjuna (medium close, glow in) */
+    /* 11 — the source is named: Arjuna in a dusk-purple close-up (medium close, slow push) */
+    { line:'महाभारत के आदिपर्व, अध्याय 205, श्लोक 29 में आता है—', scene:'av-shloka', mood:'calm', tr:'dip', capTop:130,
+      cam:{keys:[[0,270,620,1.3],[4,270,606,1.55]]},
+      sky:()=>skyBand([[0,'#1c1236'],[.5,'#3a1c40'],[1,'#6a3040']]), far:()=>GL(270,600,300,'#c8a0ff',.3)+SUNRAYS(270,600,.06,14), mid:()=>`<rect x="-20" y="860" width="580" height="200" fill="#3a1a2a"/>`, art:()=>``,
+      near:()=>MOTES(14,300,900,'#ffe6a0',9),
+      cast:[ P(ARJUNA,270,930,1.0,{expr:'serene',acts:[[0,'stand']]}) ] },
+
+    /* 12 — the shloka in golden calligraphy over Arjuna (medium close, glow in) */
     { line:'न व्याजेन चरेद्धर्ममिति मे भवतः श्रुतम् । न सत्याद्विचलिष्यामि सत्येनायुधमालभे ॥', nocap:true, scene:'av-shloka', mood:'divine', tr:'glow', fx:'stars',
       cam:{keys:[[0,270,610,1.2],[8,270,590,1.4]]},
       sky:()=>skyBand([[0,'#1c1236'],[.5,'#3a1c40'],[1,'#6a3040']]), far:()=>SUNRAYS(270,600,.08,16)+GL(270,620,330,'#ffc870',.4), mid:()=>`<rect x="-20" y="820" width="580" height="300" fill="#2a1428"/>`, art:()=>``,
@@ -261,28 +223,19 @@ VIDEO({
       cast:[ P(ARJUNA,270,930,1.0,{expr:'serene',acts:[[0,'stand'],[1.2,'lookUp',.8]]}) ],
       calli:{lines:['न व्याजेन चरेद्धर्ममिति','मे भवतः श्रुतम् ।','न सत्याद्विचलिष्यामि','सत्येनायुधमालभे ॥'], source:'महाभारत · आदिपर्व', y:210, size:32, col:'#ffdf8a', delay:.6, gap:1.2, write:1.1, glow:true, scrim:true} },
 
-    /* 12b — the meaning, spoken: tight close-up of Arjuna's resolve */
-    { line:'अर्जुन बोले, धर्म का पालन किसी बहाने से नहीं होना चाहिए। मैं सत्य नहीं छोड़ूँगा।', scene:'av-shloka', mood:'hope', tr:'cut', capTop:130,
+    /* 13 — the meaning, spoken: tight close-up of Arjuna's resolve */
+    { line:'इसका अर्थ है कि धर्म का पालन किसी बहाने से नहीं होना चाहिए, मैं सत्य नहीं छोड़ूँगा—', scene:'av-shloka', mood:'hope', tr:'cut', capTop:130,
       cam:{keys:[[0,270,610,1.85],[7,270,598,2.15]]},
       sky:()=>skyBand([[0,'#2a1a3e'],[.5,'#6a3a48'],[1,'#c0704a']]), far:()=>GL(270,560,320,'#ffd890',.55)+SUNRAYS(270,560,.07,14), mid:()=>`<rect x="-20" y="860" width="580" height="200" fill="#3a1a2a"/>`, art:()=>``,
       near:()=>MOTES(14,300,900,'#ffe6a0',9),
       cast:[ P(ARJUNA,270,920,1.1,{expr:'serene',talk:true,acts:[[0,'stand'],[2.4,'hold',.7]]}) ] },
 
-    /* 13 — WIDE: Arjuna walks alone towards the forest at sunset; the palace behind him shrinks as the camera pulls out */
-    { line:'फिर अर्जुन अकेले वन की ओर चल पड़े, और पीछे राजमहल छोटा होता गया।', scene:'av-exit', mood:'sad', tr:'wipe', fx:'embers', capTop:130,
-      cam:{keys:[[0,150,640,1.55],[6.4,300,620,1.0]]},
+    /* 14 — WIDE: Arjuna walks alone towards the forest at sunset; the palace behind him shrinks as the camera pulls out */
+    { line:'और अर्जुन वनवास चले गए।', scene:'av-exit', mood:'sad', tr:'wipe', fx:'embers', capTop:130, dur:5,
+      cam:{keys:[[0,150,640,1.55],[5,300,620,1.0]]},
       sky:SKY_SUNSET, far:()=>SUNDISC(360,560,64,'#ffe2a0')+SUNRAYS(360,560,.07,14)+HILLS(700,'#c0605a',60)+PALACE(96,730,.5,'sun'), mid:()=>FOREST(790,'#5a2c40',9,3,150,260)+MIST(790,.22,16),
       art:()=>`<path d="M-20 830 Q270 800 560 836 L560 1000 L-20 1000Z" fill="#7a3a48"/><path d="M60 1000 Q220 900 330 850 Q420 816 470 800" stroke="#e6a070" stroke-width="40" fill="none" opacity=".35"/>`,
       near:()=>FOREST(1000,'#2a1428',6,9,110,190)+A('drift:80:-8:10',`<ellipse cx="200" cy="930" rx="260" ry="26" fill="#ffd8a0" opacity=".2"/>`),
-      cast:[ P(ARJUNA,360,884,.5,{expr:'sad',props:{front:'bow'},walk:{from:-250,dur:5.8},acts:[[0,'carry']]}) ] },
-
-    /* 14 — the question that stops the viewer: Arjuna a small silhouette at the forest edge, the words glow over the dusk */
-    { line:'क्या आप नियम की जगह अर्जुन होते?', nocap:true, dur:4.2, scene:'av-exit', mood:'hope', tr:'fade',
-      cam:{keys:[[0,270,620,1.0],[4.2,270,600,1.1]]},
-      sky:SKY_DUSK2, far:()=>SUNDISC(270,610,52,'#ffd890')+SUNRAYS(270,610,.06,14)+HILLS(730,'#6a3050',60), mid:()=>FOREST(800,'#2c1634',9,5,160,270),
-      art:()=>`<path d="M-20 850 Q270 826 560 856 L560 1000 L-20 1000Z" fill="#3a1c3c"/><path d="M150 1000 Q250 900 270 850" stroke="#e6a070" stroke-width="34" fill="none" opacity=".3"/>`,
-      near:()=>FOREST(1000,'#150a1c',6,2,300,460)+MOTES(16,300,900,'#ffd890',3),
-      cast:[ P(ARJUNA,270,884,.46,{with:SIL_W,props:{front:'bow'},expr:'calm',acts:[[0,'carry']]}) ],
-      front:()=>big(270,250,40,'#ffe7a8','क्या आप नियम की जगह',.5)+big(270,322,64,'#ffd25e','अर्जुन होते?',1.3) }
+      cast:[ P(ARJUNA,360,884,.5,{expr:'sad',props:{front:'bow'},walk:{from:-250,dur:4.6},acts:[[0,'carry']]}) ] },
   ]
 });
