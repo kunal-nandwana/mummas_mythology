@@ -134,7 +134,7 @@ const CHAMBER=(o)=>HALL('warm',Object.assign({mid:()=>RACK(110,800,1.1)},o||{}))
 VIDEO({
   title:'अर्जुन का वनवास', format:'short', target:58,
   keywords:['द्रौपदी','पांडव','नारद','नियम','वनवास','अर्जुन','युधिष्ठिर','ब्राह्मण','गायें','हथियार','धर्म','सत्य','महाभारत','आदिपर्व','चोर'],
-  look:'mumma', music:'scenes', sfx:true, minShot:1.8, ending:3.0, handheld:.4,
+  look:'mumma', sfx:true, transitionSound:'none', minShot:1.8, ending:3.0, handheld:.4,
 
   /* 1-second thumbnail after the fade to black: Arjuna with the bow in front of the breaking golden seal, Draupadi behind him, red-gold dusk, big title */
   thumb:{ dur:1, blank:.35, mood:{base:'neutral',vig:.05},
