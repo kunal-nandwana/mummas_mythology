@@ -113,6 +113,8 @@ function propF(p, c){
       [0,45,90,135].map(a=>`<line x1="0" y1="-24" x2="0" y2="24" stroke="${gold}" stroke-width="2.4" transform="rotate(${a})"/>`).join('')+
       Array.from({length:12},(_,k)=>{const a=k*30*Math.PI/180; return `<path d="M${n1(Math.sin(a)*27-3)} ${n1(-Math.cos(a)*27)} l3 -8 l3 8Z" fill="${gold}" transform="rotate(0)"/>`;}).join('')+`</g>`;
     case 'shankh': return `<g transform="translate(0 -24)"><path d="M-4 18 C-24 8 -26 -22 -4 -30 C10 -34 24 -20 18 -2 C14 8 6 14 -4 18Z" fill="#f4eee0" stroke="#d9c9a0" stroke-width="1.6"/><path d="M-10 4 C-6 -8 4 -10 10 -4 M-12 -8 C-6 -18 6 -20 12 -12" stroke="#cdbd96" stroke-width="1.4" fill="none"/><path d="M-4 18 L-8 28" stroke="${gold}" stroke-width="5" stroke-linecap="round"/></g>`;
+    /* pen: reed pen with a gold nib (writing sages); held upright like the other props, use propTilt to lean it */
+    case 'pen': return `<line x1="0" y1="22" x2="0" y2="-34" stroke="#6a4218" stroke-width="4.6" stroke-linecap="round"/><rect x="-3.2" y="-34" width="6.4" height="9" rx="1.4" fill="${gold}"/><path d="M-3 -34 L0 -48 L3 -34Z" fill="#2a1c10"/><circle cy="-48" r="2.2" fill="#ffe9a8"/>`;
     case 'lotus': return `<line x1="0" y1="30" x2="0" y2="-12" stroke="#4a8a3a" stroke-width="3"/><g transform="translate(0 -14)">`+[-50,-25,25,50,0].map(a=>`<path d="M0 0 C-9 -10 -7 -26 0 -34 C7 -26 9 -10 0 0Z" fill="${a?'#f08ab0':'#f7b2cc'}" stroke="#fff" stroke-opacity=".5" stroke-width="1" transform="rotate(${a})"/>`).join('')+`</g>`;
     default: return '';
   }
@@ -392,6 +394,14 @@ function updateFrontRigShot(r, lt, t, talking){
   const at=ATTITUDE[ex], ak=smooth01((lt-exT)/0.6);
   if(at){ P.lean+=(at.lean||0)*ak; }   // (expression no longer rolls the head: owner found the sideways bending ugly)
 
+  /* cast.life:true|amount = soft idle life (opt-in): slow weight shift, tiny head drift, hands that never stop dead. Sums of slow sines, so no pendulum swing. */
+  if(cast.life){ const a=cast.life===true?1:cast.life, sd=r.seed;
+    P.lean+=a*(0.8*Math.sin(t*.53+sd)+0.45*Math.sin(t*1.07+sd*2.1));
+    x+=a*1.8*Math.sin(t*.37+sd*1.3);
+    P.headYaw+=a*5*Math.sin(t*.29+sd*3.1)*Math.sin(t*.11+sd);
+    P.headTilt+=a*3*Math.sin(t*.41+sd*.7);
+    P.lArmOut+=a*(1.4*Math.sin(t*.71+sd*1.7)+.8*Math.sin(t*1.3+sd)); P.rArmOut+=a*(1.4*Math.sin(t*.63+sd*2.3)+.8*Math.sin(t*1.17+sd*.4));
+    P.lElbow+=a*2*Math.sin(t*.9+sd*.6); P.rElbow+=a*2*Math.sin(t*.8+sd*1.9); }
   const breathe=Math.sin(t*2.1+r.seed)*1.0;
   let lieA=0, lieY=0; if(cast.lie){ const L=cast.lie, k=easeIO(clamp01((lt-(L.at||0))/(L.dur||.8))); lieA=(L.from||0)+(L.deg-(L.from||0))*k; lieY=Math.abs(Math.sin(lieA*Math.PI/180))*20*s; }   // lie:{deg,at,dur,from} also works on the front rig (Marut video)
   setT(q.root, `translate(${n1(x)} ${n1(y+P.drop-lieY)}) rotate(${n1(lieA)}) scale(${n1(s*flip)} ${n1(s)})`);
