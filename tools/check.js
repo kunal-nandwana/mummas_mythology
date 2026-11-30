@@ -117,7 +117,7 @@ try{
 /* 6) your exact words (my-script.md) */
 const scriptPath=path.join(dir,'my-script.md');
 const norm=w=>w.replace(/[.,!?'"‘’“”—\-–…:;।॥()\[\]*_`#>|]/g,'').trim();
-const wordsOf=t=>t.split(/\s+/).map(norm).filter(Boolean);
+const wordsOf=t=>t.replace(/[—–]/g,' ').split(/\s+/).map(norm).filter(Boolean);
 if(fs.existsSync(scriptPath)){
   let src=read(scriptPath).replace(/\[\d{1,2}:\d{2}(?::\d{2})?\]/g,' ');   // [00:06] time stamps
   const sw=wordsOf(src), used=new Array(sw.length).fill(false);
