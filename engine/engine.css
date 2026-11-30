@@ -29,6 +29,9 @@ canvas{position:absolute;inset:0;pointer-events:none;z-index:5}
 /* word colour, glow and size are set every frame by core.js (drawCaptions), from the video time: no CSS transitions */
 #cap .w{display:inline-block;opacity:.55}
 #cap .w.hl{color:#ffb347}
+/* captionStyle:'film' (story.js): serif film subtitles, quiet shade, no heavy outline */
+body.capfilm #cap{font-family:'Tiro','Kohinoor Devanagari','Noto Serif Devanagari',serif;font-weight:400;letter-spacing:.2px;line-height:1.38;text-shadow:0 2px 9px rgba(0,0,0,.95)}
+body.capfilm #shade{background:linear-gradient(transparent,rgba(1,5,4,.5) 40%,rgba(1,5,4,.5) 62%,transparent)}
 svg text{font-family:'Mukta','Kohinoor Devanagari','Noto Sans Devanagari',sans-serif;font-weight:800}
 #bar{position:absolute;left:0;bottom:0;height:4px;background:#e0453a;width:0;z-index:12}
 #ui{position:fixed;top:10px;left:10px;z-index:20;display:flex;gap:8px}

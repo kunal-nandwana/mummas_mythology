@@ -51,6 +51,8 @@ function VIDEO(cfg){
     <div class="start"><button>▶ Start recording run</button><small>Start your voice recorder first, then press the button. A 3-2-1 count follows.</small></div><div class="count"></div></div>`;
   if(qs.has('clean')||RENDER) document.body.classList.add('clean');
   if(PROMPT) document.body.classList.add('prompt');
+  if(cfg.captionStyle==='film') document.body.classList.add('capfilm');   // film-style serif captions (see engine/API.md)
+  if(cfg.captionSize) document.documentElement.style.setProperty('--capfs',cfg.captionSize+'px');
   const $=id=>document.getElementById(id);
   const stage=$('stage'), scenesEl=$('scenes'), cap=$('cap');
   $('defs').innerHTML=DEFS;
@@ -350,12 +352,14 @@ function VIDEO(cfg){
   /* ---- captions: every value is computed from the video time `t` (no CSS transitions, which run on the wall clock and made the
      rendered words pop and lag by a random amount). A word glows in just before it is spoken, stays bright while it is spoken, then
      settles to the "said" colour. A line (chunk) fades in as its first word starts and cross-fades into the next line. ---- */
-  const CAP_LEAD=0.05, CAP_BASE=[246,236,210], CAP_ON=[255,210,94], CAP_HL=[255,179,71], CAP_HLON=[255,138,42];
+  const FILMCAP=cfg.captionStyle==='film';   // quiet cream serif captions, soft-gold keywords, no pop or orange glow
+  const CAP_LEAD=0.05, CAP_BASE=FILMCAP?[206,212,202]:[246,236,210], CAP_ON=FILMCAP?[250,246,228]:[255,210,94], CAP_HL=FILMCAP?[222,196,128]:[255,179,71], CAP_HLON=FILMCAP?[244,218,146]:[255,138,42];
   SH.forEach(sc=>sc.chunks.forEach(c=>c.words.forEach(w=>{ const hl=w.el.classList.contains('hl'); w.c0=hl?CAP_HL:CAP_BASE; w.c1=hl?CAP_HLON:CAP_ON; })));
   const mixRGB=(a,b,k)=>`rgb(${Math.round(a[0]+(b[0]-a[0])*k)},${Math.round(a[1]+(b[1]-a[1])*k)},${Math.round(a[2]+(b[2]-a[2])*k)})`;
   function styleWords(c,t){ const tc=t+CAP_LEAD;
     c.words.forEach(w=>{ const said=smooth((tc-w.e)/0.28), a=smooth((tc-w.t+0.06)/0.16)*(1-said), st=w.el.style;
       st.opacity=Math.min(1,0.55+0.4*said+0.45*a).toFixed(3); st.color=mixRGB(w.c0,w.c1,a);
+      if(FILMCAP){ st.transform='none'; st.textShadow=`0 2px 9px rgba(0,0,0,.95),0 0 ${(12*a).toFixed(1)}px rgba(230,200,130,${(0.35*a).toFixed(2)})`; return; }
       st.transform=a>0.003?`translateY(${(-2*a).toFixed(2)}px) scale(${(1+0.1*a).toFixed(3)})`:'none';
       st.textShadow=a>0.02?`0 3px 0 #3a1a05,0 0 ${(18*a).toFixed(1)}px rgba(255,180,60,${(0.75*a).toFixed(2)})`:''; }); }
   function drawCaptions(t,active){

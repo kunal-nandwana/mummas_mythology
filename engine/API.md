@@ -192,3 +192,9 @@ Verses: shots with `calli` (or a `॥` line) count as chanted. With a recording,
 - `make-video.command` asks: 1 draft, 2 final (`--blur`, 1080x1920, about 1-2 h for 2 min on an M1, Mac kept awake with caffeinate), 3 draft then final.
 - Audio mix graph lives in `tools/audiograph.js` (`node tools/audiograph.js --selftest` checks all 24 voice/music/sfx combinations). render.js stops at once if ffmpeg fails.
 - **`sitaDevi(x,y,s,opts)`** (scenes.js, Nov 2026, owner: "the rig Sita looks like comedy"): a hand-drawn, graceful Mata Sita (soft face, kajal eyes, open hair, veil, gold mukut, jhumkas, saree with pleats + gold border, wide pallu). Use it instead of `{c:SITA}` for Sita. Poses `down namaste heart weep open bless`, `expr` serene/smile/sad/surprise, `expr2:[t,'smile']`, `eyes:'closed'`+`openAt`, `tears`, `talk`, `tilt`, `look:-1|1`, `glow`, `halo`, `lakshmi:true` (same face as Lakshmi). Blinks, breathes, earrings/pallu/hair sway by themselves. Feet at (x,y), face at (x, y-322*s). It is SVG, so put it in `art`/`front` (see `SD()` and `WITHSITA` in sita-agnipariksha-short-form/story.js). New anims: `blink:period`, `talk:rate`.
+
+
+## v11 (Lakshman 14 saal video, Nov 2026)
+- **Film captions:** `VIDEO({captionStyle:'film', captionSize:33, captionTop:722})` = quiet cream serif (Tiro Devanagari) captions, soft-gold keywords, no pop/scale and no orange glow; `captionTop` puts them low on the picture, `captionSize` = font px. Default captions are unchanged.
+- **No sound but the owner's track:** `sfx:false, transitionSound:'none'` and no `music:` in story.js = no beeps, no effects, no scene music; render.js plays the first file in `music/` (looped if short, cut and faded out if longer than the video). A custom `mood:{base:'neutral', ...}` object keeps the music level flat.
+- Own gradients in a story: give each call a unique id (see `GLOW` in `lakshman-14-saal-short-form/story.js`).
