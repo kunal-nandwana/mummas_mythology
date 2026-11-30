@@ -4553,6 +4553,344 @@
         "len": 5,
         "start": 1
       }
+    },
+    "av-hook": {
+      "mood": "divine",
+      "desc": "Auto-created for scene \"av-hook\" (divine): पाँच पति, एक द्रौपदी... और एक सख़्त नियम।. Edit this recipe in library.json to change it.",
+      "level": [0.704, 0.801],
+      "pad": {
+        "chords": "open",
+        "seg": 11,
+        "amp": 0.6,
+        "rich": true
+      },
+      "bells": {
+        "every": 3.4,
+        "notes": [12, 19],
+        "amp": 0.12,
+        "len": 5,
+        "start": 0.1
+      },
+      "arp": {
+        "scale": "MAJ",
+        "oct": 12,
+        "pattern": [0, 1, 2, 3, 4, 2],
+        "step": 0.979,
+        "amp": 0.08,
+        "ring": 2.2,
+        "lead": 0.6
+      },
+      "auto": true
+    },
+    "av-palace": {
+      "mood": "joy",
+      "desc": "Auto-created for scene \"av-palace\" (joy): यह है इंद्रप्रस्थ का विशाल राजमहल, सुबह की सुनहरी . Edit this recipe in library.json to change it.",
+      "level": [0.901, 0.952],
+      "pad": {
+        "chords": "open",
+        "seg": 6,
+        "amp": 0.3
+      },
+      "arp": {
+        "scale": "MAJ",
+        "oct": 12,
+        "pattern": [0, 4, 2, 5, 4, 2],
+        "step": 0.305,
+        "amp": 0.14,
+        "ring": 0.7,
+        "lead": 0.2
+      },
+      "shaker": {
+        "step": 0.3,
+        "amp": 0.07
+      },
+      "drums": {
+        "step": 1.115,
+        "pat": [0.26, 0.16],
+        "amp": 1,
+        "f": [-12],
+        "len": 0.4
+      },
+      "melody": {
+        "kind": "flute",
+        "scale": "MAJ",
+        "oct": 24,
+        "amp": 0.09,
+        "note": [0.565, 1.107],
+        "rest": [0.813, 2.42],
+        "phrase": [3, 4],
+        "lead": 1.2
+      },
+      "auto": true
+    },
+    "av-court": {
+      "mood": "calm",
+      "desc": "Auto-created for scene \"av-court\" (calm): द्रौपदी पाँचों पांडव भाइयों की पत्नी थीं।. Edit this recipe in library.json to change it.",
+      "level": [0.691, 0.816],
+      "pad": {
+        "chords": "maj",
+        "seg": 9,
+        "amp": 0.5
+      },
+      "melody": {
+        "kind": "flute",
+        "scale": "MAJ",
+        "oct": 12,
+        "amp": 0.17,
+        "note": [1.583, 3.448],
+        "rest": [1.828, 3.703],
+        "phrase": [3, 4],
+        "lead": 0.8
+      },
+      "auto": true
+    },
+    "av-narad": {
+      "mood": "divine",
+      "desc": "Auto-created for scene \"av-narad\" (divine): तभी ऋषि नारद वहाँ पधारे।. Edit this recipe in library.json to change it.",
+      "level": [0.705, 0.874],
+      "pad": {
+        "chords": "open",
+        "seg": 8,
+        "amp": 0.6,
+        "rich": true
+      },
+      "bells": {
+        "every": 3.4,
+        "notes": [19, 24],
+        "amp": 0.12,
+        "len": 5,
+        "start": 0.1
+      },
+      "arp": {
+        "scale": "MAJ",
+        "oct": 12,
+        "pattern": [0, 1, 2, 3, 4, 2],
+        "step": 0.871,
+        "amp": 0.08,
+        "ring": 2.2,
+        "lead": 0.6
+      },
+      "auto": true
+    },
+    "av-rule": {
+      "mood": "divine",
+      "desc": "Auto-created for scene \"av-rule\" (divine): नियम यह बना: जब द्रौपदी किसी एक भाई के साथ हों, और. Edit this recipe in library.json to change it.",
+      "level": [0.702, 0.85],
+      "pad": {
+        "chords": "open",
+        "seg": 7,
+        "amp": 0.6,
+        "rich": true
+      },
+      "bells": {
+        "every": 3.4,
+        "notes": [12, 19],
+        "amp": 0.12,
+        "len": 5,
+        "start": 0.1
+      },
+      "arp": {
+        "scale": "MAJ",
+        "oct": 12,
+        "pattern": [0, 2, 4, 5, 4, 2, 3, 1],
+        "step": 0.916,
+        "amp": 0.08,
+        "ring": 2.2,
+        "lead": 0.6
+      },
+      "auto": true
+    },
+    "av-night": {
+      "mood": "sad",
+      "desc": "Auto-created for scene \"av-night\" (sad): एक रात, गाँव के पास चोर एक ब्राह्मण की गायें हाँकक. Edit this recipe in library.json to change it.",
+      "level": [0.548, 0.402],
+      "pad": {
+        "chords": "min",
+        "seg": 8,
+        "amp": 0.42
+      },
+      "melody": {
+        "kind": "bow",
+        "scale": "MIN",
+        "oct": 0,
+        "amp": 0.075,
+        "note": [2.164, 4.015],
+        "rest": [1.785, 3.813],
+        "phrase": [2, 3],
+        "start": 4,
+        "lead": 0.6
+      },
+      "auto": true
+    },
+    "av-run": {
+      "mood": "shock",
+      "desc": "Auto-created for scene \"av-run\" (shock): ब्राह्मण महल की ओर दौड़ता हुआ पुकारने लगा।. Edit this recipe in library.json to change it.",
+      "level": [0.994, 0.402],
+      "pad": {
+        "chords": "fifth",
+        "seg": 6,
+        "amp": 0.22
+      },
+      "hit": {
+        "drum": {
+          "f": -24,
+          "amp": 0.7,
+          "len": 0.9
+        },
+        "bell": {
+          "f": -12,
+          "amp": 0.22,
+          "len": 4.5
+        }
+      },
+      "auto": true
+    },
+    "av-face": {
+      "mood": "shock",
+      "desc": "Auto-created for scene \"av-face\" (shock): अर्जुन ने वह पुकार सुनी।. Edit this recipe in library.json to change it.",
+      "level": [0.935, 0.389],
+      "pad": {
+        "chords": "fifth",
+        "seg": 4,
+        "amp": 0.22
+      },
+      "hit": {
+        "drum": {
+          "f": -24,
+          "amp": 0.7,
+          "len": 0.9
+        },
+        "bell": {
+          "f": -12,
+          "amp": 0.22,
+          "len": 4.5
+        }
+      },
+      "auto": true
+    },
+    "av-door": {
+      "mood": "calm",
+      "desc": "Auto-created for scene \"av-door\" (calm): अर्जुन के हथियार उसी कक्ष में थे, जहाँ युधिष्ठिर औ. Edit this recipe in library.json to change it.",
+      "level": [0.711, 0.743],
+      "pad": {
+        "chords": "maj",
+        "seg": 9,
+        "amp": 0.5
+      },
+      "melody": {
+        "kind": "flute",
+        "scale": "MAJ",
+        "oct": 12,
+        "amp": 0.17,
+        "note": [1.77, 3.306],
+        "rest": [2.156, 3.819],
+        "phrase": [3, 4],
+        "lead": 0.8
+      },
+      "auto": true
+    },
+    "av-chase": {
+      "mood": "anger",
+      "desc": "Auto-created for scene \"av-chase\" (anger): अर्जुन ने चोरों का पीछा किया और तीर चलाए। चोर भाग . Edit this recipe in library.json to change it.",
+      "level": [1.088, 1.262],
+      "pad": {
+        "chords": "min",
+        "seg": 6,
+        "amp": 0.42
+      },
+      "drums": {
+        "step": 0.293,
+        "pat": [1, 0, 0, 0.5, 0, 0.6, 0, 0.45],
+        "amp": 0.32,
+        "f": [-17, -14],
+        "len": 0.45
+      },
+      "melody": {
+        "kind": "bow",
+        "scale": "MIN",
+        "oct": 12,
+        "amp": 0.095,
+        "note": [0.582, 1.046],
+        "rest": [0.207, 0.886],
+        "phrase": [3, 5],
+        "rise": 0.4,
+        "start": 3,
+        "lead": 0.2,
+        "gap": 1
+      },
+      "auto": true
+    },
+    "av-hall": {
+      "mood": "sad",
+      "desc": "Auto-created for scene \"av-hall\" (sad): लौटकर अर्जुन युधिष्ठिर के सामने आए। युधिष्ठिर ने म. Edit this recipe in library.json to change it.",
+      "level": [0.54, 0.37],
+      "pad": {
+        "chords": "min",
+        "seg": 8,
+        "amp": 0.42
+      },
+      "melody": {
+        "kind": "bow",
+        "scale": "MIN",
+        "oct": 0,
+        "amp": 0.075,
+        "note": [2.465, 3.462],
+        "rest": [2.049, 4.069],
+        "phrase": [2, 3],
+        "start": 4,
+        "lead": 0.6
+      },
+      "auto": true
+    },
+    "av-shloka": {
+      "mood": "divine",
+      "desc": "Auto-created for scene \"av-shloka\" (divine): न व्याजेन चरेद्धर्ममिति मे भवतः श्रुतम् । न सत्याद. Edit this recipe in library.json to change it.",
+      "level": [0.685, 0.803],
+      "pad": {
+        "chords": "open",
+        "seg": 8,
+        "amp": 0.6,
+        "rich": true
+      },
+      "bells": {
+        "every": 3.4,
+        "notes": [24],
+        "amp": 0.12,
+        "len": 5,
+        "start": 0.1
+      },
+      "arp": {
+        "scale": "MAJ",
+        "oct": 12,
+        "pattern": [0, 4, 2, 5, 4, 2],
+        "step": 0.81,
+        "amp": 0.08,
+        "ring": 2.2,
+        "lead": 0.6
+      },
+      "auto": true
+    },
+    "av-exit": {
+      "mood": "sad",
+      "desc": "Auto-created for scene \"av-exit\" (sad): फिर अर्जुन अकेले वन की ओर चल पड़े, और पीछे राजमहल . Edit this recipe in library.json to change it.",
+      "level": [0.518, 0.374],
+      "pad": {
+        "chords": "min",
+        "seg": 7,
+        "amp": 0.42
+      },
+      "melody": {
+        "kind": "bow",
+        "scale": "MIN",
+        "oct": 0,
+        "amp": 0.075,
+        "note": [2.321, 3.98],
+        "rest": [2.201, 3.693],
+        "phrase": [2, 3],
+        "start": 4,
+        "lead": 0.6
+      },
+      "auto": true
     }
   }
 }
