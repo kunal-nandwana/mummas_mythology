@@ -198,3 +198,8 @@ Verses: shots with `calli` (or a `॥` line) count as chanted. With a recording,
 - **Film captions:** `VIDEO({captionStyle:'film', captionSize:33, captionTop:722})` = quiet cream serif (Tiro Devanagari) captions, soft-gold keywords, no pop/scale and no orange glow; `captionTop` puts them low on the picture, `captionSize` = font px. Default captions are unchanged.
 - **No sound but the owner's track:** `sfx:false, transitionSound:'none'` and no `music:` in story.js = no beeps, no effects, no scene music; render.js plays the first file in `music/` (looped if short, cut and faded out if longer than the video). A custom `mood:{base:'neutral', ...}` object keeps the music level flat.
 - Own gradients in a story: give each call a unique id (see `GLOW` in `lakshman-14-saal-short-form/story.js`).
+
+## v9 (Lakshman 14 saal video, Nov 2026): opt-in, older videos unchanged
+- Cast `life:true|amount` (front rig): soft idle life made of slow sine waves (weight shift, tiny head drift, hands never dead still). Use `life:1` on standing characters, `.6-.8` for calm ones, `1.4` for singers.
+- Prop `pen` (front rig): reed pen with a gold nib. Use with `propTilt`. Writing = chain short `acts` that move `rArmOut / rElbow` a few degrees (see `WRITE()` in lakshman-14-saal-short-form/story.js).
+- Motion rule: `A('bob:amp:speed')` speed is cycles per second. 1+ looks like jitter; fireflies and breathing want 0.07-0.25. For the side rig, use `walk:{from,dur}` alone: its own gait is smooth; do NOT also chain alternating walk poses in `acts` (that made the pendulum swing).
