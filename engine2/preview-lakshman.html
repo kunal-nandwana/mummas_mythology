@@ -2,664 +2,840 @@
 <html>
 <head>
 <meta charset="utf-8">
-<title>Lakshman — Character Preview</title>
+<title>Lakshman v2 — Character Preview</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
   body {
-    background: #111318;
+    background: #0d1014;
     display: flex;
     align-items: center;
     justify-content: center;
     min-height: 100vh;
-    gap: 40px;
+    gap: 48px;
     flex-wrap: wrap;
-    padding: 40px;
+    padding: 48px 32px;
   }
   .frame {
-    background: #1a1e24;
-    border-radius: 12px;
-    padding: 20px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
   }
   .label {
-    color: #888;
-    font-family: system-ui;
-    font-size: 13px;
-    text-align: center;
-  }
-  /* dark forest background behind character */
-  .scene {
-    background: radial-gradient(ellipse at 50% 60%, #1a2228 0%, #0e1214 60%, #080c0e 100%);
-    border-radius: 8px;
-    overflow: hidden;
+    color: #6a7a88;
+    font-family: system-ui, sans-serif;
+    font-size: 12px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
   }
 </style>
 </head>
 <body>
 
-<!-- ══ FULL SCENE VIEW ══ -->
+<!-- ══════════════════════════════════════
+     FULL SCENE  540×960 → displayed at 300×540
+══════════════════════════════════════ -->
 <div class="frame">
-  <div class="label">Full Scene — Night Forest</div>
-  <div class="scene">
-    <svg width="300" height="540" viewBox="0 0 300 540" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <!-- skin gradient — base + slightly darker right side -->
-        <linearGradient id="skin" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0"   stop-color="#5e6e7e"/>
-          <stop offset=".45" stop-color="#6e7e8e"/>
-          <stop offset="1"   stop-color="#566270"/>
-        </linearGradient>
-        <!-- gold -->
-        <linearGradient id="gld" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0"   stop-color="#f0d060"/>
-          <stop offset="1"   stop-color="#b88828"/>
-        </linearGradient>
-        <linearGradient id="gldH" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0"   stop-color="#f0d060"/>
-          <stop offset="1"   stop-color="#b88828"/>
-        </linearGradient>
-        <!-- dhoti -->
-        <linearGradient id="dhoti" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0"   stop-color="#2a3038"/>
-          <stop offset=".5"  stop-color="#323a44"/>
-          <stop offset="1"   stop-color="#222830"/>
-        </linearGradient>
-        <!-- rim glow behind character -->
-        <radialGradient id="rim" cx="50%" cy="42%" r="52%">
-          <stop offset="0"   stop-color="#c8d4e0" stop-opacity=".55"/>
-          <stop offset=".6"  stop-color="#a0b4c8" stop-opacity=".18"/>
-          <stop offset="1"   stop-color="#a0b4c8" stop-opacity="0"/>
-        </radialGradient>
-        <!-- moon halo -->
-        <radialGradient id="moonH" cx="50%" cy="50%" r="50%">
-          <stop offset="0"   stop-color="#f0eed8" stop-opacity=".9"/>
-          <stop offset=".4"  stop-color="#d8d4b8" stop-opacity=".35"/>
-          <stop offset="1"   stop-color="#d8d4b8" stop-opacity="0"/>
-        </radialGradient>
-        <!-- body shadow overlay -->
-        <linearGradient id="bshad" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0"   stop-color="#000" stop-opacity=".22"/>
-          <stop offset=".38" stop-color="#000" stop-opacity="0"/>
-          <stop offset=".7"  stop-color="#000" stop-opacity="0"/>
-          <stop offset="1"   stop-color="#000" stop-opacity=".18"/>
-        </linearGradient>
-        <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
-          <feGaussianBlur stdDeviation="8" result="blur"/>
-          <feComposite in="SourceGraphic" in2="blur" operator="over"/>
-        </filter>
-        <filter id="softblur" x="-20%" y="-20%" width="140%" height="140%">
-          <feGaussianBlur stdDeviation="3"/>
-        </filter>
-        <filter id="treeblur">
-          <feGaussianBlur stdDeviation="6"/>
-        </filter>
-      </defs>
+  <div class="label">Full Scene</div>
+  <svg width="300" height="540" viewBox="0 0 540 960" xmlns="http://www.w3.org/2000/svg">
+    <defs>
 
-      <!-- ░░ BACKGROUND SCENE ░░ -->
-      <!-- sky -->
-      <rect width="300" height="540" fill="#0e1214"/>
-      <!-- stars -->
-      <circle cx="40"  cy="30"  r=".8" fill="#e8e4d0" opacity=".6"/>
-      <circle cx="88"  cy="18"  r=".9" fill="#e8e4d0" opacity=".5"/>
-      <circle cx="145" cy="8"   r=".7" fill="#e8e4d0" opacity=".7"/>
-      <circle cx="210" cy="22"  r=".8" fill="#e8e4d0" opacity=".45"/>
-      <circle cx="265" cy="14"  r=".9" fill="#e8e4d0" opacity=".6"/>
-      <circle cx="30"  cy="68"  r=".7" fill="#e8e4d0" opacity=".4"/>
-      <circle cx="275" cy="55"  r=".7" fill="#e8e4d0" opacity=".5"/>
-      <circle cx="128" cy="44"  r=".6" fill="#e8e4d0" opacity=".35"/>
-      <circle cx="190" cy="52"  r=".7" fill="#e8e4d0" opacity=".45"/>
-      <circle cx="58"  cy="92"  r=".6" fill="#e8e4d0" opacity=".4"/>
-      <circle cx="240" cy="80"  r=".7" fill="#e8e4d0" opacity=".35"/>
+      <!-- ── SKIN: rich cool blue-slate, vibrant ── -->
+      <linearGradient id="sk" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0"    stop-color="#4a6478"/>
+        <stop offset=".42"  stop-color="#5a7a90"/>
+        <stop offset="1"    stop-color="#3e5668"/>
+      </linearGradient>
 
-      <!-- moon -->
-      <circle cx="220" cy="80"  r="62"  fill="url(#moonH)"/>
-      <circle cx="220" cy="80"  r="38"  fill="url(#moonH)" opacity=".6"/>
-      <circle cx="220" cy="80"  r="26"  fill="#f0eed8"/>
-      <!-- moon craters -->
-      <circle cx="212" cy="74"  r="4.5" fill="#dedad8" opacity=".6"/>
-      <circle cx="228" cy="84"  r="3"   fill="#dedad8" opacity=".5"/>
+      <!-- skin vertical — lighter at top (light from above) -->
+      <linearGradient id="skV" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0"   stop-color="#6a8a9e"/>
+        <stop offset=".5"  stop-color="#5a7a90"/>
+        <stop offset="1"   stop-color="#3e5668"/>
+      </linearGradient>
 
-      <!-- distant trees (very blurred) -->
-      <g filter="url(#treeblur)" opacity=".8">
-        <!-- left tree cluster -->
-        <rect x="-10" y="210" width="22" height="200" fill="#0c1012"/>
-        <ellipse cx="2"   cy="204" rx="44" ry="80" fill="#0c1012"/>
-        <ellipse cx="-18" cy="240" rx="30" ry="60" fill="#0a0e10"/>
-        <!-- right tree cluster -->
-        <rect x="278" y="220" width="22" height="200" fill="#0c1012"/>
-        <ellipse cx="296" cy="210" rx="40" ry="74" fill="#0c1012"/>
-        <ellipse cx="318" cy="248" rx="28" ry="56" fill="#0a0e10"/>
-        <!-- centre-left tree -->
-        <rect x="38" y="280" width="14" height="180" fill="#0c1012"/>
-        <ellipse cx="45" cy="272" rx="30" ry="58" fill="#0c1012"/>
-        <!-- centre-right tree -->
-        <rect x="246" y="290" width="14" height="180" fill="#0c1012"/>
-        <ellipse cx="253" cy="282" rx="28" ry="52" fill="#0c1012"/>
+      <!-- ── GOLD: luminous ── -->
+      <linearGradient id="gd" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0"   stop-color="#ffe878"/>
+        <stop offset=".35" stop-color="#f0c040"/>
+        <stop offset="1"   stop-color="#a87020"/>
+      </linearGradient>
+      <linearGradient id="gdH" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0"   stop-color="#ffe878"/>
+        <stop offset=".5"  stop-color="#f0c040"/>
+        <stop offset="1"   stop-color="#a87020"/>
+      </linearGradient>
+
+      <!-- ── DHOTI: deep blue-green ── -->
+      <linearGradient id="dh" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0"   stop-color="#1e2830"/>
+        <stop offset=".5"  stop-color="#28333e"/>
+        <stop offset="1"   stop-color="#182028"/>
+      </linearGradient>
+
+      <!-- ── BODY SIDE SHADOW ── -->
+      <linearGradient id="bsh" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0"    stop-color="#000" stop-opacity=".28"/>
+        <stop offset=".35"  stop-color="#000" stop-opacity="0"/>
+        <stop offset=".65"  stop-color="#000" stop-opacity="0"/>
+        <stop offset="1"    stop-color="#000" stop-opacity=".22"/>
+      </linearGradient>
+
+      <!-- ── RIM GLOW ── -->
+      <radialGradient id="rim" cx="50%" cy="44%" r="52%">
+        <stop offset="0"   stop-color="#b8ccd8" stop-opacity=".65"/>
+        <stop offset=".55" stop-color="#90aabf" stop-opacity=".2"/>
+        <stop offset="1"   stop-color="#90aabf" stop-opacity="0"/>
+      </radialGradient>
+
+      <!-- moon halo -->
+      <radialGradient id="mnh">
+        <stop offset="0"   stop-color="#f4f0dc" stop-opacity=".95"/>
+        <stop offset=".35" stop-color="#dedad8" stop-opacity=".4"/>
+        <stop offset="1"   stop-color="#dedad8" stop-opacity="0"/>
+      </radialGradient>
+
+      <!-- tree blur -->
+      <filter id="tb"><feGaussianBlur stdDeviation="8"/></filter>
+      <!-- soft glow filter -->
+      <filter id="sg" x="-30%" y="-30%" width="160%" height="160%">
+        <feGaussianBlur stdDeviation="6" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+
+    </defs>
+
+    <!-- ░░ SKY ░░ -->
+    <rect width="540" height="960" fill="#0c1218"/>
+
+    <!-- stars -->
+    <circle cx="72"  cy="44"  r="1.4" fill="#e8e4d0" opacity=".65"/>
+    <circle cx="168" cy="22"  r="1.6" fill="#e8e4d0" opacity=".55"/>
+    <circle cx="310" cy="14"  r="1.2" fill="#e8e4d0" opacity=".7"/>
+    <circle cx="420" cy="38"  r="1.5" fill="#e8e4d0" opacity=".5"/>
+    <circle cx="498" cy="18"  r="1.3" fill="#e8e4d0" opacity=".6"/>
+    <circle cx="52"  cy="118" r="1.1" fill="#e8e4d0" opacity=".4"/>
+    <circle cx="130" cy="88"  r="1.2" fill="#e8e4d0" opacity=".45"/>
+    <circle cx="244" cy="66"  r="1.0" fill="#e8e4d0" opacity=".35"/>
+    <circle cx="380" cy="72"  r="1.3" fill="#e8e4d0" opacity=".5"/>
+    <circle cx="510" cy="96"  r="1.1" fill="#e8e4d0" opacity=".4"/>
+    <circle cx="90"  cy="160" r="1.0" fill="#e8e4d0" opacity=".3"/>
+    <circle cx="460" cy="140" r="1.1" fill="#e8e4d0" opacity=".35"/>
+
+    <!-- moon -->
+    <circle cx="400" cy="140" r="130" fill="url(#mnh)"/>
+    <circle cx="400" cy="140" r="78"  fill="url(#mnh)" opacity=".55"/>
+    <circle cx="400" cy="140" r="52"  fill="#f4f0de"/>
+    <circle cx="386" cy="128" r="8"   fill="#e0dcc0" opacity=".55"/>
+    <circle cx="414" cy="152" r="5.5" fill="#e0dcc0" opacity=".45"/>
+    <circle cx="402" cy="118" r="3.5" fill="#e0dcc0" opacity=".4"/>
+
+    <!-- ░░ FAR TREES (heavy blur) ░░ -->
+    <g filter="url(#tb)" opacity=".85">
+      <!-- left big tree -->
+      <rect x="-20" y="380" width="38" height="440" fill="#101618"/>
+      <ellipse cx="0"   cy="368" rx="80"  ry="148" fill="#101618"/>
+      <ellipse cx="-38" cy="440" rx="54"  ry="108" fill="#0c1214"/>
+      <!-- right big tree -->
+      <rect x="522" y="390" width="38" height="440" fill="#101618"/>
+      <ellipse cx="540" cy="378" rx="76"  ry="140" fill="#101618"/>
+      <ellipse cx="578" cy="448" rx="52"  ry="104" fill="#0c1214"/>
+      <!-- inner left -->
+      <rect x="62"  y="440" width="22"  height="380" fill="#101618"/>
+      <ellipse cx="74"  cy="430" rx="52"  ry="96"  fill="#101618"/>
+      <!-- inner right -->
+      <rect x="454" y="450" width="22"  height="380" fill="#101618"/>
+      <ellipse cx="464" cy="440" rx="48"  ry="90"  fill="#101618"/>
+    </g>
+
+    <!-- ░░ GROUND ░░ -->
+    <path d="M-20 720 Q270 698 560 712 L560 960 L-20 960 Z" fill="#141c20"/>
+    <!-- mist -->
+    <ellipse cx="270" cy="732" rx="300" ry="68" fill="#b8c4cc" opacity=".06"/>
+    <ellipse cx="150" cy="748" rx="210" ry="44" fill="#b8c4cc" opacity=".04"/>
+    <ellipse cx="400" cy="744" rx="190" ry="40" fill="#b8c4cc" opacity=".04"/>
+
+    <!-- ░░ RIM GLOW behind character ░░ -->
+    <ellipse cx="270" cy="560" rx="160" ry="230" fill="url(#rim)"/>
+
+    <!-- ════════════════════════════════════
+         LAKSHMAN  —  feet at y=740, cx=270
+         ════════════════════════════════════ -->
+    <g transform="translate(270 740)">
+
+      <!-- ── BACK HAIR (behind everything) ── -->
+      <!-- left side -->
+      <path d="M -38 -590
+               C -44 -560  -50 -510  -54 -460
+               C -58 -408  -56 -358  -52 -310
+               L -34 -316
+               C -38 -364  -40 -412  -36 -462
+               C -32 -510  -26 -560  -22 -590
+               Z"
+            fill="#18120c"/>
+      <!-- right side -->
+      <path d="M  38 -590
+               C  44 -560   50 -510   54 -460
+               C  58 -408   56 -358   52 -310
+               L  34 -316
+               C  38 -364   40 -412   36 -462
+               C  32 -510   26 -560   22 -590
+               Z"
+            fill="#18120c"/>
+
+      <!-- ── BOW (behind left arm) ── -->
+      <g transform="translate(-118 -60)">
+        <path d="M -14 -278
+                 C  24 -224   34 -120   32  0
+                 C  30  118   22  222  -14  278"
+              stroke="#6a4420" stroke-width="10" fill="none" stroke-linecap="round"/>
+        <!-- gold sheen on bow -->
+        <path d="M -14 -278
+                 C  24 -224   34 -120   32  0
+                 C  30  118   22  222  -14  278"
+              stroke="#d4a040" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".55"/>
+        <!-- bowstring -->
+        <line x1="-14" y1="-278" x2="-14" y2="278"
+              stroke="#d8d2b4" stroke-width="2.2" opacity=".9"/>
+        <!-- arrows (quiver peek at top) -->
+        <line x1="-14" y1="-258" x2="52"  y2="-258" stroke="#c8b880" stroke-width="3.5"/>
+        <line x1="-14" y1="-268" x2="44"  y2="-268" stroke="#c8b880" stroke-width="3"/>
+        <line x1="-14" y1="-278" x2="38"  y2="-278" stroke="#c8b880" stroke-width="2.8"/>
+        <path d="M 48 -264  L 62 -258  L 48 -252 Z" fill="#e0d8b8"/>
       </g>
 
-      <!-- ground + mist -->
-      <path d="M-10 390 Q150 374 310 384 L310 540 L-10 540 Z" fill="#141a1e"/>
-      <ellipse cx="150" cy="400" rx="180" ry="45" fill="#c8ccd0" opacity=".07"/>
-      <ellipse cx="80"  cy="415" rx="130" ry="32" fill="#c8ccd0" opacity=".05"/>
-      <ellipse cx="230" cy="412" rx="110" ry="28" fill="#c8ccd0" opacity=".05"/>
+      <!-- ── LEFT LEG ── -->
+      <path d="M -44  -8
+               C -48  44   -50 102   -48 158
+               C -46 206   -42 246   -38 282
+               L -14  278
+               C -18  242  -22 202  -24 156
+               C -26 102   -24  44  -22  -8
+               Z"
+            fill="url(#sk)"/>
+      <!-- leg shadow -->
+      <path d="M -44 -8 C -48 44 -50 102 -48 158 C -46 206 -42 246 -38 282
+               L -14 278 C -18 242 -22 202 -24 156 C -26 102 -24 44 -22 -8 Z"
+            fill="#000" opacity=".1"/>
+      <!-- ankle gold band -->
+      <rect x="-50" y="268" width="38" height="12" rx="5" fill="url(#gd)"/>
 
-      <!-- RIM GLOW behind character -->
-      <ellipse cx="150" cy="310" rx="90" ry="130" fill="url(#rim)"/>
+      <!-- ── RIGHT LEG ── -->
+      <path d="M  14 -8
+               C  22  44   24 102   24 158
+               C  24 206   26 246   30 282
+               L  54  278
+               C  58  242   56 202   56 156
+               C  56 102   54  44   50  -8
+               Z"
+            fill="url(#sk)"/>
+      <path d="M 14 -8 C 22 44 24 102 24 158 C 24 206 26 246 30 282
+               L 54 278 C 58 242 56 202 56 156 C 56 102 54 44 50 -8 Z"
+            fill="#000" opacity=".08"/>
+      <rect x="12" y="268" width="38" height="12" rx="5" fill="url(#gd)"/>
 
-      <!-- ░░ LAKSHMAN CHARACTER ░░ -->
-      <!-- origin: feet at y=400, centre x=150 -->
-      <g transform="translate(150 400)">
+      <!-- ── FEET ── -->
+      <path d="M -50 280  C -54 294  -52 304  -44 308  Q -28 312  -14 306  C -8 298  -8 288  -14 280 Z"
+            fill="url(#sk)"/>
+      <path d="M  14 280  C  10 294   12 304   22 308  Q  38 312   52 306  C  58 298   58 288   54 280 Z"
+            fill="url(#sk)"/>
 
-        <!-- BACK HAIR (behind everything) -->
-        <path d="M -22 -310
-                 C -28 -295  -32 -270  -34 -245
-                 C -36 -218  -34 -190  -32 -165
-                 L -20 -168
-                 C -22 -194  -24 -220  -22 -246
-                 C -20 -270  -18 -295  -16 -310
-                 Z"
-              fill="#16120e"/>
-        <path d="M 22 -310
-                 C 28 -295  32 -270  34 -245
-                 C 36 -218  34 -190  32 -165
-                 L 20 -168
-                 C 22 -194  24 -220  22 -246
-                 C 20 -270  18 -295  16 -310
-                 Z"
-              fill="#16120e"/>
+      <!-- ── DHOTI ── -->
+      <!-- main drape — wide, full, natural folds -->
+      <path d="M -74 -16
+               C -80  32   -84  90   -82 148
+               C -80 196   -72 234   -62 264
+               Q -40 286    0  290
+               Q  40 286   62 264
+               C  72 234    80 196   82 148
+               C  84  90    80  32   74 -16
+               Z"
+            fill="url(#dh)"/>
+      <!-- centre fold -->
+      <path d="M -18 -14
+               C -22  32  -24  90  -20 148
+               C -18 196  -10 234    0 268
+               C  10 234   18 196   20 148
+               C  24  90   22  32   18 -14
+               Q  10  -4    0   0
+               Q -10  -4  -18 -14  Z"
+            fill="#182028" opacity=".7"/>
+      <!-- fabric fold shadows -->
+      <path d="M -74 -16 C -80 32 -84 90 -82 148 C -80 196 -72 234 -62 264
+               L -50 258 C -60 228 -68 194 -70 148 C -72 90 -68 32 -62 -14 Z"
+            fill="#000" opacity=".12"/>
+      <!-- gold hem -->
+      <path d="M -62 264  Q 0 290  62 264"
+            stroke="url(#gdH)" stroke-width="5.5" fill="none"/>
+      <!-- gold waistband — thick, strong -->
+      <path d="M -76 -20  Q 0 -30  76 -20  L 76 2  Q 0 -8  -76 2 Z"
+            fill="url(#gd)"/>
+      <!-- belt centre gem -->
+      <ellipse cx="0" cy="-9" rx="9" ry="8" fill="#e04030" stroke="#ffe060" stroke-width="1.8"/>
+      <ellipse cx="0" cy="-9" rx="4" ry="3.5" fill="#ff6050" opacity=".7"/>
 
-        <!-- BOW (left side, behind left arm) -->
-        <g transform="translate(-64 -20)">
-          <!-- bow curve -->
-          <path d="M -8 -148  C 18 -120  22 -60  20 0  C 18 60  12 120  -8 148"
-                stroke="#5a3c1c" stroke-width="5.5" fill="none" stroke-linecap="round"/>
-          <!-- gold sheen on bow -->
-          <path d="M -8 -148  C 18 -120  22 -60  20 0  C 18 60  12 120  -8 148"
-                stroke="#c8973a" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".6"/>
-          <!-- bowstring -->
-          <line x1="-8" y1="-148" x2="-8" y2="148"
-                stroke="#d8d0b0" stroke-width="1.2" opacity=".9"/>
-          <!-- arrow nocked -->
-          <line x1="-8" y1="-30" x2="38" y2="-30"
-                stroke="#c8b880" stroke-width="2.2"/>
-          <path d="M 34 -34  L 46 -30  L 34 -26 Z" fill="#e0d8b8"/>
-          <path d="M -8 -30  L -22 -38 M -8 -30  L -22 -22"
-                stroke="#b04030" stroke-width="2" stroke-linecap="round"/>
-        </g>
+      <!-- ── TORSO — wide, powerful ── -->
+      <!-- main torso: very broad shoulders, strong tapered waist -->
+      <path d="M -76 -24
+               C -86 -68   -90 -124  -86 -178
+               C -82 -224  -68 -256  -52 -276
+               C -36 -294  -18 -304    0 -306
+               C  18 -304   36 -294   52 -276
+               C  68 -256   82 -224   86 -178
+               C  90 -124   86 -68    76 -24
+               Z"
+            fill="url(#skV)"/>
+      <!-- side shadow on torso -->
+      <path d="M -76 -24
+               C -86 -68   -90 -124  -86 -178
+               C -82 -224  -68 -256  -52 -276
+               C -36 -294  -18 -304    0 -306
+               C  18 -304   36 -294   52 -276
+               C  68 -256   82 -224   86 -178
+               C  90 -124   86 -68    76 -24 Z"
+            fill="url(#bsh)"/>
 
-        <!-- LEFT LEG -->
-        <path d="M -22 -4
-                 C -24 30   -26 65   -24 100
-                 C -22 135  -20 165  -18 190
-                 L -4  190
-                 C -6  165  -8  135  -8  100
-                 C -8  65   -8  30   -8  -4
-                 Z"
-              fill="url(#skin)"/>
-        <!-- shin (dhoti stops at knee) -->
-        <path d="M -22 100
-                 C -24 130  -24 160  -22 188
-                 L -6  188
-                 C -6  160  -6  130  -6  100
-                 Z"
-              fill="url(#skin)" opacity=".92"/>
-        <!-- left ankle band -->
-        <rect x="-24" y="178" width="20" height="8" rx="3"
-              fill="url(#gld)" opacity=".9"/>
+      <!-- pectorals — broad, strong curves -->
+      <path d="M -72 -194
+               C -60 -178  -38 -170  -18 -178
+               C -10 -182   -4 -188    0 -196"
+            stroke="#3c5468" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+      <path d="M  72 -194
+               C  60 -178   38 -170   18 -178
+               C  10 -182    4 -188    0 -196"
+            stroke="#3c5468" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+      <!-- pec highlight (subtle brighter line above) -->
+      <path d="M -68 -204 C -54 -196 -36 -192 -18 -196"
+            stroke="#6a8a9e" stroke-width="2" fill="none" opacity=".45"/>
+      <path d="M  68 -204 C  54 -196  36 -192  18 -196"
+            stroke="#6a8a9e" stroke-width="2" fill="none" opacity=".45"/>
 
-        <!-- RIGHT LEG -->
-        <path d="M 8 -4
-                 C 8  30   8  65   8  100
-                 C 8  135  8  165  6  190
-                 L 22 190
-                 C 24 165  26 135  26 100
-                 C 26 65   26 30   24 -4
-                 Z"
-              fill="url(#skin)"/>
-        <path d="M 8 100
-                 C 8  130  8  160  6  188
-                 L 22 188
-                 C 22 160  22 130  22 100
-                 Z"
-              fill="url(#skin)" opacity=".92"/>
-        <!-- right ankle band -->
-        <rect x="4" y="178" width="20" height="8" rx="3"
-              fill="url(#gld)" opacity=".9"/>
+      <!-- abs definition -->
+      <path d="M -32 -156  Q 0 -146  32 -156
+               M -30 -130  Q 0 -120  30 -130
+               M -26 -104  Q 0  -94  26 -104"
+            stroke="#3c5468" stroke-width="2.8" fill="none" stroke-linecap="round" opacity=".8"/>
+      <!-- abs centre line -->
+      <line x1="0" y1="-78" x2="0" y2="-196"
+            stroke="#3c5468" stroke-width="2" opacity=".35"/>
 
-        <!-- FEET -->
-        <path d="M -24 188  C -26 196  -24 202  -18 204  Q -8 206  -2 202  C 2 196  0 190  -4 188 Z"
-              fill="url(#skin)"/>
-        <path d="M 6 188   C 4  196  4  202  10 204  Q 20 206  26 202  C 30 196  28 190  24 188 Z"
-              fill="url(#skin)"/>
+      <!-- collar bone -->
+      <path d="M -58 -268  Q -30 -276  0 -278  Q 30 -276  58 -268"
+            stroke="#3c5468" stroke-width="2.8" fill="none" opacity=".55"/>
 
-        <!-- DHOTI -->
-        <!-- main drape — wider, natural fold -->
-        <path d="M -40 -8
-                 C -44 20   -46 55   -44 90
-                 C -42 115  -38 135  -32 150
-                 Q -16 162   0  164
-                 Q  16 162   32 150
-                 C  38 135   42 115   44 90
-                 C  46 55    44 20    40 -8
-                 Z"
-              fill="url(#dhoti)"/>
-        <!-- centre fold of dhoti -->
-        <path d="M -10 -6
-                 C -13 25  -14 60  -12 95
-                 C -10 118  -6 138  0  154
-                 C  6  138  10 118  12 95
-                 C  14 60   13 25   10 -6
-                 Q   4  4    0   6
-                 Q  -4  4  -10 -6  Z"
-              fill="#222830" opacity=".7"/>
-        <!-- dhoti shadow left -->
-        <path d="M -44 90  C -44 115  -38 135  -32 150
-                 L -24 148  C -30 132  -34 112  -32 88 Z"
-              fill="#000" opacity=".12"/>
-        <!-- gold hem at bottom -->
-        <path d="M -32 150  Q 0 164  32 150"
-              stroke="url(#gldH)" stroke-width="3.5" fill="none"/>
-        <!-- gold waistband -->
-        <path d="M -42 -10  Q 0 -16  42 -10  L 42 2  Q 0 -4  -42 2 Z"
-              fill="url(#gld)"/>
-        <!-- belt gem -->
-        <circle cx="0" cy="-4" r="5.5" fill="#e04030" stroke="#f0d060" stroke-width="1.2"/>
+      <!-- sternum notch -->
+      <path d="M -8 -276  C -4 -284  4 -284  8 -276"
+            stroke="#3c5468" stroke-width="2" fill="none" opacity=".45"/>
 
-        <!-- TORSO -->
-        <!-- main torso shape — broad shoulders, tapers to waist -->
-        <path d="M -44 -14
-                 C -50 -44   -52 -84   -50 -120
-                 C -48 -152  -40 -172  -28 -184
-                 C -18 -194   -8 -198    0 -198
-                 C   8 -198   18 -194   28 -184
-                 C  40 -172   48 -152   50 -120
-                 C  52 -84    50 -44    44 -14
-                 Z"
-              fill="url(#skin)"/>
-        <!-- body shading overlay -->
-        <path d="M -44 -14
-                 C -50 -44   -52 -84   -50 -120
-                 C -48 -152  -40 -172  -28 -184
-                 C -18 -194   -8 -198    0 -198
-                 C   8 -198   18 -194   28 -184
-                 C  40 -172   48 -152   50 -120
-                 C  52 -84    50 -44    44 -14
-                 Z"
-              fill="url(#bshad)"/>
-        <!-- pectoral definition — subtle darker curved shadow -->
-        <path d="M -38 -120  C -24 -108  -8 -106  0 -112
-                 M  0 -112   C  8 -106   24 -108  38 -120"
-              stroke="#4a5a68" stroke-width="2.8" fill="none" stroke-linecap="round"/>
-        <!-- abs line -->
-        <path d="M -20 -88  Q 0 -82  20 -88
-                 M -18 -72  Q 0 -66  18 -72
-                 M -15 -56  Q 0 -50  15 -56"
-              stroke="#4a5a68" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/>
-        <!-- collar bone line -->
-        <path d="M -34 -172  Q -18 -180  0 -180  Q 18 -180  34 -172"
-              stroke="#4a5a68" stroke-width="1.8" fill="none" opacity=".6"/>
-        <!-- navel -->
-        <ellipse cx="0" cy="-36" rx="2.2" ry="2.8" fill="#4a5a68" opacity=".5"/>
+      <!-- navel -->
+      <ellipse cx="0" cy="-68" rx="4" ry="5" fill="#3c5468" opacity=".45"/>
 
-        <!-- DIAGONAL SASH across chest -->
-        <path d="M -40 -170  L -28 -176  L 36 -48  L 24 -42  Z"
-              fill="#1a2030" opacity=".9"/>
-        <path d="M -40 -170  L 24 -42"
-              stroke="url(#gldH)" stroke-width="2.2" fill="none"/>
-        <path d="M -28 -176  L 36 -48"
-              stroke="#000" stroke-width=".8" fill="none" opacity=".3"/>
+      <!-- ── DIAGONAL SASH ── -->
+      <path d="M -72 -268  L -52 -278  L  62  -88  L  42  -78  Z"
+            fill="#202a38" opacity=".92"/>
+      <!-- gold trim on sash -->
+      <path d="M -72 -268  L  42  -78"
+            stroke="url(#gdH)" stroke-width="3.8" fill="none"/>
+      <path d="M -52 -278  L  62  -88"
+            stroke="#000" stroke-width="1.2" fill="none" opacity=".25"/>
 
-        <!-- NECKLACE -->
-        <path d="M -28 -178  Q 0 -158  28 -178"
-              stroke="url(#gldH)" stroke-width="3" fill="none"/>
-        <path d="M -28 -178  Q 0 -148  28 -178"
-              stroke="url(#gldH)" stroke-width="2.2" fill="none" opacity=".8"/>
-        <!-- pendant -->
-        <circle cx="0" cy="-150" r="4" fill="url(#gld)" stroke="#8a6010" stroke-width=".8"/>
+      <!-- ── NECKLACE ── -->
+      <path d="M -50 -274  Q 0 -246  50 -274"
+            stroke="url(#gdH)" stroke-width="4.5" fill="none"/>
+      <path d="M -50 -274  Q 0 -218  50 -274"
+            stroke="url(#gdH)" stroke-width="3.2" fill="none" opacity=".8"/>
+      <!-- pendant drop -->
+      <line x1="0" y1="-220" x2="0" y2="-204"
+            stroke="url(#gd)" stroke-width="2.5"/>
+      <ellipse cx="0" cy="-198" rx="8" ry="10"
+               fill="url(#gd)" stroke="#8a6010" stroke-width="1.2"/>
+      <ellipse cx="0" cy="-198" rx="4" ry="5"
+               fill="#ffe060" opacity=".7"/>
 
-        <!-- RIGHT ARM (front, holding bow loosely) -->
-        <!-- upper arm -->
-        <path d="M 34 -172
-                 C 42 -160  52 -140  58 -118
-                 C 62 -100  60 -82   56 -68
-                 L 44 -72
-                 C 48 -86   50 -104  46 -120
-                 C 42 -142  34 -160  28 -172
-                 Z"
-              fill="url(#skin)"/>
-        <!-- upper arm shading -->
-        <path d="M 34 -172
-                 C 42 -160  52 -140  58 -118
-                 C 62 -100  60 -82   56 -68
-                 L 44 -72
-                 C 48 -86   50 -104  46 -120
-                 C 42 -142  34 -160  28 -172 Z"
-              fill="#000" opacity=".1"/>
-        <!-- gold armband right -->
-        <path d="M 34 -144  C 42 -140  52 -138  58 -132  L 56 -122  C 50 -128  40 -130  32 -134 Z"
-              fill="url(#gld)"/>
-        <!-- elbow -->
-        <ellipse cx="52" cy="-72" rx="10" ry="10" fill="url(#skin)"/>
-        <!-- forearm -->
-        <path d="M 44 -72
-                 C 46 -58   50 -38   52 -18
-                 C 53 -4    52  10   50  22
-                 L 38  20
-                 C 40  8    40  -6   38 -18
-                 C 36 -38   32 -58  32 -72
-                 Z"
-              fill="url(#skin)"/>
-        <!-- gold bracer right -->
-        <path d="M 50 -32  C 52 -28  52 -18  50 -10  L 38 -12  C 40 -20  40 -30  38 -34 Z"
-              fill="url(#gld)"/>
-        <!-- right hand (fist, holding bowstring area) -->
-        <path d="M 36 18
-                 C 34 24   34 32   36 38
-                 Q 44 42   50 38
-                 C 52 32   52 24   50 18
-                 Q 44 14   36 18 Z"
-              fill="url(#skin)"/>
-        <!-- knuckle lines -->
-        <path d="M 37 24  Q 44 22  51 24  M 37 30  Q 44 28  51 30"
-              stroke="#4a5a68" stroke-width="1" fill="none" opacity=".5"/>
+      <!-- ── RIGHT ARM (strong, thick) ── -->
+      <!-- shoulder cap -->
+      <ellipse cx="96" cy="-288" rx="34" ry="32"
+               fill="url(#sk)"/>
+      <!-- upper arm — thick, muscular -->
+      <path d="M  70 -298
+               C  88 -282  108 -254  118 -220
+               C  126 -190  124 -162  116 -138
+               L  92 -148
+               C  100 -172  102 -198   94 -226
+               C  86 -258   68 -284   56 -296
+               Z"
+            fill="url(#sk)"/>
+      <!-- bicep bulge highlight -->
+      <path d="M 80 -264 C 100 -248 114 -226 112 -200"
+            stroke="#6a8a9e" stroke-width="3" fill="none" opacity=".35"/>
+      <!-- upper arm shadow -->
+      <path d="M 70 -298 C 88 -282 108 -254 118 -220 C 126 -190 124 -162 116 -138
+               L 92 -148 C 100 -172 102 -198 94 -226 C 86 -258 68 -284 56 -296 Z"
+            fill="#000" opacity=".1"/>
+      <!-- gold armband right — wide, prominent -->
+      <path d="M  80 -254  C  96 -246  116 -244  124 -234
+               L 122 -212  C 114 -222   94 -224   78 -232 Z"
+            fill="url(#gd)"/>
+      <!-- armband detail line -->
+      <path d="M 82 -244 C 98 -238 116 -236 122 -228"
+            stroke="#ffe878" stroke-width="1.5" fill="none" opacity=".6"/>
+      <!-- elbow joint -->
+      <ellipse cx="108" cy="-138" rx="18" ry="18" fill="url(#sk)"/>
+      <!-- forearm -->
+      <path d="M  92 -148
+               C  96 -120  102  -86  104  -52
+               C  106  -24  104    8   100   36
+               L   76   30
+               C   80    4   82  -26   80  -52
+               C   78  -86   72 -120   68 -148
+               Z"
+            fill="url(#sk)"/>
+      <!-- forearm shadow -->
+      <path d="M 92 -148 C 96 -120 102 -86 104 -52 C 106 -24 104 8 100 36
+               L 76 30 C 80 4 82 -26 80 -52 C 78 -86 72 -120 68 -148 Z"
+            fill="#000" opacity=".09"/>
+      <!-- gold bracer right — wide -->
+      <path d="M 102  -66  C 106  -56  106  -38  102  -26
+               L  76  -30  C  78  -42   78  -60   74  -70 Z"
+            fill="url(#gd)"/>
+      <path d="M 102 -56 C 104 -48 104 -38 100 -30"
+            stroke="#ffe878" stroke-width="1.5" fill="none" opacity=".55"/>
+      <!-- right hand — fist, strong -->
+      <path d="M  72  22
+               C  68  34   68  48   72  58
+               Q  86  66   98  60
+               C 102   50  102  36   98  24
+               Q  86  16   72  22 Z"
+            fill="url(#sk)"/>
+      <!-- knuckle lines -->
+      <path d="M 74 32 Q 86 28 98 32  M 74 42 Q 86 38 98 42  M 74 52 Q 86 48 98 52"
+            stroke="#3c5468" stroke-width="1.6" fill="none" opacity=".5"/>
 
-        <!-- LEFT ARM (holding bow) -->
-        <!-- upper arm -->
-        <path d="M -28 -172
-                 C -38 -162  -52 -144  -58 -122
-                 C -62 -104  -60 -86   -56 -72
-                 L -44 -74
-                 C -48 -88   -50 -106  -46 -122
-                 C -42 -144  -32 -162  -24 -172
-                 Z"
-              fill="url(#skin)"/>
-        <!-- gold armband left -->
-        <path d="M -34 -144  C -42 -140  -52 -138  -58 -132  L -56 -122  C -50 -128  -40 -130  -32 -134 Z"
-              fill="url(#gld)"/>
-        <!-- elbow -->
-        <ellipse cx="-52" cy="-74" rx="10" ry="10" fill="url(#skin)"/>
-        <!-- forearm -->
-        <path d="M -44 -74
-                 C -46 -60   -50 -40   -52 -20
-                 C -53 -6    -52  8    -50  20
-                 L -38  18
-                 C -40  6    -40  -8   -38 -20
-                 C -36 -40   -32 -60  -32 -74
-                 Z"
-              fill="url(#skin)"/>
-        <!-- gold bracer left -->
-        <path d="M -50 -34  C -52 -30  -52 -20  -50 -12  L -38 -14  C -40 -22  -40 -32  -38 -36 Z"
-              fill="url(#gld)"/>
-        <!-- left hand (gripping bow) -->
-        <path d="M -50 16
-                 C -52 22   -52 30   -50 36
-                 Q -44 40   -38 36
-                 C -36 30   -36 22   -38 16
-                 Q -44 12   -50 16 Z"
-              fill="url(#skin)"/>
+      <!-- ── LEFT ARM (holding bow, reaching down) ── -->
+      <!-- shoulder cap -->
+      <ellipse cx="-96" cy="-288" rx="34" ry="32" fill="url(#sk)"/>
+      <!-- upper arm -->
+      <path d="M  -56 -296
+               C  -68 -282  -88 -254  -98 -220
+               C -106 -190 -104 -162  -96 -138
+               L  -72 -148
+               C  -80 -172  -82 -198  -74 -226
+               C  -66 -258  -48 -284  -36 -294
+               Z"
+            fill="url(#sk)"/>
+      <!-- bicep highlight -->
+      <path d="M -80 -264 C -100 -248 -114 -226 -112 -200"
+            stroke="#6a8a9e" stroke-width="3" fill="none" opacity=".35"/>
+      <!-- gold armband left -->
+      <path d="M  -80 -254  C  -96 -246  -116 -244  -124 -234
+               L -122 -212  C -114 -222   -94 -224   -78 -232 Z"
+            fill="url(#gd)"/>
+      <!-- elbow -->
+      <ellipse cx="-108" cy="-138" rx="18" ry="18" fill="url(#sk)"/>
+      <!-- forearm (reaching down to hold bow) -->
+      <path d="M  -92 -148
+               C  -96 -120 -102  -86 -104  -52
+               C -106  -24 -104    8 -100   36
+               L  -76   30
+               C  -80    4  -82  -26  -80  -52
+               C  -78  -86  -72 -120  -68 -148
+               Z"
+            fill="url(#sk)"/>
+      <!-- bracer left -->
+      <path d="M -102  -66  C -106  -56  -106  -38  -102  -26
+               L  -76  -30  C  -78  -42   -78  -60   -74  -70 Z"
+            fill="url(#gd)"/>
+      <!-- left hand (gripping bow) -->
+      <path d="M  -98  22
+               C -102  34  -102  48   -98  58
+               Q  -86  66   -74  60
+               C  -70   50   -70  36   -74  24
+               Q  -86  16   -98  22 Z"
+            fill="url(#sk)"/>
 
-        <!-- HEAD -->
-        <!-- neck -->
-        <path d="M -14 -196  C -16 -208  -16 -218  -14 -226
-                 L  14 -226  C  16 -218   16 -208   14 -196 Z"
-              fill="url(#skin)"/>
-        <!-- head shape — oval, slightly wider at cheeks -->
-        <path d="M -30 -254
-                 C -34 -278  -32 -302  -24 -316
-                 C -16 -328   -8 -334    0 -334
-                 C   8 -334   16 -328   24 -316
-                 C  32 -302   34 -278   30 -254
-                 C  28 -236   20 -226   14 -226
-                 L -14 -226
-                 C -20 -226  -28 -236  -30 -254
-                 Z"
-              fill="url(#skin)"/>
-        <!-- head shading (right side darker) -->
-        <path d="M 14 -226  C 20 -226  28 -236  30 -254
-                 C 34 -278   32 -302   24 -316
-                 C 16 -328    8 -334    0 -334
-                 L  0 -226 Z"
-              fill="#000" opacity=".08"/>
+      <!-- ── NECK ── -->
+      <path d="M -24 -300  C -28 -318  -28 -336  -24 -350
+               L  24 -350  C  28 -336   28 -318   24 -300 Z"
+            fill="url(#sk)"/>
+      <!-- neck shadow sides -->
+      <path d="M -24 -300 C -28 -318 -28 -336 -24 -350 L -14 -350 C -16 -336 -16 -318 -14 -300 Z"
+            fill="#000" opacity=".14"/>
+      <path d="M 24 -300 C 28 -318 28 -336 24 -350 L 14 -350 C 16 -336 16 -318 14 -300 Z"
+            fill="#000" opacity=".14"/>
 
-        <!-- JAW shadow -->
-        <path d="M -24 -234  Q 0 -222  24 -234  Q 18 -218  0 -216  Q -18 -218  -24 -234 Z"
-              fill="#3a4a58" opacity=".35"/>
+      <!-- ════════════════════
+           HEAD — charming, strong
+           ════════════════════ -->
 
-        <!-- EARS -->
-        <path d="M -30 -276
-                 C -38 -278  -42 -270  -40 -262
-                 C -38 -254  -32 -252  -28 -256
-                 C -26 -258  -26 -264  -28 -268 Z"
-              fill="url(#skin)"/>
-        <path d="M -34 -268  C -36 -264  -36 -260  -34 -258"
-              stroke="#4a5a68" stroke-width="1.2" fill="none" opacity=".5"/>
-        <path d="M 30 -276
-                 C 38 -278   42 -270   40 -262
-                 C 38 -254   32 -252   28 -256
-                 C 26 -258   26 -264   28 -268 Z"
-              fill="url(#skin)"/>
-        <path d="M 34 -268  C 36 -264  36 -260  34 -258"
-              stroke="#4a5a68" stroke-width="1.2" fill="none" opacity=".5"/>
+      <!-- BACK HAIR continued flowing behind head -->
+      <path d="M -38 -590 C -44 -560 -50 -510 -54 -460 L -32 -456 C -28 -506 -22 -556 -18 -586 Z"
+            fill="#18120c"/>
+      <path d="M 38 -590 C 44 -560 50 -510 54 -460 L 32 -456 C 28 -506 22 -556 18 -586 Z"
+            fill="#18120c"/>
 
-        <!-- GOLD EARRINGS -->
-        <circle cx="-36" cy="-264" r="6.5" fill="none" stroke="url(#gld)" stroke-width="2.5"/>
-        <circle cx="-36" cy="-264" r="2"   fill="url(#gld)"/>
-        <circle cx=" 36" cy="-264" r="6.5" fill="none" stroke="url(#gld)" stroke-width="2.5"/>
-        <circle cx=" 36" cy="-264" r="2"   fill="url(#gld)"/>
+      <!-- HEAD SHAPE — wider, stronger jaw, prominent cheekbones -->
+      <path d="M -58 -464
+               C -64 -502  -60 -546  -46 -572
+               C -32 -596  -16 -610    0 -612
+               C  16 -610   32 -596   46 -572
+               C  60 -546   64 -502   58 -464
+               C  54 -434   40 -414   26 -408
+               L -26 -408
+               C -40 -414  -54 -434  -58 -464
+               Z"
+            fill="url(#skV)"/>
+      <!-- head right side shadow -->
+      <path d="M 26 -408 C 40 -414 54 -434 58 -464 C 64 -502 60 -546 46 -572
+               C 32 -596 16 -610 0 -612 L 0 -408 Z"
+            fill="#000" opacity=".1"/>
+      <!-- cheekbone definition -->
+      <path d="M -54 -492 C -48 -482 -38 -476 -26 -478"
+            stroke="#3c5468" stroke-width="2.5" fill="none" opacity=".5"/>
+      <path d="M 54 -492 C 48 -482 38 -476 26 -478"
+            stroke="#3c5468" stroke-width="2.5" fill="none" opacity=".5"/>
+      <!-- jaw shadow -->
+      <path d="M -44 -422  Q 0 -406  44 -422  Q 34 -402  0 -398  Q -34 -402  -44 -422 Z"
+            fill="#2e4252" opacity=".4"/>
 
-        <!-- EYES -->
-        <!-- eye whites -->
-        <path d="M -22 -284  C -20 -290  -13 -292  -8 -289  C -4 -286  -4 -282  -8 -280  C -13 -278  -20 -278  -22 -284 Z"
-              fill="#e8e4d8"/>
-        <path d="M 8 -289   C 13 -292  20 -290  22 -284  C 20 -278  13 -278  8  -280  C 4 -282   4 -286   8 -289 Z"
-              fill="#e8e4d8"/>
-        <!-- irises -->
-        <ellipse cx="-14" cy="-284" rx="5.5" ry="5.8" fill="#2a2018"/>
-        <ellipse cx=" 14" cy="-284" rx="5.5" ry="5.8" fill="#2a2018"/>
-        <!-- eye highlight -->
-        <circle cx="-12.5" cy="-286" r="1.5" fill="#f0eed8" opacity=".8"/>
-        <circle cx=" 15.5" cy="-286" r="1.5" fill="#f0eed8" opacity=".8"/>
-        <!-- upper eyelid line -->
-        <path d="M -22 -285  C -18 -291  -10 -292  -6 -289"
-              stroke="#1a1410" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-        <path d="M 6 -289   C 10 -292   18 -291  22 -285"
-              stroke="#1a1410" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-        <!-- lower lash line (subtle) -->
-        <path d="M -22 -284  C -18 -279  -10 -278  -6 -280"
-              stroke="#1a1410" stroke-width=".8" fill="none" opacity=".6"/>
-        <path d="M 6 -280   C 10 -278   18 -279  22 -284"
-              stroke="#1a1410" stroke-width=".8" fill="none" opacity=".6"/>
+      <!-- EARS — well-shaped -->
+      <path d="M -58 -506
+               C -68 -510  -74 -498  -72 -484
+               C -70 -470  -62 -464  -56 -468
+               C -52 -472  -50 -482  -52 -492
+               Z"
+            fill="url(#sk)"/>
+      <!-- inner ear detail -->
+      <path d="M -64 -498 C -68 -490 -67 -478 -62 -472"
+            stroke="#3c5468" stroke-width="1.8" fill="none" opacity=".55"/>
+      <path d="M 58 -506
+               C  68 -510   74 -498   72 -484
+               C  70 -470   62 -464   56 -468
+               C  52 -472   50 -482   52 -492
+               Z"
+            fill="url(#sk)"/>
+      <path d="M 64 -498 C 68 -490 67 -478 62 -472"
+            stroke="#3c5468" stroke-width="1.8" fill="none" opacity=".55"/>
 
-        <!-- BROW RIDGE -->
-        <path d="M -24 -295  C -18 -299  -10 -300  -6 -298"
-              stroke="#1e2830" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-        <path d="M 6 -298   C 10 -300   18 -299  24 -295"
-              stroke="#1e2830" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <!-- GOLD EARRINGS — large, prominent -->
+      <circle cx="-66" cy="-484" r="13" fill="none"
+              stroke="url(#gd)" stroke-width="4.5"/>
+      <circle cx="-66" cy="-484" r="4"  fill="url(#gd)"/>
+      <circle cx=" 66" cy="-484" r="13" fill="none"
+              stroke="url(#gd)" stroke-width="4.5"/>
+      <circle cx=" 66" cy="-484" r="4"  fill="url(#gd)"/>
 
-        <!-- NOSE -->
-        <path d="M -4 -295
-                 C -5 -278  -7 -268  -8 -260
-                 Q -6 -256   0 -256
-                 Q  6 -256   8 -260
-                 C  7 -268   5 -278   4 -295 Z"
-              fill="url(#skin)" stroke="#4a5a68" stroke-width=".6" stroke-opacity=".4"/>
-        <!-- nostril shadows -->
-        <ellipse cx="-7"  cy="-260" rx="3.5" ry="2.2" fill="#3a4a58" opacity=".45" transform="rotate(-15 -7 -260)"/>
-        <ellipse cx=" 7"  cy="-260" rx="3.5" ry="2.2" fill="#3a4a58" opacity=".45" transform="rotate(15 7 -260)"/>
+      <!-- EYES — large, almond, charming, expressive -->
+      <!-- eye socket depth (subtle shadow) -->
+      <ellipse cx="-25" cy="-524" rx="22" ry="14" fill="#2e3e4c" opacity=".5"/>
+      <ellipse cx=" 25" cy="-524" rx="22" ry="14" fill="#2e3e4c" opacity=".5"/>
+      <!-- eye whites — large, clear almond -->
+      <path d="M -46 -524
+               C -42 -537  -32 -542  -20 -538
+               C -10 -535   -8 -528  -12 -522
+               C -16 -516  -28 -514  -40 -516
+               C -46 -517  -48 -520  -46 -524 Z"
+            fill="#e8e4d8"/>
+      <path d="M  46 -524
+               C  42 -537   32 -542   20 -538
+               C  10 -535    8 -528   12 -522
+               C  16 -516   28 -514   40 -516
+               C  46 -517   48 -520   46 -524 Z"
+            fill="#e8e4d8"/>
+      <!-- irises — rich dark brown, large -->
+      <ellipse cx="-28" cy="-527" rx="12" ry="12" fill="#1e1810"/>
+      <ellipse cx=" 28" cy="-527" rx="12" ry="12" fill="#1e1810"/>
+      <!-- iris colour ring -->
+      <ellipse cx="-28" cy="-527" rx="10" ry="10" fill="#2a2018"/>
+      <ellipse cx=" 28" cy="-527" rx="10" ry="10" fill="#2a2018"/>
+      <!-- pupil -->
+      <ellipse cx="-28" cy="-527" rx="6"  ry="6"  fill="#0e0a08"/>
+      <ellipse cx=" 28" cy="-527" rx="6"  ry="6"  fill="#0e0a08"/>
+      <!-- eye highlights — two small dots for life -->
+      <circle cx="-24" cy="-531" r="3"   fill="#f4f0e0" opacity=".9"/>
+      <circle cx="-22" cy="-529" r="1.4" fill="#fff"    opacity=".6"/>
+      <circle cx=" 32" cy="-531" r="3"   fill="#f4f0e0" opacity=".9"/>
+      <circle cx=" 34" cy="-529" r="1.4" fill="#fff"    opacity=".6"/>
+      <!-- upper eyelid — strong, defined -->
+      <path d="M -46 -524
+               C -38 -540  -26 -545  -12 -540
+               C  -4 -536    0 -529  -4 -522"
+            stroke="#14100c" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+      <path d="M  46 -524
+               C  38 -540   26 -545   12 -540
+               C   4 -536    0 -529    4 -522"
+            stroke="#14100c" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+      <!-- lower lash (subtle) -->
+      <path d="M -44 -520  C -34 -514  -20 -513  -12 -516"
+            stroke="#14100c" stroke-width="1.4" fill="none" opacity=".55"/>
+      <path d="M  44 -520  C  34 -514   20 -513   12 -516"
+            stroke="#14100c" stroke-width="1.4" fill="none" opacity=".55"/>
 
-        <!-- MOUTH -->
-        <path d="M -10 -246  C -6 -248   -2 -249   0 -248
-                             C  2 -249    6 -248   10 -246"
-              stroke="#2a1a14" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-        <!-- lower lip subtle -->
-        <path d="M -8 -246  Q 0 -242  8 -246"
-              stroke="#3a2a20" stroke-width="1" fill="none" opacity=".4"/>
+      <!-- BROW RIDGE — strong, prominent, masculine -->
+      <path d="M -50 -548
+               C -40 -556  -26 -558  -12 -554"
+            stroke="#1a2430" stroke-width="4.5" fill="none"
+            stroke-linecap="round"/>
+      <path d="M  50 -548
+               C  40 -556   26 -558   12 -554"
+            stroke="#1a2430" stroke-width="4.5" fill="none"
+            stroke-linecap="round"/>
+      <!-- brow highlight above -->
+      <path d="M -48 -554 C -38 -560 -24 -562 -12 -558"
+            stroke="#4a6478" stroke-width="1.5" fill="none" opacity=".4"/>
+      <path d="M  48 -554 C  38 -560  24 -562  12 -558"
+            stroke="#4a6478" stroke-width="1.5" fill="none" opacity=".4"/>
 
-        <!-- TILAK (white U-mark on forehead) -->
-        <path d="M -5 -308  C -6 -320  -6 -326  -4 -328  Q 0 -330  4 -328  C 6 -326  6 -320  5 -308"
-              fill="#e0dcd0" stroke="#c8c0b0" stroke-width=".6"/>
-        <path d="M -5 -308  L 5 -308" stroke="#e0dcd0" stroke-width="2.5" stroke-linecap="round"/>
-        <!-- red mark centre of tilak -->
-        <circle cx="0" cy="-310" r="2.5" fill="#c03020"/>
+      <!-- NOSE — straight, strong bridge, defined tip -->
+      <!-- bridge -->
+      <path d="M  -8 -548
+               C  -9 -524  -11 -506  -12 -490
+               Q  -8 -482    0 -482
+               Q   8 -482   12 -490
+               C  11 -506    9 -524    8 -548 Z"
+            fill="url(#sk)"
+            stroke="#3c5468" stroke-width=".8" stroke-opacity=".35"/>
+      <!-- nose tip -->
+      <path d="M -18 -488
+               C -20 -480  -16 -474   -8 -472
+               Q   0 -470    8 -472
+               C  16 -474   20 -480   18 -488
+               Q   8 -492    0 -494
+               Q  -8 -492  -18 -488 Z"
+            fill="url(#sk)"/>
+      <!-- nostril shadows -->
+      <ellipse cx="-13" cy="-478" rx="6"   ry="4"
+               fill="#2e3e4c" opacity=".5" transform="rotate(-20 -13 -478)"/>
+      <ellipse cx=" 13" cy="-478" rx="6"   ry="4"
+               fill="#2e3e4c" opacity=".5" transform="rotate(20 13 -478)"/>
+      <!-- nose highlight -->
+      <path d="M -4 -540 C -3 -520 -2 -502 0 -490"
+            stroke="#6a8a9e" stroke-width="1.8" fill="none" opacity=".3"/>
 
-        <!-- HAIR — tall jata topknot -->
-        <!-- main cone shape -->
-        <path d="M -20 -330
-                 C -22 -342  -18 -358  -12 -368
-                 C  -6 -376    0 -380    0 -380
-                 C   0 -380    6 -376   12 -368
-                 C  18 -358   22 -342   20 -330
-                 Z"
-              fill="#16120e"/>
-        <!-- hair texture lines on topknot -->
-        <path d="M -16 -334  C -10 -354  0 -374  0 -380
-                 M -8 -332   C  -4 -352  0 -370  0 -380
-                 M  8 -332   C   4 -352  0 -370  0 -380
-                 M 16 -334   C  10 -354  0 -374  0 -380"
-              stroke="#2a2420" stroke-width="1.2" fill="none" opacity=".7"/>
-        <!-- base of topknot — where it meets head -->
-        <path d="M -22 -328  Q 0 -322  22 -328  Q 18 -336  0 -338  Q -18 -336  -22 -328 Z"
-              fill="#16120e"/>
-        <!-- top hair — flows to sides covering forehead top -->
-        <path d="M -28 -330
-                 C -24 -336  -20 -338  -16 -334
-                 C -14 -332  -18 -328  -20 -328
-                 C -22 -328  -26 -330  -28 -330 Z"
-              fill="#16120e"/>
-        <path d="M 28 -330
-                 C 24 -336   20 -338   16 -334
-                 C 14 -332   18 -328   20 -328
-                 C 22 -328   26 -330   28 -330 Z"
-              fill="#16120e"/>
-        <!-- hair covering ears/sides -->
-        <path d="M -28 -330  C -32 -318  -32 -304  -30 -290  L -20 -290  C -20 -304  -20 -318  -18 -330 Z"
-              fill="#16120e"/>
-        <path d="M 28 -330   C 32 -318   32 -304   30 -290  L 20 -290  C 20 -304   20 -318   18 -330 Z"
-              fill="#16120e"/>
+      <!-- MOUTH — full lips, slight smile, charming -->
+      <!-- upper lip -->
+      <path d="M -22 -456
+               C -16 -462   -8 -466    0 -464
+               C   8 -466   16 -462   22 -456
+               C  14 -452    6 -450    0 -450
+               C  -6 -450  -14 -452  -22 -456 Z"
+            fill="#2e1e18"/>
+      <!-- cupid bow detail -->
+      <path d="M -10 -463 C -4 -467 4 -467 10 -463"
+            stroke="#3e2820" stroke-width="1.5" fill="none" opacity=".5"/>
+      <!-- lower lip — fuller -->
+      <path d="M -22 -456
+               C -16 -448   -8 -444    0 -444
+               C   8 -444   16 -448   22 -456
+               C  14 -458    6 -460    0 -460
+               C  -6 -460  -14 -458  -22 -456 Z"
+            fill="#38241c"/>
+      <!-- mouth highlight -->
+      <path d="M -8 -452 Q 0 -448 8 -452"
+            stroke="#4e3428" stroke-width="1.5" fill="none" opacity=".5"/>
 
-        <!-- GOLD HEADBAND at base of jata -->
-        <path d="M -20 -330  Q 0 -324  20 -330  Q 18 -336  0 -338  Q -18 -336  -20 -330 Z"
-              fill="url(#gld)"/>
-        <!-- bead detail on headband -->
-        <circle cx="-12" cy="-334" r="1.8" fill="#f0eed8" opacity=".8"/>
-        <circle cx=" -6" cy="-336" r="1.8" fill="#f0eed8" opacity=".8"/>
-        <circle cx="  0" cy="-337" r="2.2" fill="#f0eed8"/>
-        <circle cx="  6" cy="-336" r="1.8" fill="#f0eed8" opacity=".8"/>
-        <circle cx=" 12" cy="-334" r="1.8" fill="#f0eed8" opacity=".8"/>
+      <!-- PHILTRUM (groove above lips) -->
+      <path d="M -5 -472 C -3 -466 3 -466 5 -472"
+            stroke="#3c5468" stroke-width="1.5" fill="none" opacity=".3"/>
 
-      </g>
-      <!-- END CHARACTER -->
+      <!-- TILAK — bold, clearly visible -->
+      <path d="M -10 -590
+               C -12 -612  -10 -626   -6 -632
+               Q   0 -638    6 -632
+               C  10 -626   12 -612   10 -590 Z"
+            fill="#d8d4c8"/>
+      <line x1="-12" y1="-588" x2="12" y2="-588"
+            stroke="#d8d4c8" stroke-width="4.5" stroke-linecap="round"/>
+      <!-- red bindi in tilak -->
+      <circle cx="0" cy="-592" r="5" fill="#c82820"/>
+      <circle cx="0" cy="-592" r="2.5" fill="#e84030" opacity=".7"/>
 
-      <!-- caption -->
-      <text x="150" y="490"
-            text-anchor="middle"
-            font-family="Georgia, serif"
-            font-weight="700"
-            font-size="20"
-            fill="#e8e4d8"
-            filter="url(#softblur)"
-            opacity=".4">Lakshmanji didn't sleep</text>
-      <text x="150" y="490"
-            text-anchor="middle"
-            font-family="Georgia, serif"
-            font-weight="700"
-            font-size="20"
-            fill="#e8e4d8">Lakshmanji didn't sleep</text>
-    </svg>
-  </div>
+      <!-- ── HAIR — JATA TOPKNOT ── -->
+      <!-- side hair covering temples -->
+      <path d="M -48 -600
+               C -54 -584  -56 -562  -54 -538
+               L -40 -538
+               C -40 -562  -38 -582  -34 -598
+               Z"
+            fill="#18120c"/>
+      <path d="M  48 -600
+               C  54 -584   56 -562   54 -538
+               L  40 -538
+               C  40 -562   38 -582   34 -598
+               Z"
+            fill="#18120c"/>
+      <!-- main jata cone — tall, elegant -->
+      <path d="M -38 -612
+               C -40 -630  -34 -656  -22 -674
+               C -12 -690   -4 -698    0 -700
+               C   4 -698   12 -690   22 -674
+               C  34 -656   40 -630   38 -612
+               Z"
+            fill="#18120c"/>
+      <!-- jata texture lines -->
+      <path d="M -32 -616 C -20 -648  -6 -678  0 -700
+               M -18 -614 C -10 -646   0 -674  0 -700
+               M   0 -614 C   0 -646   0 -674  0 -700
+               M  18 -614 C  10 -646   0 -674  0 -700
+               M  32 -616 C  20 -648   6 -678  0 -700"
+            stroke="#2e2420" stroke-width="1.8" fill="none" opacity=".65"/>
+      <!-- jata base flare -->
+      <path d="M -40 -610  Q 0 -600  40 -610  Q 36 -620  0 -626  Q -36 -620  -40 -610 Z"
+            fill="#18120c"/>
+
+      <!-- GOLD HEADBAND — ornate -->
+      <path d="M -40 -610  Q 0 -600  40 -610  Q 36 -620  0 -626  Q -36 -620  -40 -610 Z"
+            fill="url(#gd)"/>
+      <!-- bead details on headband -->
+      <circle cx="-28" cy="-616" r="3.5" fill="#f8f4dc" stroke="#a87020" stroke-width=".8"/>
+      <circle cx="-16" cy="-619" r="3.5" fill="#f8f4dc" stroke="#a87020" stroke-width=".8"/>
+      <circle cx=" -6" cy="-621" r="3.5" fill="#f8f4dc" stroke="#a87020" stroke-width=".8"/>
+      <circle cx="  0" cy="-622" r="4.5" fill="#f8f4dc" stroke="#a87020" stroke-width="1"/>
+      <circle cx="  6" cy="-621" r="3.5" fill="#f8f4dc" stroke="#a87020" stroke-width=".8"/>
+      <circle cx=" 16" cy="-619" r="3.5" fill="#f8f4dc" stroke="#a87020" stroke-width=".8"/>
+      <circle cx=" 28" cy="-616" r="3.5" fill="#f8f4dc" stroke="#a87020" stroke-width=".8"/>
+
+    </g>
+    <!-- END CHARACTER -->
+
+    <!-- caption -->
+    <text x="270" y="898"
+          text-anchor="middle"
+          font-family="Georgia, 'Times New Roman', serif"
+          font-weight="700"
+          font-size="38"
+          fill="#e8e4d8"
+          paint-order="stroke"
+          stroke="#0a0e14"
+          stroke-width="8"
+          stroke-linejoin="round">Lakshmanji didn't sleep</text>
+
+  </svg>
 </div>
 
-<!-- ══ CLOSE-UP FACE ══ -->
+<!-- ══════════════════════════════════════
+     FACE CLOSE-UP
+══════════════════════════════════════ -->
 <div class="frame">
   <div class="label">Face Close-up</div>
-  <svg width="220" height="260" viewBox="-60 -400 120 260" xmlns="http://www.w3.org/2000/svg">
+  <svg width="260" height="320" viewBox="-130 -680 260 320" xmlns="http://www.w3.org/2000/svg">
     <defs>
-      <linearGradient id="skin2" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0"   stop-color="#5e6e7e"/>
-        <stop offset=".5"  stop-color="#6e7e8e"/>
-        <stop offset="1"   stop-color="#566270"/>
+      <linearGradient id="sk3" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0"    stop-color="#4a6478"/>
+        <stop offset=".42"  stop-color="#5a7a90"/>
+        <stop offset="1"    stop-color="#3e5668"/>
       </linearGradient>
-      <linearGradient id="gld2" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0"   stop-color="#f0d060"/>
-        <stop offset="1"   stop-color="#b88828"/>
+      <linearGradient id="skV3" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0"   stop-color="#6a8a9e"/>
+        <stop offset=".5"  stop-color="#5a7a90"/>
+        <stop offset="1"   stop-color="#3e5668"/>
       </linearGradient>
-      <linearGradient id="gldH2" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0"   stop-color="#f0d060"/>
-        <stop offset="1"   stop-color="#b88828"/>
+      <linearGradient id="gd3" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0"   stop-color="#ffe878"/>
+        <stop offset=".35" stop-color="#f0c040"/>
+        <stop offset="1"   stop-color="#a87020"/>
       </linearGradient>
+      <radialGradient id="rim3" cx="50%" cy="50%" r="50%">
+        <stop offset="0"   stop-color="#b8ccd8" stop-opacity=".6"/>
+        <stop offset="1"   stop-color="#b8ccd8" stop-opacity="0"/>
+      </radialGradient>
     </defs>
-    <rect x="-60" y="-400" width="120" height="260" fill="#141a20"/>
-    <!-- same face geometry at larger scale -->
-    <g transform="translate(0 0) scale(1.4)">
-      <!-- ears -->
-      <path d="M -30 -276 C -38 -278 -42 -270 -40 -262 C -38 -254 -32 -252 -28 -256 C -26 -258 -26 -264 -28 -268 Z"
-            fill="url(#skin2)"/>
-      <path d="M 30 -276 C 38 -278 42 -270 40 -262 C 38 -254 32 -252 28 -256 C 26 -258 26 -264 28 -268 Z"
-            fill="url(#skin2)"/>
-      <!-- earrings -->
-      <circle cx="-36" cy="-264" r="6.5" fill="none" stroke="url(#gld2)" stroke-width="2.5"/>
-      <circle cx="-36" cy="-264" r="2"   fill="url(#gld2)"/>
-      <circle cx=" 36" cy="-264" r="6.5" fill="none" stroke="url(#gld2)" stroke-width="2.5"/>
-      <circle cx=" 36" cy="-264" r="2"   fill="url(#gld2)"/>
-      <!-- head -->
-      <path d="M -30 -254 C -34 -278 -32 -302 -24 -316 C -16 -328 -8 -334 0 -334
-               C 8 -334 16 -328 24 -316 C 32 -302 34 -278 30 -254
-               C 28 -236 20 -226 14 -226 L -14 -226 C -20 -226 -28 -236 -30 -254 Z"
-            fill="url(#skin2)"/>
-      <!-- side shadow -->
-      <path d="M 14 -226 C 20 -226 28 -236 30 -254 C 34 -278 32 -302 24 -316 C 16 -328 8 -334 0 -334 L 0 -226 Z"
-            fill="#000" opacity=".08"/>
-      <!-- jaw -->
-      <path d="M -24 -234 Q 0 -222 24 -234 Q 18 -218 0 -216 Q -18 -218 -24 -234 Z"
-            fill="#3a4a58" opacity=".35"/>
-      <!-- eyes -->
-      <path d="M -22 -284 C -20 -290 -13 -292 -8 -289 C -4 -286 -4 -282 -8 -280 C -13 -278 -20 -278 -22 -284 Z"
-            fill="#e8e4d8"/>
-      <path d="M 8 -289 C 13 -292 20 -290 22 -284 C 20 -278 13 -278 8 -280 C 4 -282 4 -286 8 -289 Z"
-            fill="#e8e4d8"/>
-      <ellipse cx="-14" cy="-284" rx="5.5" ry="5.8" fill="#2a2018"/>
-      <ellipse cx=" 14" cy="-284" rx="5.5" ry="5.8" fill="#2a2018"/>
-      <circle cx="-12.5" cy="-286" r="1.5" fill="#f0eed8" opacity=".8"/>
-      <circle cx=" 15.5" cy="-286" r="1.5" fill="#f0eed8" opacity=".8"/>
-      <path d="M -22 -285 C -18 -291 -10 -292 -6 -289" stroke="#1a1410" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-      <path d="M 6 -289 C 10 -292 18 -291 22 -285"   stroke="#1a1410" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-      <!-- brows -->
-      <path d="M -24 -295 C -18 -299 -10 -300 -6 -298" stroke="#1e2830" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-      <path d="M 6 -298 C 10 -300 18 -299 24 -295"    stroke="#1e2830" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-      <!-- nose -->
-      <path d="M -4 -295 C -5 -278 -7 -268 -8 -260 Q -6 -256 0 -256 Q 6 -256 8 -260 C 7 -268 5 -278 4 -295 Z"
-            fill="url(#skin2)" stroke="#4a5a68" stroke-width=".6" stroke-opacity=".4"/>
-      <ellipse cx="-7" cy="-260" rx="3.5" ry="2.2" fill="#3a4a58" opacity=".45" transform="rotate(-15 -7 -260)"/>
-      <ellipse cx=" 7" cy="-260" rx="3.5" ry="2.2" fill="#3a4a58" opacity=".45" transform="rotate(15 7 -260)"/>
-      <!-- mouth -->
-      <path d="M -10 -246 C -6 -248 -2 -249 0 -248 C 2 -249 6 -248 10 -246"
-            stroke="#2a1a14" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-      <!-- tilak -->
-      <path d="M -5 -308 C -6 -320 -6 -326 -4 -328 Q 0 -330 4 -328 C 6 -326 6 -320 5 -308"
-            fill="#e0dcd0"/>
-      <path d="M -5 -308 L 5 -308" stroke="#e0dcd0" stroke-width="2.5" stroke-linecap="round"/>
-      <circle cx="0" cy="-310" r="2.5" fill="#c03020"/>
-      <!-- hair topknot -->
-      <path d="M -20 -330 C -22 -342 -18 -358 -12 -368 C -6 -376 0 -380 0 -380
-               C 0 -380 6 -376 12 -368 C 18 -358 22 -342 20 -330 Z"
-            fill="#16120e"/>
-      <path d="M -16 -334 C -10 -354 0 -374 0 -380 M -8 -332 C -4 -352 0 -370 0 -380
-               M 8 -332 C 4 -352 0 -370 0 -380 M 16 -334 C 10 -354 0 -374 0 -380"
-            stroke="#2a2420" stroke-width="1.2" fill="none" opacity=".7"/>
-      <path d="M -22 -328 Q 0 -322 22 -328 Q 18 -336 0 -338 Q -18 -336 -22 -328 Z" fill="#16120e"/>
-      <path d="M -28 -330 C -32 -318 -32 -304 -30 -290 L -20 -290 C -20 -304 -20 -318 -18 -330 Z" fill="#16120e"/>
-      <path d="M 28 -330 C 32 -318 32 -304 30 -290 L 20 -290 C 20 -304 20 -318 18 -330 Z" fill="#16120e"/>
-      <!-- headband -->
-      <path d="M -20 -330 Q 0 -324 20 -330 Q 18 -336 0 -338 Q -18 -336 -20 -330 Z" fill="url(#gld2)"/>
-      <circle cx="-12" cy="-334" r="1.8" fill="#f0eed8" opacity=".8"/>
-      <circle cx=" -6" cy="-336" r="1.8" fill="#f0eed8" opacity=".8"/>
-      <circle cx="  0" cy="-337" r="2.2" fill="#f0eed8"/>
-      <circle cx="  6" cy="-336" r="1.8" fill="#f0eed8" opacity=".8"/>
-      <circle cx=" 12" cy="-334" r="1.8" fill="#f0eed8" opacity=".8"/>
-    </g>
+    <rect x="-130" y="-680" width="260" height="320" fill="#141c22"/>
+    <!-- rim glow behind face -->
+    <ellipse cx="0" cy="-520" rx="110" ry="130" fill="url(#rim3)"/>
+    <!-- EXACT SAME FACE PATH DATA -->
+    <!-- ears -->
+    <path d="M -58 -506 C -68 -510 -74 -498 -72 -484 C -70 -470 -62 -464 -56 -468
+             C -52 -472 -50 -482 -52 -492 Z" fill="url(#sk3)"/>
+    <path d="M -64 -498 C -68 -490 -67 -478 -62 -472"
+          stroke="#3c5468" stroke-width="1.8" fill="none" opacity=".55"/>
+    <path d="M 58 -506 C 68 -510 74 -498 72 -484 C 70 -470 62 -464 56 -468
+             C 52 -472 50 -482 52 -492 Z" fill="url(#sk3)"/>
+    <path d="M 64 -498 C 68 -490 67 -478 62 -472"
+          stroke="#3c5468" stroke-width="1.8" fill="none" opacity=".55"/>
+    <!-- earrings -->
+    <circle cx="-66" cy="-484" r="13" fill="none" stroke="url(#gd3)" stroke-width="4.5"/>
+    <circle cx="-66" cy="-484" r="4"  fill="url(#gd3)"/>
+    <circle cx=" 66" cy="-484" r="13" fill="none" stroke="url(#gd3)" stroke-width="4.5"/>
+    <circle cx=" 66" cy="-484" r="4"  fill="url(#gd3)"/>
+    <!-- head -->
+    <path d="M -58 -464 C -64 -502 -60 -546 -46 -572 C -32 -596 -16 -610 0 -612
+             C 16 -610 32 -596 46 -572 C 60 -546 64 -502 58 -464
+             C 54 -434 40 -414 26 -408 L -26 -408 C -40 -414 -54 -434 -58 -464 Z"
+          fill="url(#skV3)"/>
+    <path d="M 26 -408 C 40 -414 54 -434 58 -464 C 64 -502 60 -546 46 -572
+             C 32 -596 16 -610 0 -612 L 0 -408 Z" fill="#000" opacity=".1"/>
+    <!-- cheekbones -->
+    <path d="M -54 -492 C -48 -482 -38 -476 -26 -478" stroke="#3c5468" stroke-width="2.5" fill="none" opacity=".5"/>
+    <path d="M 54 -492 C 48 -482 38 -476 26 -478"   stroke="#3c5468" stroke-width="2.5" fill="none" opacity=".5"/>
+    <!-- jaw shadow -->
+    <path d="M -44 -422 Q 0 -406 44 -422 Q 34 -402 0 -398 Q -34 -402 -44 -422 Z"
+          fill="#2e4252" opacity=".4"/>
+    <!-- eyes (sockets) -->
+    <ellipse cx="-25" cy="-524" rx="22" ry="14" fill="#2e3e4c" opacity=".5"/>
+    <ellipse cx=" 25" cy="-524" rx="22" ry="14" fill="#2e3e4c" opacity=".5"/>
+    <!-- whites -->
+    <path d="M -46 -524 C -42 -537 -32 -542 -20 -538 C -10 -535 -8 -528 -12 -522
+             C -16 -516 -28 -514 -40 -516 C -46 -517 -48 -520 -46 -524 Z" fill="#e8e4d8"/>
+    <path d="M 46 -524 C 42 -537 32 -542 20 -538 C 10 -535 8 -528 12 -522
+             C 16 -516 28 -514 40 -516 C 46 -517 48 -520 46 -524 Z" fill="#e8e4d8"/>
+    <!-- irises -->
+    <ellipse cx="-28" cy="-527" rx="12" ry="12" fill="#1e1810"/>
+    <ellipse cx=" 28" cy="-527" rx="12" ry="12" fill="#1e1810"/>
+    <ellipse cx="-28" cy="-527" rx="10" ry="10" fill="#2a2018"/>
+    <ellipse cx=" 28" cy="-527" rx="10" ry="10" fill="#2a2018"/>
+    <ellipse cx="-28" cy="-527" rx="6"  ry="6"  fill="#0e0a08"/>
+    <ellipse cx=" 28" cy="-527" rx="6"  ry="6"  fill="#0e0a08"/>
+    <circle cx="-24" cy="-531" r="3"   fill="#f4f0e0" opacity=".9"/>
+    <circle cx="-22" cy="-529" r="1.4" fill="#fff"    opacity=".6"/>
+    <circle cx=" 32" cy="-531" r="3"   fill="#f4f0e0" opacity=".9"/>
+    <circle cx=" 34" cy="-529" r="1.4" fill="#fff"    opacity=".6"/>
+    <!-- lids -->
+    <path d="M -46 -524 C -38 -540 -26 -545 -12 -540 C -4 -536 0 -529 -4 -522"
+          stroke="#14100c" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+    <path d="M 46 -524 C 38 -540 26 -545 12 -540 C 4 -536 0 -529 4 -522"
+          stroke="#14100c" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+    <path d="M -44 -520 C -34 -514 -20 -513 -12 -516"
+          stroke="#14100c" stroke-width="1.4" fill="none" opacity=".55"/>
+    <path d="M 44 -520 C 34 -514 20 -513 12 -516"
+          stroke="#14100c" stroke-width="1.4" fill="none" opacity=".55"/>
+    <!-- brows -->
+    <path d="M -50 -548 C -40 -556 -26 -558 -12 -554"
+          stroke="#1a2430" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+    <path d="M 50 -548 C 40 -556 26 -558 12 -554"
+          stroke="#1a2430" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+    <!-- nose -->
+    <path d="M -8 -548 C -9 -524 -11 -506 -12 -490 Q -8 -482 0 -482 Q 8 -482 12 -490
+             C 11 -506 9 -524 8 -548 Z" fill="url(#sk3)" stroke="#3c5468" stroke-width=".8" stroke-opacity=".35"/>
+    <path d="M -18 -488 C -20 -480 -16 -474 -8 -472 Q 0 -470 8 -472 C 16 -474 20 -480 18 -488
+             Q 8 -492 0 -494 Q -8 -492 -18 -488 Z" fill="url(#sk3)"/>
+    <ellipse cx="-13" cy="-478" rx="6" ry="4" fill="#2e3e4c" opacity=".5" transform="rotate(-20 -13 -478)"/>
+    <ellipse cx=" 13" cy="-478" rx="6" ry="4" fill="#2e3e4c" opacity=".5" transform="rotate(20 13 -478)"/>
+    <!-- mouth -->
+    <path d="M -22 -456 C -16 -462 -8 -466 0 -464 C 8 -466 16 -462 22 -456
+             C 14 -452 6 -450 0 -450 C -6 -450 -14 -452 -22 -456 Z" fill="#2e1e18"/>
+    <path d="M -22 -456 C -16 -448 -8 -444 0 -444 C 8 -444 16 -448 22 -456
+             C 14 -458 6 -460 0 -460 C -6 -460 -14 -458 -22 -456 Z" fill="#38241c"/>
+    <!-- tilak -->
+    <path d="M -10 -590 C -12 -612 -10 -626 -6 -632 Q 0 -638 6 -632 C 10 -626 12 -612 10 -590 Z"
+          fill="#d8d4c8"/>
+    <line x1="-12" y1="-588" x2="12" y2="-588" stroke="#d8d4c8" stroke-width="4.5" stroke-linecap="round"/>
+    <circle cx="0" cy="-592" r="5" fill="#c82820"/>
+    <circle cx="0" cy="-592" r="2.5" fill="#e84030" opacity=".7"/>
+    <!-- jata (partial, just base visible in close-up) -->
+    <path d="M -48 -600 C -54 -584 -56 -562 -54 -538 L -40 -538 C -40 -562 -38 -582 -34 -598 Z"
+          fill="#18120c"/>
+    <path d="M 48 -600 C 54 -584 56 -562 54 -538 L 40 -538 C 40 -562 38 -582 34 -598 Z"
+          fill="#18120c"/>
+    <path d="M -38 -612 C -40 -630 -34 -656 -22 -674 C -12 -690 -4 -698 0 -700
+             C 4 -698 12 -690 22 -674 C 34 -656 40 -630 38 -612 Z" fill="#18120c"/>
+    <path d="M -40 -610 Q 0 -600 40 -610 Q 36 -620 0 -626 Q -36 -620 -40 -610 Z" fill="url(#gd3)"/>
+    <circle cx="-28" cy="-616" r="3.5" fill="#f8f4dc"/>
+    <circle cx="-16" cy="-619" r="3.5" fill="#f8f4dc"/>
+    <circle cx=" -6" cy="-621" r="3.5" fill="#f8f4dc"/>
+    <circle cx="  0" cy="-622" r="4.5" fill="#f8f4dc"/>
+    <circle cx="  6" cy="-621" r="3.5" fill="#f8f4dc"/>
+    <circle cx=" 16" cy="-619" r="3.5" fill="#f8f4dc"/>
+    <circle cx=" 28" cy="-616" r="3.5" fill="#f8f4dc"/>
   </svg>
 </div>
 
