@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>अरुणासुर और भ्रामरी देवी</title>
+  <!--
+    Dev preview: run with a local server (e.g. npx serve . or python3 -m http.server)
+    so ES module imports work. For a self-contained build: cd into this folder then
+      node ../tools/build.js arunasura-bhramari-short-form
+    or run:
+      node build.mjs
+    from the project root (after npm install).
+
+    Fonts: Fraunces SemiBold (SIL OFL 1.1) embedded in src/assets/title.woff2
+  -->
+  <style>
+    @font-face {
+      font-family: 'Title';
+      font-weight: 100 900;
+      src: url(src/assets/title.woff2) format('woff2');
+    }
+    html, body { margin: 0; height: 100%; background: #0d0d10; overflow: hidden; }
+    canvas { display: block; width: 100vw; height: 100vh; object-fit: contain; cursor: pointer; }
+    #ui { position: fixed; left: 12px; bottom: 10px; font: 12px/1.4 system-ui, sans-serif;
+          color: #bbb; text-shadow: 0 1px 2px #000; user-select: none; }
+  </style>
+</head>
+<body>
+  <canvas id="c" width="1920" height="1080"></canvas>
+  <div id="ui"></div>
+  <audio id="snd" preload="auto"></audio>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
