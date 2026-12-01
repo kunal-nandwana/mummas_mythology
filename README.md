@@ -16,6 +16,12 @@ style-test-short-form/       style test, 9:16
 style-test-long-form/        style test, 16:9
 ```
 
+
+## Widescreen engine (engine3, Dec 2026)
+
+New 16:9 engine with new characters, scenes and an original music track composed for each video from the story's tone map. First video: `arunasura-bhramari-long-form/`.
+Build `node tools/build3.js <topic>-long-form`, open `index.html` in Chrome (click to play with sound), render the MP4 on the Mac with `node tools/render3.js <topic>-long-form`. Details: `engine3/API.md`.
+
 ## Viewing
 
 - Open any `index.html` in Chrome. Add `?shot=N` to jump to one shot, `?notext=1` to hide captions, or `?clean=1` to hide the controls.

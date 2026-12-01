@@ -1,0 +1,26 @@
+# engine3: widescreen (16:9, 1920x1080) engine. Cheat sheet
+
+New in Dec 2026. Everything is drawn in code (canvas), characters/scenes/music are new and do not reuse engine 1/2 art.
+Old videos keep using `engine/` (`tools/build.js`). Widescreen videos use `engine3/` (`tools/build3.js`, `tools/render3.js`).
+
+```
+node tools/build3.js <topic>-long-form     # writes index.html + script.md, checks lines == my-script.md, unknown poses/moods/tones
+node tools/render3.js <topic>-long-form    # Mac only: MP4 with composed music (+ voice.m4a if present). --draft for a fast check
+```
+Preview: open `index.html` in Chrome, click to play (sound). `?shot=N`, `?t=SEC`, `?notext=1`, `?nomusic=1`, `?clean=1`. Sandbox frames: `.kiro/artifacts/screenshots/shot3.js <topic> out.png t1,t2,.. [cols]`; music check: `music3.js <topic> [out.wav]`.
+
+## story.js
+`VIDEO3({title, target:<sec>, ending:3, fadeIn:1.2, music:{root:'D',bpm:54,seed:7,level:1}, shots:[...]})`
+Shot: `{line, tone, mood, energy, buzz, cues, tr, layers:()=>[...], cast:[...], cam:{...}, grade, capY, nocap, dur}`
+
+- **tone** (sky/palette): night storm heaven dusk divine hall dawn ember cosmos (`TONES` in fx.js).
+- **mood + energy (0..1)** = the TONE MAP that composes the music (`MOODS` in music.js): calm wonder scheme dread power war despair hope divine swarm reveal triumph.
+  `buzz:0..1` swarm hum. `cues:[{at,snd,v}]` snd = gong boom riser(dur) bell(n) hit sting chime. One track is composed per video from these (raga scales, drone, pad, drums, plucks, flute, bells), offline, deterministic.
+- **tr** into the shot: fade dip flash whip wipe iris(trAt) zoom glow cut. `trDur` to change.
+- **cam**: `{keys:[[t,focusX,focusY,zoom,ease],...], roll, shake, dof}`. Focus point is in 1920x1080 coords on the actors' plane; zoom is exact on that plane, far layers move/scale less (parallax).
+- **cast entry**: `{c:CAST.x, x,y(feet), s, flip, pose, acts:[[t,'pose',dur]], walk:1|keys, walkSpeed, talk:true|[[a,b]], props:{L,R}, alpha, rot, glow:{r,color,a}, d, blur, shadow}`. x,y,s,alpha,rot can be keyframes `[[t,v,ease],...]`.
+- **characters** (cast.js): brahma (seated, 3 heads shown, 4 arms) arunasura indra agni vayu varuna kubera durga (8 arms) bhramari (6 arms, wings) asuraSoldier lion. New characters: add a `spec({...})` in cast.js, never inside a story.
+- **poses** (rig.js `POSES`): idle proud stern namaste bow bless cunning scheme rage roar point hold holdBoth guard strike plead grief cower stagger victory calm seat divine command unleash shock smirk.
+- **props**: mace trident vajra sword chakra conch lotus shield bell bow veda kamandalu mala bee diya.
+- **layers** (fx.js, each `{d, draw}`; d 0 far .. .6 actors .. 1 near; add `fade:[t0,t1]`, `blur`, `screen:true` (no camera) on any layer): sky glow moon clouds ridge fog ground rays motes embers mandala tree columns palace gate army swarm orbit shield bolt lotus; drawing helpers drawBiped drawQuad drawNumeral drawBeeDorsal beeLegTip.
+- Captions: Tiro Devanagari, spoken words bright. Voice sync/tap-sync are not ported yet (planned: same sentence-aligned approach as engine 1).
