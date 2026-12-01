@@ -307,9 +307,9 @@ ${mkNecklace('gold')}
 <!-- WEAPON -->
 ${weapon === 'bow' ? `<g transform="translate(-72 -310) rotate(-6)">${mkBow()}</g>` : ''}
 ${weapon === 'mace' ? `<g transform="translate(60 -300) rotate(14)">${mkMace()}</g>` : ''}
-<!-- HAIR (long, dark, behind head) -->
-<path d="M-20 -330 C-24 -310 -26 -272 -30 -240 L-16 -244 C-14 -274 -14 -308 -14 -328 Z" fill="#18140e"/>
-<path d="M20 -330 C24 -310 26 -272 30 -240 L16 -244 C14 -274 14 -308 14 -328 Z" fill="#18140e"/>
+<!-- HAIR (long, dark — narrow strips directly behind head, NOT over arms) -->
+<path d="M-16 -328 C-17 -312 -17 -290 -16 -268 L-10 -268 C-10 -290 -10 -312 -9 -328 Z" fill="#18140e"/>
+<path d="M16 -328 C17 -312 17 -290 16 -268 L10 -268 C10 -290 10 -312 9 -328 Z" fill="#18140e"/>
 <!-- HEAD -->
 <g transform="translate(0 -356)">
   <g transform="translate(0 ${expr === 'calm' ? '0' : expr === 'angry' ? '-4' : '0'})">${mkFace(skin, { expr, tilak: true })}</g>
