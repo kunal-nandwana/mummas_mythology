@@ -1,0 +1,185 @@
+/* ENGINE 2 — engine2.css */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%; height: 100%;
+  background: #0a0a0e;
+  overflow: hidden;
+  font-family: 'Mukta', 'Tiro Devanagari Hindi', sans-serif;
+}
+
+#e2wrap {
+  position: fixed; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: #0a0a0e;
+}
+
+#e2stage {
+  position: relative;
+  width: var(--W, 540px);
+  height: var(--H, 960px);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+/* ── SCENE CONTAINER ─────────────────────────────── */
+#e2scenes {
+  position: absolute;
+  top: 0; left: 0;
+  width: var(--W, 540px);
+  height: var(--H, 960px);
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.e2scene {
+  display: none;
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+}
+
+.e2scene svg {
+  width: 100%; height: 100%;
+  position: absolute; top: 0; left: 0;
+  overflow: visible;
+}
+
+/* ── DEPTH LAYERS ────────────────────────────────── */
+.e2layer {
+  transform-origin: 0 0;
+  will-change: transform, filter;
+}
+
+/* ── VIGNETTE ─────────────────────────────────────── */
+#e2vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 46%, rgba(0,0,0,0) 42%, rgba(0,0,0,0.72) 100%);
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* ── FILM GRAIN ──────────────────────────────────── */
+#e2grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.055;
+  pointer-events: none;
+  z-index: 11;
+  mix-blend-mode: overlay;
+}
+#e2grain::after {
+  content: '';
+  position: absolute;
+  inset: -50%;
+  width: 200%; height: 200%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  animation: grainShift 0.08s steps(1) infinite;
+}
+@keyframes grainShift {
+  0%  { transform: translate(0,0); }
+  25% { transform: translate(-3%, -2%); }
+  50% { transform: translate(2%, 3%); }
+  75% { transform: translate(-1%, 2%); }
+}
+
+/* ── TRANSITION OVERLAY ──────────────────────────── */
+#e2trfx {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 20;
+  display: none;
+}
+
+/* ── OVERLAY (titles, etc.) ───────────────────────── */
+#e2overlay {
+  z-index: 15;
+}
+
+/* ── CAPTIONS ─────────────────────────────────────── */
+#e2cap {
+  position: absolute;
+  left: 0; right: 0;
+  padding: 0 28px;
+  text-align: center;
+  pointer-events: none;
+  z-index: 25;
+}
+
+#e2shade {
+  position: absolute;
+  left: 0; right: 0;
+  height: 110px;
+  background: linear-gradient(to bottom, transparent, rgba(0,0,0,0.55) 60%, rgba(0,0,0,0.65));
+  pointer-events: none;
+  z-index: 24;
+}
+
+.e2chunk {
+  display: none;
+  margin-bottom: 2px;
+  line-height: 1.35;
+}
+
+.e2w {
+  display: inline;
+  font-family: 'Mukta', 'Tiro Devanagari Hindi', sans-serif;
+  font-size: 36px;
+  font-weight: 500;
+  color: #e8e4d8;
+  letter-spacing: 0.01em;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.9), 0 0 20px rgba(0,0,0,0.6);
+  transition: opacity 0.12s;
+}
+
+/* keyword highlight */
+.e2w.e2hl {
+  font-weight: 800;
+  color: #f0d060;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.9), 0 0 16px rgba(200,140,30,0.5);
+}
+
+/* ── PLAYER UI ───────────────────────────────────── */
+#e2ui {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  z-index: 100;
+  background: rgba(0,0,0,0.6);
+  border-radius: 24px;
+  padding: 8px 20px;
+}
+
+#e2play {
+  background: none;
+  border: 1px solid rgba(255,255,255,0.4);
+  color: #e8e4d8;
+  font-size: 14px;
+  padding: 6px 16px;
+  border-radius: 16px;
+  cursor: pointer;
+  font-family: inherit;
+}
+#e2play:hover { background: rgba(255,255,255,0.1); }
+
+#e2time {
+  color: rgba(255,255,255,0.5);
+  font-size: 13px;
+  min-width: 40px;
+}
+
+/* ── LONG VIDEO ADJUSTMENTS ──────────────────────── */
+body.long #e2cap {
+  top: auto !important;
+  bottom: 60px;
+}
+body.long .e2w {
+  font-size: 30px;
+}

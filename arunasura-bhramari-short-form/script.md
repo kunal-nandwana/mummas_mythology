@@ -1,10 +1,8 @@
 # अरुणासुर और भ्रामरी देवी — Recording script
 
-Total length: **0:57.2** · 14 shots · format: short
+Total length: **0:57.2** · 14 shots · engine: v2
 
-How to record: open `index.html?prompter=1` in Chrome, start your recorder, press **Start**, and read each line as it appears. Pause briefly at each "|". If a line feels rushed, tell Kiro the shot number and the extra seconds you need.
-
-| # | Start | Length | Line (Hindi) |
+| # | Start | Length | Line |
 |---|---|---|---|
 | 1 | 0:00.0 | 4.7s | एक असुर इतना चालाक था कि उसने ब्रह्मा जी से ऐसा वरदान माँगा— |
 | 2 | 0:04.7 | 4.5s | कि दो पैर या चार पैर वाला कोई भी जीव उसे कभी मार न सके। |
@@ -21,7 +19,7 @@ How to record: open `index.html?prompter=1` in Chrome, start your recorder, pres
 | 13 | 0:47.9 | 2.5s | मधुमक्खियों के छह पैर होते हैं। |
 | 14 | 0:50.4 | 3.6s | और इसी तरह माँ दुर्गा ने अरुणासुर का वध किया। |
 
-## Full narration (one block)
+## Full narration
 
 एक असुर इतना चालाक था कि उसने ब्रह्मा जी से ऐसा वरदान माँगा— |
 कि दो पैर या चार पैर वाला कोई भी जीव उसे कभी मार न सके। |
