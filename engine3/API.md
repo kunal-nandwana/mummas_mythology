@@ -1,16 +1,19 @@
-# engine3: widescreen (16:9, 1920x1080) engine. Cheat sheet
+# engine3 engine. Cheat sheet
 
 New in Dec 2026. Everything is drawn in code (canvas), characters/scenes/music are new and do not reuse engine 1/2 art.
-Old videos keep using `engine/` (`tools/build.js`). Widescreen videos use `engine3/` (`tools/build3.js`, `tools/render3.js`).
+Old videos keep using `engine/` (`tools/build.js`). engine3 videos use `tools/build3.js` + `tools/render3.js`, in two frame formats:
+- **16:9 (1920x1080, default)** — long-form, no `format` set.
+- **9:16 Short (1080x1920)** — set `format:'short'` in `VIDEO3({...})`. The scene is still drawn at 1920x1080 (no engine math is duplicated); engine3 shows and renders only the centred `1080×16/9 ≈ 608px`-wide column of it (crop, not squeeze). **Keep every shot's subject (character, focal point) inside x ≈ 656..1264 on the normal 1920-wide coordinates** so it isn't cropped off; backgrounds may use the full width since the camera still pans/zooms normally.
 
 ```
 node tools/build3.js <topic>-long-form     # writes index.html + script.md, checks lines == my-script.md, unknown poses/moods/tones
-node tools/render3.js <topic>-long-form    # Mac only: MP4 with composed music (+ voice.m4a if present). --draft for a fast check
+node tools/build3.js <topic>-short-form    # same, for a story.js with format:'short'
+node tools/render3.js <topic>-...-form     # Mac only: MP4 (1920x1080 or 1080x1920) with composed music (+ voice.m4a if present). --draft for a fast check
 ```
-Preview: open `index.html` in Chrome, click to play (sound). `?shot=N`, `?t=SEC`, `?notext=1`, `?nomusic=1`, `?clean=1`. Sandbox frames: `.kiro/artifacts/screenshots/shot3.js <topic> out.png t1,t2,.. [cols]`; music check: `music3.js <topic> [out.wav]`.
+Preview: open `index.html` in Chrome, click to play (sound). `?shot=N`, `?t=SEC`, `?notext=1`, `?nomusic=1`, `?clean=1`. Sandbox frames: `.kiro/artifacts/screenshots/shot3.js <topic> out.png t1,t2,.. [cols]` (16:9) or `shot3v.js` (9:16, same args); music check: `music3.js <topic> [out.wav]`.
 
 ## story.js
-`VIDEO3({title, target:<sec>, ending:3, fadeIn:1.2, music:{root:'D',bpm:54,seed:7,level:1}, shots:[...]})`
+`VIDEO3({title, format:'short'|undefined, target:<sec>, ending:3, fadeIn:1.2, music:{root:'D',bpm:54,seed:7,level:1}, shots:[...]})`
 Shot: `{line, tone, mood, energy, buzz, cues, tr, layers:()=>[...], cast:[...], cam:{...}, grade, capY, nocap, dur}`
 
 - **tone** (sky/palette): night storm heaven dusk divine hall dawn ember cosmos (`TONES` in fx.js).
