@@ -153,10 +153,10 @@ CAST.lion = { custom: drawLion, sw: 90 };
    ===================================================================== */
 function man(o) { /* plain villager / brahmin: no jewellery */
   return spec(deepMerge({
-    seed: 40, sw: 86, waist: 56, rim: '#ffe9c8', armlet: false, necklace: false,
+    seed: 40, sw: 86, waist: 56, rim: '#ffe9c8', armlet: false, necklace: false, soft: true,
     skin: { d: '#6a4a3a', b: '#8d6650', l: '#b58c72' },
-    cloth: { dhoti: '#d9d2bc', belt: '#8a7a56', pouch: null, trim: '#8a7a56' },
-    head: { jaw: 22, fw: 39, iris: '#1c1612', browW: 4.6, earring: false }, crown: { type: 'none' }, arm: { u: 112, f: 102, w: 30 }, props: {},
+    cloth: { dhoti: '#d9d2bc', belt: '#8a7a56', pouch: null, trim: '#8a7a56', long: true, fold: '#9a5a3a' },
+    head: { jaw: 22, fw: 39, iris: '#1c1612', browW: 4.6, earring: false, crop: '#1c1713' }, crown: { type: 'none' }, arm: { u: 112, f: 102, w: 30 }, props: {},
   }, o));
 }
 function woman(o) {
@@ -176,22 +176,22 @@ function asuraV(o) { return spec(deepMerge(Object.assign({}, CAST.asuraSoldier),
 CAST.kalki = deva({
   seed: 31, sw: 96, waist: 58, rim: '#fff0c8',
   skin: { d: '#233a58', b: '#3d5f8a', l: '#7092bb' },
-  cloth: { dhoti: '#e3b936', belt: GOLD, pouch: null, trim: GOLD },
-  sash: '#c8962a', beads: '#f3e6b4', pendant: '#7fd8ff', gem: '#7fd8ff',
+  cloth: { dhoti: '#e3b936', belt: '#c0402a', pouch: null, trim: '#c0402a', long: true, fold: '#c0402a' },
+  sash: '#e0a82a', beads: '#f6e6c0', pendant: '#d83a2e', gem: '#d83a2e',
   head: { tilak: 'U', browW: 4.6 }, crown: { type: 'cone', color: GOLD, dark: '#1a1f2c', h: 112, tiers: 6 },
   drape: { color: '#f0cf5a', trim: GOLD, side: -1, hem: -190 }, halo: { r: 150, color: '#fff2c0' },
   props: { R: 'sword' },
 });
 /* Kalki on the horse: same face and clothes, seated without legs (drawn below) */
 const KALKI_SEAT = deva(Object.assign({}, { seed: 31, seated: true, noLegs: true, sw: 96, waist: 58, rim: '#fff0c8',
-  skin: { d: '#233a58', b: '#3d5f8a', l: '#7092bb' }, cloth: { dhoti: '#e3b936', belt: GOLD, pouch: null, trim: GOLD }, sash: '#c8962a', beads: '#f3e6b4', pendant: '#7fd8ff',
+  skin: { d: '#233a58', b: '#3d5f8a', l: '#7092bb' }, cloth: { dhoti: '#e3b936', belt: '#c0402a', pouch: null, trim: '#c0402a' }, sash: '#e0a82a', beads: '#f6e6c0', pendant: '#d83a2e', gem: '#d83a2e',
   head: { tilak: 'U', browW: 4.6 }, crown: { type: 'cone', color: GOLD, dark: '#1a1f2c', h: 112, tiers: 6 }, drape: { color: '#f0cf5a', trim: GOLD, side: -1, hem: -190 }, props: { R: 'sword' } }));
 
 /* Vishnu / the four-armed form of Kalki */
 CAST.vishnu = deva({
   seed: 32, sw: 92, extraArms: 1, rim: '#fff4d0',
   skin: { d: '#2c4a86', b: '#4a74c0', l: '#8fb4f2' },
-  cloth: { dhoti: '#eab92f', belt: GOLD, pouch: null, trim: GOLD }, sash: '#d9a52a', pendant: '#7fd8ff',
+  cloth: { dhoti: '#eab92f', belt: GOLD, pouch: null, trim: GOLD, long: true, fold: '#c0402a' }, sash: '#d9a52a', pendant: '#7fd8ff',
   crown: { type: 'cone', color: GOLD, dark: '#14203c', h: 138, tiers: 7 }, head: { tilak: 'U' },
   drape: { color: '#f4d470', trim: GOLD, side: -1, hem: -190 }, halo: { r: 190, color: '#fff2c0' },
   extraProps: ['chakra', 'mace'], props: { L: 'conch', R: 'lotus' },
@@ -211,6 +211,18 @@ CAST.vishnuyasha.sash = null;
 CAST.villager1 = man({ seed: 37, skin: { d: '#6a4a3a', b: '#8d6650', l: '#b58c72' }, cloth: { dhoti: '#b8ad90', belt: '#6a5a3a' }, crown: { type: 'none' }, head: { stubble: true } });
 CAST.villager2 = man({ seed: 38, sw: 80, skin: { d: '#7a5a46', b: '#a47c62', l: '#cfa688' }, cloth: { dhoti: '#8a7f62', belt: '#5a4a2a' }, crown: { type: 'bun', hair: '#2a2420', color: '#6a5a3a' } });
 CAST.villager3 = man({ seed: 39, sw: 82, skin: { d: '#5a3e30', b: '#7d5a46', l: '#a67c64' }, cloth: { dhoti: '#a09574', belt: '#4a3a22' }, head: { beard: 'goatee', beardCol: '#8a8478' } });
+/* ---- Crowd (Dec 2026): varied ordinary people, so a group of villagers never looks like copies ---- */
+const VIL_TOP = (color, trim) => ({ color, trim: trim || '#6a5a3a', neckline: true });
+CAST.villager4 = man({ seed: 81, sw: 84, skin: { d: '#6a4634', b: '#8f6248', l: '#b8876a' }, cloth: { dhoti: '#e6dfc8', belt: '#8a4a2a', fold: '#7a3a2a' }, top: VIL_TOP('#b09a6a'), sleeve: '#b09a6a', crown: { type: 'turban', color: '#c9a35a', h: 64, tail: true }, head: { moustache: 'small', hairCol: '#15110e', crop: null } });
+CAST.villager5 = man({ seed: 82, sw: 78, waist: 52, skin: { d: '#5a3e30', b: '#80584a', l: '#a97e66' }, cloth: { dhoti: '#8c8168', belt: '#4a3a22', fold: '#5a4a32' }, crown: { type: 'turban', color: '#3d5a7a', h: 58 }, head: { moustache: 'small', hairCol: '#15110e', crop: null, browW: 5.2 } });
+CAST.villager6 = man({ seed: 83, sw: 82, skin: { d: '#7a5a46', b: '#a47c62', l: '#cfa688' }, cloth: { dhoti: '#cfc7a8', belt: '#8a7a56', fold: '#8a6a42' }, drape: { color: '#d8d0b4', trim: '#8a7a56', side: 1, hem: -170 }, crown: { type: 'turban', color: '#e6e0cc', h: 52 }, head: { beard: 'full', beardCol: '#e8e4da', brow: '#d8d4ca', crop: null, hairCol: '#e8e4da' } });
+CAST.elder1 = man({ seed: 84, sw: 76, waist: 52, skin: { d: '#6a4a3a', b: '#8d6650', l: '#b58c72' }, cloth: { dhoti: '#dcd5be', belt: '#8a7a56', fold: '#8a6a42' }, drape: { color: '#e4dcc4', trim: '#8a7a56', side: -1, hem: -160 }, crown: { type: 'turban', color: '#f0ece0', h: 56 }, head: { beard: 'long', beardCol: '#f2efe6', brow: '#e0dcd0', crop: null, hairCol: '#f2efe6', jaw: 19 }, crouchy: true });
+CAST.worker1 = man({ seed: 85, sw: 88, skin: { d: '#5a3e30', b: '#7d5a46', l: '#a67c64' }, cloth: { dhoti: '#9a8e6c', belt: '#4a3a22', fold: '#6a5a3a' }, crown: { type: 'none' }, head: { stubble: true, crop: '#120f0c' } });
+CAST.farmer = man({ seed: 86, sw: 84, skin: { d: '#6a4a3a', b: '#8d6650', l: '#b58c72' }, cloth: { dhoti: '#b5a888', belt: '#5a4a2a', fold: '#7a6a3a' }, top: VIL_TOP('#8a8a74'), sleeve: '#8a8a74', crown: { type: 'turban', color: '#a8472f', h: 56 }, head: { moustache: 'big', hairCol: '#15110e', crop: null } });
+const SARI = (o) => woman(deepMerge({ hair: null, crown: { type: 'veil', color: '#d8cfb8' }, armlet: false, necklace: false, head: { lip: '#7a3a3a' }, drape: null, top: { color: '#d8cfb8', trim: '#8a7a56', neckline: true } }, o));
+CAST.woman1 = SARI({ seed: 91, skin: { d: '#8a5f4a', b: '#b5866c', l: '#dcb298' }, skirt: { w: 150, color: '#c8d6dc', trim: '#7a8a96', stripes: 'rgba(255,255,255,.1)' }, crown: { color: '#c8d6dc' }, top: { color: '#8aa0ac', trim: '#6a7a86', neckline: true } });
+CAST.woman2 = SARI({ seed: 92, skin: { d: '#7a5240', b: '#a67a62', l: '#cfa488' }, skirt: { w: 150, color: '#b5522f', trim: '#e0b060', stripes: 'rgba(240,200,120,.15)' }, crown: { color: '#c9663a', trim: '#e0b060' }, top: { color: '#8a3a22', trim: '#e0b060', neckline: true }, necklace: true });
+CAST.woman3 = SARI({ seed: 93, skin: { d: '#6a4634', b: '#94684e', l: '#bf9278' }, skirt: { w: 148, color: '#cfc7a8', trim: '#8a7a56', stripes: 'rgba(120,100,60,.14)' }, crown: { color: '#e6dfc8', trim: '#8a7a56' }, top: { color: '#9a8a6a', trim: '#8a7a56', neckline: true } });
 CAST.seth = deva({ seed: 41, sw: 100, waist: 76, skin: { d: '#7a5a3e', b: '#a37a56', l: '#d0a47c' }, cloth: { dhoti: '#a8352f', belt: GOLD, pouch: '#2a1a10', trim: GOLD }, sash: '#e0b84a', beads: '#f3e6b4', pendant: '#ff6a5a', crown: { type: 'none' }, head: { tilak: 'tri', moustache: 'small', hairCol: '#15110e', iris: '#1a1410' }, props: { R: 'none' } });
 CAST.rajaK = deva({ seed: 42, sw: 104, skin: { d: '#5a3a30', b: '#835548', l: '#b07e6c' }, cloth: { dhoti: '#5c1f26', belt: GOLD, pouch: '#1a0f10', trim: GOLD }, sash: '#2a1214', pendant: '#d34030', crown: { type: 'cone', color: '#b99342', dark: '#240d10', h: 96, tiers: 5 }, head: { tilak: null, moustache: 'big', hairCol: '#15110e', brow: '#15110e', iris: '#2a1608' }, props: { R: 'sword' }, drape: { color: '#7a1f26', trim: GOLD, side: -1, hem: -190 } });
 CAST.maru = deva({ seed: 43, skin: { d: '#7a4a2e', b: '#a8704a', l: '#d19c76' }, cloth: { dhoti: '#e0862a', belt: GOLD, pouch: null, trim: GOLD }, crown: { color: '#f0a83a' }, head: { tilak: 'tri' }, props: { R: 'mace' }, rim: '#ffe0b0' });
@@ -285,11 +297,15 @@ function drawHorseBody(g, S, st) {
   leg(112, -218, Math.PI, true, true); leg(-128, -218, .1, false, true);
   /* tail */
   for (const j of [-1, 0, 1]) { g.strokeStyle = j ? '#e8e4d6' : '#fffdf4'; g.lineWidth = 20; g.beginPath(); g.moveTo(-176, -290 + bob + j * 5); g.bezierCurveTo(-236, -270 + j * 8 + Math.sin(t * 2.3) * 12, -250 + Math.sin(t * 1.7 + j) * 16, -190, -222 + Math.sin(t * 2.1) * 14, -96 + j * 10); g.stroke(); }
+  /* flowing tail (behind the body) */
+  g.save(); g.translate(0, bob); for (let i = 0; i < 9; i++) { const u = i / 8, sw1 = Math.sin(t * 2 + i * .5 + wa * ph) * (10 + wa * 14), x0 = -172, y0 = -300 + u * 22; g.strokeStyle = i % 2 ? '#fffdf4' : '#e3dfd0'; g.lineWidth = 11 - u * 3; g.beginPath(); g.moveTo(x0, y0); g.bezierCurveTo(x0 - 50 - u * 8 + sw1 * .4, y0 + 10, x0 - 86 + sw1, y0 + 70 + u * 30, x0 - 70 + sw1 * 1.4 - u * 18, y0 + 190 + u * 36 - wa * 40); g.stroke(); } g.restore();
   /* body + neck */
   g.save(); g.translate(0, bob);
   g.beginPath(); g.moveTo(-180, -280); g.bezierCurveTo(-190, -340, -120, -352, -40, -340); g.bezierCurveTo(30, -334, 90, -350, 140, -352); g.bezierCurveTo(172, -382, 200, -452, 222, -494); g.lineTo(256, -444); g.bezierCurveTo(244, -384, 214, -330, 192, -290); g.bezierCurveTo(172, -214, 100, -188, 20, -190); g.bezierCurveTo(-80, -184, -162, -198, -180, -250); g.closePath();
   const gr = g.createLinearGradient(0, -350, 0, -186); gr.addColorStop(0, col); gr.addColorStop(.6, col); gr.addColorStop(1, sh); g.fillStyle = gr; g.fill(); g.strokeStyle = rim; g.lineWidth = 2.4; g.stroke();
   g.save(); g.clip(); const sg = g.createRadialGradient(-40, -300, 10, -40, -300, 220); sg.addColorStop(0, 'rgba(255,255,255,.35)'); sg.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = sg; g.fillRect(-200, -380, 460, 220);
+  const bg2 = g.createLinearGradient(0, -300, 0, -186); bg2.addColorStop(0, 'rgba(0,0,0,0)'); bg2.addColorStop(1, 'rgba(60,50,40,.35)'); g.fillStyle = bg2; g.fillRect(-200, -330, 460, 150);
+  g.fillStyle = 'rgba(255,255,255,.16)'; g.beginPath(); g.ellipse(-110, -280, 60, 42, -.2, 0, TAU); g.fill(); g.beginPath(); g.ellipse(100, -290, 46, 38, .3, 0, TAU); g.fill(); g.fillStyle = 'rgba(90,75,60,.14)'; g.beginPath(); g.ellipse(190, -400, 22, 70, .45, 0, TAU); g.fill();
   g.strokeStyle = 'rgba(120,110,90,.22)'; g.lineWidth = 3; g.beginPath(); g.moveTo(-120, -260); g.quadraticCurveTo(-90, -300, -50, -256); g.moveTo(90, -270); g.quadraticCurveTo(130, -310, 160, -270); g.stroke(); g.restore();
   /* saddle cloth + saddle */
   g.beginPath(); g.roundRect(-70, -352, 150, 70, 14); g.fillStyle = '#a8352f'; g.fill(); g.strokeStyle = gold; g.lineWidth = 4; g.stroke(); g.beginPath(); g.roundRect(-52, -334, 114, 34, 8); g.strokeStyle = rgba(gold, .7); g.lineWidth = 2; g.stroke();

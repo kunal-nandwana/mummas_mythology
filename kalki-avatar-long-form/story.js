@@ -14,16 +14,17 @@ const lbl = (text, x, y, at, o) => FX.label(Object.assign({ text, x, y, at }, o 
 
 /* ----------------------------- reusable sets ----------------------------- */
 const dawn = (o = {}) => [FX.sky('dawn', { glow: sun(o.gx ?? 1350, o.gy ?? 430) }), FX.clouds({ y: 380, d: .1, n: 8, col: ['#f4efe0', '#8a9490'], a: .7, speed: 5 }),
-  FX.ridge({ y: 820, amp: 200, c1: '#5f6f6c', c2: '#27312f', d: .2, seed: o.seed ?? 3, peak: o.peak || 0 }), FX.ground({ y: 955, c1: '#3b3e31', c2: '#101310', d: .45 }),
+  FX.ridge({ y: 820, amp: 200, c1: '#5f6f6c', c2: '#27312f', d: .2, seed: o.seed ?? 3, peak: o.peak || 0 }), FX.ground({ y: 955, c1: '#3b3e31', c2: '#101310', d: .45, grass: '#6f7a4a' }),
   FX.fog({ y: 940, a: .3, d: .52, color: '#e8e0c4' }), FX.motes({ n: 50, color: '#fff0c0', size: 2.2, d: .66 })];
 const night = (o = {}) => [FX.sky('night', { stars: 200, moon: o.moon === false ? null : { x: o.mx ?? 1500, y: o.my ?? 240, r: 84 }, glow: o.glow }), FX.ridge({ y: 780, amp: 220, c1: '#1b2a2d', c2: '#080c0d', d: .15, seed: o.seed ?? 12, peak: o.peak || 200 }),
   FX.ground({ y: 955, c1: '#10191b', c2: '#040506', d: .45 }), FX.fog({ y: 930, a: .26, d: .5, color: '#a9b8b4' }), FX.motes({ n: 60, color: '#ffe9a8', size: 2, d: .66 })];
 const ash = (o = {}) => [FX.sky('storm', { glow: sun(o.gx ?? 1400, 470, o.gc || '#b9a070', .32, 900) }), FX.clouds({ y: 340, d: .1, n: 9, col: ['#6a655a', '#181613'], a: .85, speed: 6 }),
   FX.ridge({ y: 830, amp: 170, c1: '#1c1713', c2: '#0a0807', d: .2, seed: o.seed ?? 4 }), FX.ground({ y: 955, c1: '#2b251c', c2: '#0a0908', d: .45 }),
+  FX.smoke({ x: 150, y: 880, n: 5, span: 1650, h: 560, color: '#2a2620', a: .3, d: .3, seed: o.seed ?? 4 }), FX.deadTree({ x: o.tx ?? 1700, y: 960, s: .9, d: .4, color: '#15110d', seed: o.seed ?? 4 }),
   FX.fog({ y: 940, a: .3, d: .52, color: o.fog || '#8a8460' }), FX.motes({ n: 70, color: '#b0a080', size: 2, d: .66, wind: -30 })];
 const ember = (o = {}) => [FX.sky('ember', { glow: sun(o.gx ?? 900, 560, '#ff7a40', .3, 900) }), FX.clouds({ y: 360, d: .1, n: 9, col: ['#5a3a30', '#150c0a'], a: .8, speed: 8 }),
   FX.ridge({ y: 850, amp: 150, c1: '#140b09', c2: '#060303', d: .22, seed: o.seed ?? 9 }), FX.ground({ y: 955, c1: '#1a0f0c', c2: '#050202', d: .45, rim: '#ff9060' }),
-  FX.embers({ x: 960, y: 940, n: 80, r: 800, rise: 460, spawn: 3, d: .66 })];
+  FX.smoke({ x: 100, y: 900, n: 6, span: 1700, h: 600, color: '#1c0f0c', a: .34, d: .3, seed: o.seed ?? 9 }), FX.embers({ x: 960, y: 940, n: 80, r: 800, rise: 460, spawn: 3, d: .66 })];
 const divine = (o = {}) => [FX.sky('divine', { stars: 60, glow: sun(o.gx ?? 960, o.gy ?? 440, '#ffe6a0', .5) }), FX.mandala({ x: o.gx ?? 960, y: o.gy ?? 440, r: 520, d: .26, a: .6, speed: .06 }), FX.rays({ x: o.gx ?? 960, y: -150, spread: 1.0, n: 7, a: .15, d: .3 }),
   FX.clouds({ y: 1020, d: .5, n: 13, scale: 1.5, spread: 90, speed: 7, col: ['#cfc7ad', '#4d4a42'], a: .95, seed: 4 }), FX.motes({ n: 80, color: '#fff0c0', size: 2.4, d: .66 })];
 const hall = (o = {}) => [FX.sky('hall', { glow: sun(960, 380, '#e6dcc0', .22, 900) }), FX.columns({ xs: [180, 520, 1400, 1740], color: '#050607', w: 120, d: .3 }), FX.ground({ y: 960, c1: '#1a1c1b', c2: '#050606', d: .45, rim: '#e6dcc0' }),
@@ -34,7 +35,27 @@ const seaSet = (o = {}) => [FX.sky('night', { stars: 160, moon: { x: o.mx ?? 140
   FX.palace({ x: o.px ?? 1500, y: 790, s: 1.4, d: .2, color: '#3a4a4a', lit: '#ffe29a', a: .95 }), FX.sea({ y: 800, d: .35, glow: { x: o.mx ?? 1400, color: '#fff0c8', a: .3 } }), FX.fog({ y: 820, a: .25, d: .5, color: '#a9b8b4' }), FX.motes({ n: 40, color: '#ffe9a8', size: 2, d: .66 })];
 const crowd = (x, y, n, span, s, o) => FX.army(Object.assign({ x, y, n, span, s, color: '#0a0707', d: .5, rowGap: 22, step: 3 }, o || {}));
 
-VIDEO3({
+/* ---------- polish pass (Dec 2026 upgrade): crowd variety, natural poses, dust, ambience ---------- */
+const NAME = new Map(Object.entries(CAST).map(([k, v]) => [v, k]));
+const SWAP = { villager1: ['villager1', 'villager4', 'farmer', 'worker1'], villager2: ['villager2', 'villager5', 'villager6', 'farmer'], villager3: ['villager3', 'elder1', 'villager6', 'villager5'] };
+const POOL = { kalkiR: ['calm', 'hipL', 'calm', 'listen', 'calm', 'hipL'], kalki: ['calm', 'hipR', 'explain', 'chest', 'calm', 'listen', 'hips'], woman: ['calm', 'clasped', 'chest', 'listen', 'explain', 'calm'], man: ['idle', 'crossed', 'clasped', 'weary', 'hips', 'think', 'listen', 'chest'] };
+const WOMEN = new Set(['sumati', 'padmavati', 'kaumudi', 'sulocha', 'shakti1', 'shakti2', 'shakti3', 'kin1', 'woman1', 'woman2', 'woman3']);
+const MEN = new Set(['villager1', 'villager2', 'villager3', 'villager4', 'villager5', 'villager6', 'elder1', 'farmer', 'worker1', 'vishnuyasha', 'bhai1', 'bhai2', 'bhai3', 'markandeya']);
+function polish(cfg) {
+  cfg.shots.forEach((s, i) => {
+    (s.cast || []).forEach((e, j) => {
+      let nm = NAME.get(e.c); if (!nm) return;
+      if (SWAP[nm] && !e.keep) { const pool = SWAP[nm]; nm = pool[(i * 3 + j) % pool.length]; e.c = CAST[nm]; }
+      if (e.walk || e.keepPose || (e.pose && e.pose !== 'calm' && e.pose !== 'idle')) return;
+      const pool = nm === 'kalki' ? (e.props && e.props.R ? POOL.kalkiR : POOL.kalki) : WOMEN.has(nm) ? POOL.woman : MEN.has(nm) ? POOL.man : null;
+      if (pool) e.pose = pool[(i * 5 + j * 3) % pool.length];
+    });
+    const tn = s.tone, old = s.layers; if (old) s.layers = () => { const L = typeof old === 'function' ? old() : old; return L.concat([FX.dust({ seed: i + 3, color: tn === 'dusk' || tn === 'ember' ? '#ffd9b0' : tn === 'night' ? '#cfe0ff' : '#fff0d0', n: 30, a: tn === 'divine' || tn === 'dawn' ? .13 : .1 })]); };
+  });
+  return cfg;
+}
+
+VIDEO3(polish({
   title: 'कल्कि अवतार: कथा, कलि और सतयुग की वापसी', ending: 3.4, fadeIn: 1.4,
   music: { root: 'D', bpm: 52, seed: 11, level: 1 },
   shots: [
@@ -521,4 +542,4 @@ VIDEO3({
       cast: [C.villager1, C.sumati, C.villager2, C.rama].map((c, i) => ({ c, x: [[0, 420 + i * 340], [D, 520 + i * 300]], y: 985 + (i % 2) * 8, s: .66, walk: 1, walkSpeed: 3.2, pose: 'calm', props: { R: 'diya' }, glow: { r: 300, color: '#ffe29a', a: .3 } })),
       cam: push(D, 960, 640, 1.35, 1.0) })),
   ],
-});
+}));

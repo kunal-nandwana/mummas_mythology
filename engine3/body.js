@@ -100,7 +100,14 @@ function drawTorso(g, S, st, P, b) {
   for (const k of [-1, 1]) { const rg = g.createRadialGradient(k * sw * .98 + L, -452 + b, 2, k * sw * .98 + L, -452 + b, 62); rg.addColorStop(0, 'rgba(0,0,0,.42)'); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.fillRect(k * sw - 70, -520, 140, 140); }
   const fl = g.createLinearGradient(-sw, 0, sw, 0); fl.addColorStop(0, 'rgba(0,0,0,.34)'); fl.addColorStop(.18, 'rgba(0,0,0,0)'); fl.addColorStop(.85, 'rgba(255,240,210,0)'); fl.addColorStop(1, 'rgba(255,240,210,.14)'); g.fillStyle = fl; g.fillRect(-sw - 10, -530, sw * 2 + 20, 240);
   const bare = !S.top;
-  if (bare && !f) {
+  if (bare && !f && S.soft) { /* ordinary / older men: soft chest, no gym abs */
+    const lc = rgba(shade(sk.d, -.5), .3);
+    g.strokeStyle = lc; g.lineWidth = 2; g.lineCap = 'round'; g.beginPath(); g.moveTo(L, -488 + b); g.quadraticCurveTo(L * .9, -450 + b, L * .8, -392 + b); g.stroke();
+    for (const k of [-1, 1]) { g.beginPath(); g.ellipse(k * sw * .34 + L * .85, -438 + b, sw * .3, 26, k * -.1, .2 * Math.PI, .8 * Math.PI); g.stroke(); const pg = g.createRadialGradient(k * sw * .3 + L, -452 + b, 4, k * sw * .3 + L, -452 + b, sw * .4); pg.addColorStop(0, rgba(sk.l, .22)); pg.addColorStop(1, rgba(sk.l, 0)); g.fillStyle = pg; g.fillRect(k * sw * .3 + L - sw * .4, -500 + b, sw * .8, 100); }
+    const bg = g.createRadialGradient(L * .6, -350, 6, L * .6, -350, 78); bg.addColorStop(0, rgba(sk.l, .14)); bg.addColorStop(1, rgba(sk.l, 0)); g.fillStyle = bg; g.fillRect(-90, -420, 180, 130);
+    g.strokeStyle = rgba(shade(sk.d, -.4), .22); g.lineWidth = 1.6; g.beginPath(); g.moveTo(-22 + L * .6, -330); g.quadraticCurveTo(L * .6, -318, 22 + L * .6, -330); g.stroke();
+    g.beginPath(); g.ellipse(L * .6, -336, 3, 4.5, 0, 0, TAU); g.fillStyle = rgba(shade(sk.d, -.5), .5); g.fill();
+  } else if (bare && !f) {
     const lc = rgba(shade(sk.d, -.5), .55);
     for (const k of [-1, 1]) { const cx = k * sw * .36 + L * .85, cy = -452 + b; g.save(); g.translate(cx, cy); g.rotate(k * -.12); const pg = g.createRadialGradient(k * 6, -10, 3, 0, 0, sw * .38); pg.addColorStop(0, rgba(sk.l, .38)); pg.addColorStop(1, rgba(sk.l, 0)); g.fillStyle = pg; g.beginPath(); g.ellipse(0, 0, sw * .36, 36, 0, 0, TAU); g.fill(); g.strokeStyle = lc; g.lineWidth = 2.4; g.lineCap = 'round'; g.beginPath(); g.ellipse(0, 0, sw * .36, 36, 0, .15 * Math.PI, .85 * Math.PI); g.stroke(); g.restore(); }
     g.strokeStyle = rgba(shade(sk.d, -.5), .4); g.lineWidth = 2; g.beginPath(); g.moveTo(L, -486 + b); g.quadraticCurveTo(L * .9, -460 + b, L * .8, -420 + b); g.stroke();
@@ -211,6 +218,8 @@ function drawFace(g, S, st, P, o) {
   if (H.tilak === 'eye') { g.fillStyle = '#b11d1d'; g.beginPath(); g.ellipse(fx, -39, 5, 7.5, 0, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,200,180,.6)'; g.beginPath(); g.arc(fx - 1, -41, 1.6, 0, TAU); g.fill(); }
   if (S.female) { g.fillStyle = H.bindi || '#b3202a'; g.beginPath(); g.arc(fx, -37, 4.4, 0, TAU); g.fill(); }
   if (H.stubble) { g.fillStyle = 'rgba(0,0,0,.18)'; g.beginPath(); g.moveTo(-34, 14); g.quadraticCurveTo(0, 90, 34, 14); g.quadraticCurveTo(0, 40, -34, 14); g.fill(); }
+  /* short cropped hair for ordinary men (head.crop = colour) */
+  if (H.crop && !S.female) { g.fillStyle = H.crop; g.beginPath(); g.moveTo(-41, -28); g.bezierCurveTo(-44, -60, -20, -69, fx * .5, -69); g.bezierCurveTo(20, -69, 44, -60, 41, -28); g.bezierCurveTo(38, -40, 32, -50, 22, -55); g.bezierCurveTo(10, -50, -10, -50, -22, -55); g.bezierCurveTo(-32, -50, -38, -40, -41, -28); g.closePath(); g.fill(); g.strokeStyle = rgba(S.rim, .22); g.lineWidth = 1.4; g.stroke(); g.strokeStyle = 'rgba(255,255,255,.1)'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(-26, -58); g.quadraticCurveTo(-6, -66, 14, -62); g.stroke(); }
   /* hair line + parting for women */
   if (S.hair && S.female) { const hc = S.hair.color; g.fillStyle = hc; g.beginPath(); g.moveTo(-40, -30); g.bezierCurveTo(-42, -58, -20, -67, fx * .5, -67); g.bezierCurveTo(20, -67, 42, -58, 40, -30); g.bezierCurveTo(36, -42, 22, -53, 8 + fx, -55); g.quadraticCurveTo(fx, -49, -8 + fx, -55); g.bezierCurveTo(-22, -53, -36, -42, -40, -30); g.closePath(); g.fill(); g.strokeStyle = rgba(S.rim, .25); g.lineWidth = 1.4; g.stroke(); g.strokeStyle = 'rgba(255,255,255,.14)'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(-30, -48); g.quadraticCurveTo(-10, -60, 8, -58); g.stroke(); }
 }
@@ -227,6 +236,8 @@ function drawHead(g, S, st, P, o) {
     g.beginPath(); g.ellipse(k * 40, 2, 7, 14, k * .12, 0, TAU); g.fillStyle = hgrad(g, k * 33, k * 47, sk.d, sk.b, sk.l); g.fill(); g.strokeStyle = rgba(S.rim, .32); g.lineWidth = 1.5; g.stroke(); g.strokeStyle = rgba(shade(sk.d, -.4), .5); g.lineWidth = 1.4; g.beginPath(); g.ellipse(k * 40.5, 2, 3.2, 8, k * .12, -.5, 3.4); g.stroke();
     if (S.head.earring !== false) { const sw = Math.sin(st.t * 1.8 + k) * 2; g.beginPath(); g.arc(k * 42, 18, 6, 0, TAU); g.fillStyle = S.gold; g.fill(); g.strokeStyle = S.gold; g.lineWidth = 3; g.beginPath(); g.arc(k * 42 + sw * .3, 30, 10, 0, TAU); g.stroke(); g.beginPath(); g.arc(k * 42 + sw, 44, 5.5, 0, TAU); g.fillStyle = S.pendant || '#c3392e'; g.fill(); g.strokeStyle = 'rgba(255,245,210,.85)'; g.lineWidth = 1.4; g.stroke(); }
   }
+  if (S.crown && S.crown.type === 'veil') drawVeilBack(g, S);
+  /* neck drawn above, so the veil sits behind the face */
   drawFace(g, S, st, P, o); drawBeard(g, S, P); drawCrown(g, S, st);
   g.restore();
 }
