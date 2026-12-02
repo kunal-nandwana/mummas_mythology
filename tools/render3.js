@@ -24,8 +24,9 @@ let voice = opt('voice'); if (voice === true || !voice) voice = fs.readdirSync(D
   const browser = await chromium.launch(), page = await browser.newPage({ viewport: { width: VPW, height: VPH }, deviceScaleFactor: DSF });
   await page.goto('file://' + HTML + '?clean=1'); await page.waitForFunction(() => window.__ENGINE); await page.evaluate(() => window.__ENGINE.ready);
   const dur = await page.evaluate(() => window.__ENGINE.duration), wavPath = path.join(DIR, '.music.wav');
-  const wav = await page.evaluate(async () => { const b = await window.__ENGINE.musicWav(); return b ? Array.from(b) : null; });
-  if (wav) fs.writeFileSync(wavPath, Buffer.from(wav));
+  /* send the music wav as base64 text (an Array.from() of ~10M numbers crashes the page on a Mac) */
+  const wav = await page.evaluate(async () => { const b = await window.__ENGINE.musicWav(); if (!b) return null; let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); });
+  if (wav) fs.writeFileSync(wavPath, Buffer.from(wav, 'base64'));
   const out = path.join(DIR, topic + (DRAFT ? '-draft' : '') + '.mp4'), n = Math.ceil(dur * FPS);
   const inA = []; if (wav) inA.push('-i', wavPath); if (voice) inA.push('-i', voice);
   let filt = [], map = [];
