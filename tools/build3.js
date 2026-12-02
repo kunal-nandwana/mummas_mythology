@@ -12,7 +12,7 @@ const topic = (process.argv[2] || '').replace(/\/$/, '');
 if (!topic) { console.error('usage: node tools/build3.js <topic-folder>'); process.exit(1); }
 const dir = path.join(ROOT, topic), read = f => fs.readFileSync(f, 'utf8');
 const story = read(path.join(dir, 'story.js'));
-const FILES = ['util.js', 'rig.js', 'cast.js', 'fx.js', 'music.js', 'core.js'];
+const FILES = ['util.js', 'rig.js', 'body.js', 'cast.js', 'fx.js', 'music.js', 'core.js'];
 const js = FILES.map(f => `/* ---- engine3/${f} ---- */\n` + read(path.join(ENG, f))).join('\n');
 
 /* 1) syntax check + timing + script.md, by running the story with the engine in a stub sandbox */

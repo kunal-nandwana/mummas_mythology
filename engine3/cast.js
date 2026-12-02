@@ -26,6 +26,7 @@ CAST.brahma = spec({
   sash: '#6c5a3c', beads: '#7a4a22', pendant: '#f0dea0',
   head: { jaw: 20, fw: 39, beard: 'long', beardCol: '#ece9e1', hairCol: '#ece9e1', brow: '#d8d4ca', browW: 5.5, iris: '#2b2a2a', tilak: 'tri' },
   crown: { type: 'jata', hair: '#e5e1d6', color: '#9a7a46' },
+  drape: { color: '#e3dbc2', trim: GOLD, side: 1, hem: -160 },
   halo: { r: 150, color: '#fff2c4' },
   extraProps: ['veda', null, 'kamandalu', null],
   props: { L: 'lotus', R: 'mala' },
@@ -60,6 +61,7 @@ function deva(o) {
     sash: '#2d3d46', beads: '#e9e7de', pendant: '#9fd8ff',
     head: { jaw: 22, fw: 40, iris: '#1c1f24', tilak: 'U', browW: 4.4 },
     crown: { type: 'cone', color: GOLD, dark: '#14181c', flare: '#14181c', h: 96, tiers: 5 },
+    drape: { color: '#e9e4d0', trim: GOLD, side: -1, hem: -190 },
     props: { R: 'vajra' },
   }, o));
 }
@@ -79,6 +81,7 @@ CAST.durga = spec({
   head: { jaw: 17, fw: 37, iris: '#201512', lip: '#8a2a30', lash: '#120c0a', browW: 3, tilak: null },
   hair: { color: '#15100d', len: 210 },
   crown: { type: 'cone', color: GOLD, dark: '#5a1d1f', flare: '#b8923e', h: 118, tiers: 6 },
+  drape: { color: '#b13a33', trim: GOLD, w: 56, side: 1, hem: -110 },
   halo: { r: 175, color: '#ffe8b0' },
   extraProps: ['sword', 'bell', 'chakra', 'conch', 'trident', 'shield', 'lotus', 'bow'],
   props: { L: 'lotus', R: 'trident' },
@@ -94,6 +97,7 @@ CAST.bhramari = spec({
   head: { jaw: 17, fw: 37, iris: '#ffd24a', eyeWhite: '#2a2a2a', glow: '#ffd24a', lip: '#c2902a', lash: '#080808', browW: 3, tilak: null, glowAura: '#ffcf4a' },
   hair: { color: '#08070a', len: 230 },
   crown: { type: 'bee', color: '#f0c24a', dark: '#12100c' },
+  drape: { color: '#1a1722', trim: '#f0c24a', w: 56, side: 1, hem: -110 },
   halo: { r: 170, color: '#ffe08a' },
   extraProps: ['bee', 'lotus', 'bell', 'chakra', 'bee', 'trident'].slice(0, 4),
   props: { L: 'bee', R: 'trident' },
