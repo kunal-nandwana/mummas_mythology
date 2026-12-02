@@ -16,7 +16,7 @@ if (!fs.existsSync(HTML)) { console.error(`✗ run first: node tools/build3.js $
 if (spawnSync('ffmpeg', ['-version']).status !== 0) { console.error('✗ ffmpeg missing. Run: brew install ffmpeg'); process.exit(1); }
 const { chromium } = require('playwright');
 const FPS = +opt('fps') || 30, DRAFT = !!opt('draft'), DSF = DRAFT ? 1 : 2, MV = +opt('musicvol') || .45;
-const SHORT = fs.readFileSync(HTML, 'utf8').includes("format:'short'") || fs.readFileSync(HTML, 'utf8').includes('format:"short"');
+const SHORT = /format\s*:\s*['"]short['"]/.test(fs.readFileSync(HTML, 'utf8'));
 const OW = SHORT ? 1080 : 1920, OH = SHORT ? 1920 : 1080;
 let voice = opt('voice'); if (voice === true || !voice) voice = fs.readdirSync(DIR).filter(f => /^voice\.(m4a|mp3|wav)$/i.test(f)).map(f => path.join(DIR, f))[0] || null; else voice = path.resolve(voice);
 (async () => {

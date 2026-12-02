@@ -4,7 +4,7 @@ cd "$(dirname "$0")"
 [ -x /opt/homebrew/bin/brew ] && eval "$(/opt/homebrew/bin/brew shellenv)"
 echo "=== Mumma's Mythology: make a video ==="
 git pull --quiet 2>/dev/null && echo "✓ Got the latest videos from GitHub"
-topics=( $(ls -d *-short-form *-long-form 2>/dev/null | grep -v style-test) )
+topics=( $(ls -d *-short-form *-long-form *-short-form-v* 2>/dev/null | grep -v style-test) )
 echo ""
 for i in "${!topics[@]}"; do echo "  $((i+1)). ${topics[$i]}"; done
 echo ""
@@ -32,7 +32,8 @@ fi
 # the tools need node + ffmpeg (setup-mac.command installs them)
 for tool in node ffmpeg; do command -v $tool >/dev/null 2>&1 || { echo "✗ $tool is not installed. Double-click setup-mac.command first."; read -n 1 -s -r -p "Press any key to close."; exit 1; }; done
 [ -d node_modules/playwright ] || { echo "✗ The renderer is not installed. Double-click setup-mac.command first."; read -n 1 -s -r -p "Press any key to close."; exit 1; }
-node tools/build.js "$t" || { read -n 1 -s -r -p "Build failed. Press any key to close."; exit 1; }
+if grep -q "VIDEO3(" "$t/story.js" 2>/dev/null; then BUILD=tools/build3.js; RENDER=tools/render3.js; else BUILD=tools/build.js; RENDER=tools/render.js; fi
+node $BUILD "$t" || { read -n 1 -s -r -p "Build failed. Press any key to close."; exit 1; }
 echo ""
 echo "How do you want to render?"
 echo "  1. Quick draft only        (half size, no motion blur, a few minutes: check voice, timing and music)"
@@ -45,7 +46,7 @@ read -p "Type 1, 2 or 3 and press Enter [3]: " mode
 EXTRA=""
 if [ "$mode" = "1" ] || [ "$mode" = "3" ]; then
   echo ""; echo "=== Draft (quick) ==="
-  node tools/render.js "$t" --draft $EXTRA || { read -n 1 -s -r -p "Draft failed. Press any key to close."; exit 1; }
+  node $RENDER "$t" --draft $EXTRA || { read -n 1 -s -r -p "Draft failed. Press any key to close."; exit 1; }
   [ -f "$t/$t-draft.mp4" ] && open "$t/$t-draft.mp4"
   if [ "$mode" = "3" ]; then
     echo ""
@@ -55,7 +56,7 @@ if [ "$mode" = "1" ] || [ "$mode" = "3" ]; then
 fi
 if [ "$mode" = "2" ]; then
   echo ""; echo "=== Final: 1080x1920 with motion blur (about 1-2 hours for a 2-minute video on an M1; keep the Mac plugged in and awake) ==="
-  caffeinate -dimsu node tools/render.js "$t" --blur $EXTRA || { read -n 1 -s -r -p "Render failed. Press any key to close."; exit 1; }
+  caffeinate -dimsu node $RENDER "$t" $( [ "$RENDER" = tools/render.js ] && echo --blur ) $EXTRA || { read -n 1 -s -r -p "Render failed. Press any key to close."; exit 1; }
 fi
 echo ""
 open "$t"
