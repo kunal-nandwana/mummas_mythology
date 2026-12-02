@@ -1410,16 +1410,16 @@ const CFG0 = {
     /* 19 ─ she sends the bees at the army */
     { line: 'और उस पर तथा उसकी सेना पर', tone: 'night', mood: 'swarm', energy: .85, buzz: .7, tr: 'whip',
       cues: [{ at: .5, snd: 'boom', v: .9 }],
-      layers: () => [...nightField(), FX.army({ x: 950, y: 930, n: 7, span: 330, vx: 40, step: 6, s: .55, color: '#0a0707', eyes: '#ff5a2a', d: .5, rowGap: 26 }),
-        FX.swarm({ from: [900, 560], to: [1180, 790], n: 700, t0: .6, travel: 2.2, loop: true, spread: 220, size: 4.4, d: .68, glow: true, arc: 110, seed: 3 }), FX.orbit({ x: 800, y: 520, r: 230, n: 90, size: 4, speed: 1.3, d: .66 })],
-      cast: [{ c: CAST.bhramari, fx: 790, x: 560, y: 950, s: .9, pose: 'divine', acts: [[.4, 'unleash', .7]], glow: { r: 560, color: '#ffd24a', a: .32 }, talk: [[.4, 3]] }],
+      layers: () => [...nightField(), FX.army({ x: 1060, y: 930, n: 5, span: 200, vx: 30, step: 6, s: .5, color: '#0a0707', eyes: '#ff5a2a', d: .5, rowGap: 26 }),
+        FX.swarm({ from: [920, 560], to: [1140, 800], n: 700, t0: .6, travel: 2.2, loop: true, spread: 220, size: 4.4, d: .68, glow: true, arc: 110, seed: 3 }), FX.orbit({ x: 800, y: 520, r: 230, n: 90, size: 4, speed: 1.3, d: .66 })],
+      cast: [{ c: CAST.bhramari, fx: 880, x: 560, y: 950, s: .9, pose: 'divine', acts: [[.4, 'unleash', .7]], glow: { r: 560, color: '#ffd24a', a: .32 }, talk: [[.4, 3]] }],
       cam: { keys: [[0, 760, 560, 1.0, 'io'], [3.4, 1000, 580, 1.05, 'io']], shake: 2 } },
     /* 20 ─ millions of bees over Arunasura's army */
     { line: 'लाखों मधुमक्खियां छोड़ दीं।', tone: 'night', mood: 'swarm', energy: .95, buzz: .9, tr: 'cut',
       cues: [{ at: .3, snd: 'boom', v: .8 }],
-      layers: () => [...nightField(1000), FX.army({ x: 940, y: 930, n: 7, span: 330, vx: 30, step: 6, s: .6, color: '#0a0707', eyes: '#ff5a2a', d: .5, rowGap: 26 }),
-        FX.swarm({ from: [780, 480], to: [1180, 800], n: 1100, t0: 0, travel: 1.6, loop: true, spread: 170, size: 4.4, d: .68, glow: true, arc: 140, seed: 3 }), FX.swarm({ from: [780, 380], to: [1150, 720], n: 450, t0: .4, travel: 2.0, loop: true, spread: 200, size: 3.4, d: .56, arc: 190, seed: 8 })],
-      cast: [{ c: CAST.bhramari, fx: 780, x: 360, y: 950, s: .9, pose: 'unleash', glow: { r: 560, color: '#ffd24a', a: .32 } }],
+      layers: () => [...nightField(1000), FX.army({ x: 1060, y: 930, n: 5, span: 200, vx: 20, step: 6, s: .55, color: '#0a0707', eyes: '#ff5a2a', d: .5, rowGap: 26 }),
+        FX.swarm({ from: [900, 480], to: [1150, 800], n: 1100, t0: 0, travel: 1.6, loop: true, spread: 170, size: 4.4, d: .68, glow: true, arc: 140, seed: 3 }), FX.swarm({ from: [780, 380], to: [1150, 720], n: 450, t0: .4, travel: 2.0, loop: true, spread: 200, size: 3.4, d: .56, arc: 190, seed: 8 })],
+      cast: [{ c: CAST.bhramari, fx: 880, x: 360, y: 950, s: .9, pose: 'unleash', glow: { r: 560, color: '#ffd24a', a: .32 } }],
       cam: { keys: [[0, 800, 560, 1.0, 'io'], [3.0, 1150, 580, 1.04, 'io']], shake: 3 } },
     /* 21 ─ weapons protect him */
     { line: 'अरुणासुर ने खुद को हथियारों', tone: 'dusk', mood: 'scheme', energy: .5, tr: 'wipe',
@@ -1484,7 +1484,10 @@ const fitShort = cfg => {
     const sp = SPLIT[sh.line];
     if (!sp) { out.push(sh); return; }
     const keys = sh.cam.keys, last = keys[keys.length - 1];
-    const b = Object.assign({}, sh, { line: sp[1], tr: 'cut', cues: [], cam: { keys: [[0, 960, 540, 1.0, 'io'], [3.2, 960, 540, 1.06, 'io']] } });
+    const ALT = ['roar', 'command', 'smirk', 'point', 'stern', 'proud'];
+    const b = Object.assign({}, sh, { line: sp[1], tr: 'flash', trDur: .2, cues: [{ at: .05, snd: 'hit', v: .5 }, { at: .1, snd: 'chime', v: .4 }], mood: sh.mood,
+      cast: (sh.cast || []).map((e, k) => Object.assign({}, e, { flip: !e.flip, acts: [[.15, e.c === CAST.arunasura ? ALT[(k + out.length) % ALT.length] : (e.c === CAST.durga || e.c === CAST.bhramari ? 'bless' : 'point'), .9]] })),
+      cam: { keys: [[0, 1000, 540, 1.0, 'io'], [3.2, 925, 540, 1.06, 'io']], roll: [[0, .02], [3.2, -.02]] } });
     out.push(Object.assign({}, sh, { line: sp[0] }), b);
   });
   cfg.shots = out;
@@ -1501,12 +1504,14 @@ const fitShort = cfg => {
       if (e.fx !== undefined) e.x = e.fx;
       if (e.d) return;
       if (e.fx === undefined) e.x = Array.isArray(e.x) ? e.x.map(k => [k[0], mx(k[1])].concat(k.slice(2))) : mx(e.x);
-      const big = e.c === CAST.durga ? .66 : e.c === CAST.bhramari ? (n > 1 ? .5 : .7) : e.c === CAST.arunasura && n === 1 ? .9 : 9;
+      const big = e.c === CAST.durga ? .55 : e.c === CAST.bhramari ? (n > 1 ? .46 : .55) : e.c === CAST.arunasura && n === 1 ? .82 : 9;
       e.y = Array.isArray(e.y) ? e.y : e.y - 50;
       if (n > 1 && !e.ns && e.c !== CAST.durga && e.c !== CAST.bhramari) e.s = e.s * sc;
       e.s = Math.min(e.s, big);
     });
-    sh.cam.keys.forEach(k => { k[1] = 960; if (!free) { k[2] = 540; k[3] = Math.min(k[3], 1.06); } });
+    const dir = (cfg.shots.indexOf(sh) % 2 ? -1 : 1) * 24;
+    if (!sh.cam.roll) sh.cam.roll = [[0, -dir / 1600], [4, dir / 1600]];
+    sh.cam.keys.forEach((k, ki) => { k[1] = 960 + (ki ? dir : -dir); if (!free) { k[2] = 540; k[3] = Math.min(k[3], 1.06); } });
   });
   return cfg;
 };
