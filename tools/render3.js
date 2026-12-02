@@ -1,0 +1,34 @@
+#!/usr/bin/env node
+/* =====================================================================
+   RENDER (engine3, 16:9):  node tools/render3.js <topic-folder> [--voice file] [--fps 30] [--draft] [--musicvol 0.45]
+   Makes <topic>/<topic>.mp4 (1920x1080, H.264 + AAC) on the owner's Mac (needs ffmpeg + Playwright, same as tools/render.js).
+   Picture : every frame is drawn by __ENGINE.seek(t) and captured. Sound: the video's own composed music (from the tone map), plus
+             your voice if a file is given (or voice.m4a / voice.mp3 / voice.wav sits in the topic folder). The music ducks under the voice.
+   --draft = half size, fast check.   NOTE: first version, not yet run on a Mac; report problems and they will be fixed.
+   ===================================================================== */
+const fs = require('fs'), path = require('path'), { spawn, spawnSync } = require('child_process');
+const ROOT = path.join(__dirname, '..'), args = process.argv.slice(2), topic = (args.find(a => !a.startsWith('--')) || '').replace(/\/$/, '');
+const opt = k => { const i = args.indexOf('--' + k); return i >= 0 ? (args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : true) : null; };
+if (!topic) { console.log('Usage: node tools/render3.js <topic-folder> [--voice file] [--draft]'); process.exit(1); }
+const DIR = path.join(ROOT, topic), HTML = path.join(DIR, 'index.html');
+if (!fs.existsSync(HTML)) { console.error(`✗ run first: node tools/build3.js ${topic}`); process.exit(1); }
+if (spawnSync('ffmpeg', ['-version']).status !== 0) { console.error('✗ ffmpeg missing. Run: brew install ffmpeg'); process.exit(1); }
+const { chromium } = require('playwright');
+const FPS = +opt('fps') || 30, DRAFT = !!opt('draft'), DSF = DRAFT ? 1 : 2, MV = +opt('musicvol') || .45;
+let voice = opt('voice'); if (voice === true || !voice) voice = fs.readdirSync(DIR).filter(f => /^voice\.(m4a|mp3|wav)$/i.test(f)).map(f => path.join(DIR, f))[0] || null; else voice = path.resolve(voice);
+(async () => {
+  const browser = await chromium.launch(), page = await browser.newPage({ viewport: { width: 960, height: 540 }, deviceScaleFactor: DSF });
+  await page.goto('file://' + HTML + '?clean=1'); await page.waitForFunction(() => window.__ENGINE); await page.evaluate(() => window.__ENGINE.ready);
+  const dur = await page.evaluate(() => window.__ENGINE.duration), wavPath = path.join(DIR, '.music.wav');
+  const wav = await page.evaluate(async () => { const b = await window.__ENGINE.musicWav(); return b ? Array.from(b) : null; });
+  if (wav) fs.writeFileSync(wavPath, Buffer.from(wav));
+  const out = path.join(DIR, topic + (DRAFT ? '-draft' : '') + '.mp4'), n = Math.ceil(dur * FPS);
+  const inA = []; if (wav) inA.push('-i', wavPath); if (voice) inA.push('-i', voice);
+  let filt = [], map = [];
+  if (wav && voice) { filt = ['-filter_complex', `[1:a]volume=${MV}[m];[2:a]highpass=f=70,loudnorm=I=-16[v];[v]asplit[v1][v2];[m][v2]sidechaincompress=threshold=0.04:ratio=8:attack=20:release=500[md];[v1][md]amix=inputs=2:duration=longest:normalize=0[a]`]; map = ['-map', '0:v', '-map', '[a]']; }
+  else if (wav) { filt = ['-filter_complex', `[1:a]volume=${MV * 1.6}[a]`]; map = ['-map', '0:v', '-map', '[a]']; }
+  else if (voice) { map = ['-map', '0:v', '-map', '1:a']; }
+  const ff = spawn('ffmpeg', ['-y', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', ...inA, ...filt, ...map, '-c:v', 'libx264', '-preset', 'medium', '-crf', DRAFT ? '26' : '17', '-pix_fmt', 'yuv420p', '-vf', DRAFT ? 'scale=960:540' : 'scale=1920:1080', '-c:a', 'aac', '-b:a', '192k', '-t', String(dur), out], { stdio: ['pipe', 'inherit', 'inherit'] });
+  for (let i = 0; i < n; i++) { await page.evaluate(t => window.__ENGINE.seek(t), i / FPS); const buf = await page.screenshot({ type: 'jpeg', quality: 95 }); if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r)); if (i % 60 === 0) process.stdout.write(`\r${(i / n * 100).toFixed(0)}%`); }
+  ff.stdin.end(); await new Promise(r => ff.on('close', r)); await browser.close(); if (fs.existsSync(wavPath)) fs.unlinkSync(wavPath); console.log(`\n✓ ${out}`);
+})();

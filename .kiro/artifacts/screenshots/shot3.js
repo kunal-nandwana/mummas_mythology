@@ -1,0 +1,21 @@
+/* node .kiro/artifacts/screenshots/shot3.js <topic> <out.png> <t1,t2,..> [cols] : 16:9 engine3 frames (960x540 each) on one sheet */
+const path=require('path'),fs=require('fs');
+const PW='/inner_container/opt/toolchains/.nvm/versions/node/v22.23.4/lib/node_modules/@playwright/mcp/node_modules/playwright-core';
+const {chromium}=require(PW);
+const [topic,out,timesArg,colsArg='2']=process.argv.slice(2);
+const ROOT=path.resolve(__dirname,'../../..');
+(async()=>{
+ const exe=fs.readdirSync('/inner_container/opt/playwright').filter(n=>/^chromium_headless_shell-/.test(n)).map(n=>`/inner_container/opt/playwright/${n}/chrome-headless-shell-linux64/chrome-headless-shell`)[0];
+ const browser=await chromium.launch({executablePath:exe,args:['--no-sandbox']});
+ const page=await browser.newPage({viewport:{width:1280,height:720}});
+ const errs=[];page.on('pageerror',e=>errs.push(e.message));page.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+ await page.goto('file://'+path.join(ROOT,topic,'index.html')+'?render=1');
+ await page.waitForFunction(()=>window.__ENGINE,null,{timeout:20000});await page.evaluate(()=>window.__ENGINE.ready);await page.waitForTimeout(300);
+ const times=timesArg.split(',').map(Number),fr=[];
+ for(const t of times){const t0=Date.now();await page.evaluate(t=>window.__ENGINE.seek(t),t);fr.push((await page.screenshot({type:'jpeg',quality:86})).toString('base64'));}
+ const w=+process.env.TW||960,h=Math.round(w*9/16),cols=Math.min(+colsArg,fr.length),rows=Math.ceil(fr.length/cols);
+ const sh=await browser.newPage({viewport:{width:cols*(w+4),height:rows*(h+4)}});
+ await sh.setContent(`<body style="margin:0;background:#222;display:grid;grid-template-columns:repeat(${cols},${w}px);gap:4px">`+fr.map(b=>`<img width="${w}" height="${h}" src="data:image/jpeg;base64,${b}">`).join(''));
+ await sh.waitForTimeout(300);fs.mkdirSync(path.dirname(path.resolve(out)),{recursive:true});await sh.screenshot({path:out});
+ console.log('ok',fr.length,errs.length?'ERRORS '+[...new Set(errs)].slice(0,4).join(' | '):'no errors');await browser.close();
+})();
