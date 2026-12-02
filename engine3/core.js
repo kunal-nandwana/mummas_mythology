@@ -15,6 +15,11 @@ function tWords(line) { return (line || '').split(/\s+/).filter(w => w && !/^[â€
 function planTiming(cfg) {
   const PACE = cfg.pace || 13, minShot = cfg.minShot || 2.2;
   const P = cfg.shots.map(s => { const w = tWords(s.line), wt = w.map(x => tStrip(x).length + 2), raw = w.length ? wt.reduce((a, b) => a + b, 0) / PACE + .5 : 2.2; return { w, wt, raw, fixed: s.dur || null }; });
+  if (cfg.anchors) { /* {shotIndex:startTime, end:totalTime}: tap-synced cuts; shots between two anchors share the time by text length */
+    const A = cfg.anchors, idx = Object.keys(A).map(k => k === 'end' ? P.length : +k).sort((a, b) => a - b), at = i => A[i] !== undefined ? A[i] : A.end;
+    for (let a = 0; a < idx.length - 1; a++) { const i0 = idx[a], i1 = idx[a + 1], t0 = at(i0), t1 = at(i1); let w = 0; for (let i = i0; i < i1; i++) w += P[i].raw; for (let i = i0; i < i1; i++) P[i].fixed = Math.max(.6, (t1 - t0) * P[i].raw / w); }
+    cfg.target = 0;
+  }
   let scale = 1;
   if (cfg.target) for (let it = 0; it < 6; it++) { let fixed = 0, flex = 0; P.forEach(p => { if (p.fixed) fixed += p.fixed; else if (p.raw * scale < minShot) fixed += minShot; else flex += p.raw; }); if (flex <= 0) break; scale = Math.max(.4, (cfg.target - fixed) / flex); }
   let T = 0; const shots = [];
@@ -161,6 +166,7 @@ function loop() { if (!playing) return; tNow = tBase + (performance.now() - tSta
 function VIDEO3(cfg) {
   CFG = cfg; const q = new URLSearchParams(location.search), render = q.has('render');
   if (q.has('target') && +q.get('target') > 5) { cfg.target = +q.get('target'); cfg.minShot = 1.3; } /* render3 passes the voice length */
+  if (q.has('anchors')) { try { cfg.anchors = JSON.parse(q.get('anchors')); } catch (e) { } }
   PLAN = planTiming(cfg);
   CFG._noText = q.has('notext'); CFG._noMusic = q.has('nomusic') || render;
   document.title = cfg.title || 'Mumma\'s Mythology';

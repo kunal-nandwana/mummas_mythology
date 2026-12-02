@@ -25,10 +25,15 @@ if (voice) console.log('Voice: ' + path.basename(voice));
 /* fit the picture to the recording: the shots keep their text-length proportions but the narration is stretched/shrunk to the real voice length */
 let VTARGET = null;
 if (voice) { const pr = spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', voice]); const d = parseFloat(String(pr.stdout || '')); if (d > 5) { VTARGET = d; console.log('Voice length ' + d.toFixed(1) + ' s: shots are fitted to it'); } }
+/* taps from tap-sync.command (voice-taps.json): each tap = start of that shot in the recording (minus 0.2 s reaction time) */
+let ANCH = null;
+if (voice && VTARGET) { try { const tf = path.join(DIR, 'voice-taps.json'), j = JSON.parse(fs.readFileSync(tf, 'utf8'));
+  if (j.voice === path.basename(voice) && j.size === fs.statSync(voice).size && Object.keys(j.taps || {}).length) { ANCH = { 0: 0, end: +VTARGET.toFixed(2) }; Object.keys(j.taps).forEach(k => { ANCH[+k - 1] = Math.max(.3, +(j.taps[k] - 0.2).toFixed(2)); }); console.log('Using your taps for ' + Object.keys(j.taps).length + ' cuts'); }
+  else console.log('voice-taps.json is for a different recording: ignoring it'); } catch (e) { } }
 (async () => {
   const VPW = SHORT ? 540 : 960, VPH = SHORT ? 960 : 540;
   const browser = await chromium.launch(), page = await browser.newPage({ viewport: { width: VPW, height: VPH }, deviceScaleFactor: DSF });
-  await page.goto('file://' + HTML + '?clean=1' + (VTARGET ? '&target=' + VTARGET.toFixed(2) : '')); await page.waitForFunction(() => window.__ENGINE); await page.evaluate(() => window.__ENGINE.ready);
+  await page.goto('file://' + HTML + '?clean=1' + (VTARGET ? '&target=' + VTARGET.toFixed(2) : '') + (ANCH ? '&anchors=' + encodeURIComponent(JSON.stringify(ANCH)) : '')); await page.waitForFunction(() => window.__ENGINE); await page.evaluate(() => window.__ENGINE.ready);
   const dur = await page.evaluate(() => window.__ENGINE.duration), wavPath = path.join(DIR, '.music.wav');
   /* send the music wav as base64 text (an Array.from() of ~10M numbers crashes the page on a Mac) */
   const wav = await page.evaluate(async () => { const b = await window.__ENGINE.musicWav(); if (!b) return null; let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); });
