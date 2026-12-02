@@ -18,11 +18,17 @@ const { chromium } = require('playwright');
 const FPS = +opt('fps') || 30, DRAFT = !!opt('draft'), DSF = DRAFT ? 1 : 2, MV = +opt('musicvol') || .45;
 const SHORT = /format\s*:\s*['"]short['"]/.test(fs.readFileSync(HTML, 'utf8'));
 const OW = SHORT ? 1080 : 1920, OH = SHORT ? 1920 : 1080;
-let voice = opt('voice'); if (voice === true || !voice) voice = fs.readdirSync(DIR).filter(f => /^voice\.(m4a|mp3|wav)$/i.test(f)).map(f => path.join(DIR, f))[0] || null; else voice = path.resolve(voice);
+let voice = opt('voice');
+const AUDIO = /\.(m4a|mp3|wav|aac|ogg|opus|flac|aif|aiff|caf|qta)$/i;
+if (voice === true || !voice) { const fl = fs.readdirSync(DIR).filter(f => AUDIO.test(f) && !f.startsWith('.')); const pick = fl.find(f => /^voice\./i.test(f)) || fl[0]; voice = pick ? path.join(DIR, pick) : null; } else voice = path.resolve(voice);
+if (voice) console.log('Voice: ' + path.basename(voice));
+/* fit the picture to the recording: the shots keep their text-length proportions but the narration is stretched/shrunk to the real voice length */
+let VTARGET = null;
+if (voice) { const pr = spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', voice]); const d = parseFloat(String(pr.stdout || '')); if (d > 5) { VTARGET = d; console.log('Voice length ' + d.toFixed(1) + ' s: shots are fitted to it'); } }
 (async () => {
   const VPW = SHORT ? 540 : 960, VPH = SHORT ? 960 : 540;
   const browser = await chromium.launch(), page = await browser.newPage({ viewport: { width: VPW, height: VPH }, deviceScaleFactor: DSF });
-  await page.goto('file://' + HTML + '?clean=1'); await page.waitForFunction(() => window.__ENGINE); await page.evaluate(() => window.__ENGINE.ready);
+  await page.goto('file://' + HTML + '?clean=1' + (VTARGET ? '&target=' + VTARGET.toFixed(2) : '')); await page.waitForFunction(() => window.__ENGINE); await page.evaluate(() => window.__ENGINE.ready);
   const dur = await page.evaluate(() => window.__ENGINE.duration), wavPath = path.join(DIR, '.music.wav');
   /* send the music wav as base64 text (an Array.from() of ~10M numbers crashes the page on a Mac) */
   const wav = await page.evaluate(async () => { const b = await window.__ENGINE.musicWav(); if (!b) return null; let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); });
