@@ -35,6 +35,21 @@ const POSES = {
   shock: mkPose({ aL: 40, bL: 40, aR: 40, bR: 40, smile: -.3, brow: .9, open: .6, lid: -.6, lean: -10, bob: 2 }),
   sleep: mkPose({ aL: 5, bL: 5, aR: 5, bR: 5, lid: 1, smile: .15, brow: .1, bob: 6 }),
   smirk: mkPose({ aL: 22, bL: 10, aR: 22, bR: 10, smile: .6, brow: -.45, lid: .28, tilt: 4, hdx: .15, bob: -3 }),
+  /* Dec 2026: natural everyday poses (hands on hips, crossed, clasped, hand on heart, open palm, thinking, tired, listening, worried) */
+  hips: mkPose({ aL: 40, bL: -78, aR: 40, bR: -78, smile: .05, brow: -.25, bob: -3 }),
+  hipL: mkPose({ aL: 40, bL: -78, aR: 9, bR: 7, smile: .1, brow: -.15, tilt: -2 }),
+  hipR: mkPose({ aR: 40, bR: -78, aL: 9, bL: 7, smile: .1, brow: -.15, tilt: 2 }),
+  crossed: mkPose({ aL: 12, bL: -96, aR: 12, bR: -96, smile: -.1, brow: -.3, lean: 0 }),
+  clasped: mkPose({ aL: 16, bL: -52, aR: 16, bR: -52, smile: .05, brow: .2, tilt: 2 }),
+  chest: mkPose({ aR: 26, bR: -132, aL: 9, bL: 8, smile: .2, brow: .25, tilt: 3 }),
+  explain: mkPose({ aR: 62, bR: 46, aL: 14, bL: 10, smile: .18, brow: .1, tilt: -2 }),
+  explain2: mkPose({ aL: 46, bL: 52, aR: 46, bR: 52, smile: .15, brow: .15, bob: -2 }),
+  think: mkPose({ aR: 22, bR: -150, aL: 40, bL: -64, smile: -.05, brow: -.2, tilt: 5, ex: .3, ey: -.3 }),
+  weary: mkPose({ aL: 5, bL: 4, aR: 5, bR: 4, tilt: 7, smile: -.35, brow: .45, lid: .3, bob: 7, lean: 3 }),
+  listen: mkPose({ aL: 12, bL: 8, aR: 12, bR: 8, tilt: 4, smile: .14, brow: .12, hdx: .1 }),
+  worry: mkPose({ aL: 24, bL: -118, aR: 24, bR: -118, tilt: -4, smile: -.45, brow: .75, bob: 3, lean: -3 }),
+  beg: mkPose({ aL: 60, bL: 110, aR: 60, bR: 110, smile: -.5, brow: .95, tilt: -6, bob: 6, ey: -.3 }),
+  walk: mkPose({ aL: 6, bL: 8, aR: 6, bR: 8, smile: .08, brow: 0 }),
 };
 function lerpPose(a, b, k) { const o = {}; for (const key in POSE_DEF) o[key] = lerp(a[key], b[key], k); return o; }
 function poseAt(entry, t) {
@@ -148,6 +163,18 @@ function drawCrown(g, S, st) {
     horn(-1, 120, 18, 0); horn(1, 120, 18, 0); horn(-1, 52, -8, 14, -.1); horn(1, 52, -8, 14, .1);
     g.fillStyle = dk; g.beginPath(); g.moveTo(-18, -58); g.lineTo(0, -144); g.lineTo(18, -58); g.closePath(); g.fill(); g.stroke(); g.strokeStyle = col; g.lineWidth = 2.5; g.beginPath(); g.moveTo(0, -70); g.lineTo(0, -128); g.stroke();
     g.fillStyle = dk; g.strokeStyle = rim; g.lineWidth = 2; g.beginPath(); g.roundRect(-44, -64, 88, 18, 3); g.fill(); g.stroke(); g.fillStyle = col; g.fillRect(-44, -57, 88, 3); g.beginPath(); g.arc(0, -55, 6, 0, TAU); g.fillStyle = C.gem || '#c33'; g.fill();
+  } else if (C.type === 'turban') {
+    const tc = C.color || '#c9b88a', h = C.h || 62;
+    g.beginPath(); g.moveTo(-47, -48); g.bezierCurveTo(-58, -50 - h * .6, -34, -50 - h * 1.25, 0, -50 - h * 1.2); g.bezierCurveTo(34, -50 - h * 1.25, 58, -50 - h * .6, 47, -48); g.quadraticCurveTo(0, -40, -47, -48); g.closePath();
+    g.fillStyle = hgrad(g, -50, 50, shade(tc, -.35), tc, shade(tc, .18)); g.fill(); g.stroke();
+    g.save(); g.clip(); g.strokeStyle = rgba(shade(tc, -.45), .55); g.lineWidth = 2.4; for (let i = 0; i < 5; i++) { const y = -52 - i * h * .23; g.beginPath(); g.moveTo(-60, y + 16); g.quadraticCurveTo(0, y - 14, 60, y - 6); g.stroke(); g.strokeStyle = rgba(shade(tc, .3), .28); g.lineWidth = 1.6; g.beginPath(); g.moveTo(-60, y + 21); g.quadraticCurveTo(0, y - 9, 60, y - 1); g.stroke(); g.strokeStyle = rgba(shade(tc, -.45), .55); g.lineWidth = 2.4; } g.restore();
+    g.fillStyle = C.band || shade(tc, -.25); g.beginPath(); g.roundRect(-47, -58, 94, 11, 4); g.fill(); g.stroke();
+    if (C.tail) { g.beginPath(); g.moveTo(40, -62); g.quadraticCurveTo(70, -30 + Math.sin(st.t * 1.5) * 4, 62, 40); g.lineTo(46, 36); g.quadraticCurveTo(52, -20, 34, -52); g.closePath(); g.fillStyle = shade(tc, -.1); g.fill(); g.stroke(); }
+  } else if (C.type === 'veil') {
+    /* front edge of the head-cloth over the forehead (the cloth behind the face is drawn by drawVeilBack) */
+    const vc = C.color || '#d8cfb8';
+    g.beginPath(); g.moveTo(-43, -26); g.bezierCurveTo(-48, -62, -22, -72, 0, -72); g.bezierCurveTo(22, -72, 48, -62, 43, -26); g.bezierCurveTo(40, -44, 28, -55, 12, -58); g.quadraticCurveTo(0, -54, -12, -58); g.bezierCurveTo(-28, -55, -40, -44, -43, -26); g.closePath();
+    g.fillStyle = hgrad(g, -44, 44, shade(vc, -.3), vc, shade(vc, .12)); g.fill(); g.strokeStyle = C.trim ? rgba(C.trim, .9) : rim; g.lineWidth = 2.4; g.stroke();
   } else if (C.type === 'bun') {
     g.fillStyle = C.hair || '#15110e'; g.beginPath(); g.ellipse(0, -80, 24, 28, 0, 0, TAU); g.fill(); g.stroke(); g.fillStyle = col; g.fillRect(-26, -62, 52, 6);
   } else if (C.type === 'bee') {
@@ -161,6 +188,12 @@ function drawCrown(g, S, st) {
     for (let i = -3; i <= 3; i++) { const h = 110 - Math.abs(i) * 18 + Math.sin(st.t * 7 + i * 2) * 8; g.beginPath(); g.moveTo(i * 12 - 9, -54); g.quadraticCurveTo(i * 12 - 4, -54 - h * .5, i * 12 + Math.sin(st.t * 5 + i) * 6, -54 - h); g.quadraticCurveTo(i * 12 + 6, -54 - h * .45, i * 12 + 9, -54); g.fillStyle = i % 2 ? '#f2a54a' : '#ffd77a'; g.fill(); }
     g.fillStyle = col; g.beginPath(); g.roundRect(-42, -62, 84, 14, 3); g.fill();
   }
+}
+function drawVeilBack(g, S) {
+  const C = S.crown, vc = C.color || '#d8cfb8', hem = C.hem ?? 118;
+  g.beginPath(); g.moveTo(-50, -34); g.bezierCurveTo(-58, -92, -22, -104, 0, -104); g.bezierCurveTo(22, -104, 58, -92, 50, -34); g.bezierCurveTo(58, 20, 66, 70, 78, hem); g.quadraticCurveTo(0, hem + 16, -78, hem); g.bezierCurveTo(-66, 70, -58, 20, -50, -34); g.closePath();
+  g.fillStyle = hgrad(g, -78, 78, shade(vc, -.4), vc, shade(vc, .15)); g.fill(); g.strokeStyle = C.trim ? rgba(C.trim, .9) : rgba(S.rim, .5); g.lineWidth = 2.4; g.stroke();
+  g.save(); g.clip(); g.strokeStyle = 'rgba(0,0,0,.2)'; g.lineWidth = 2; for (let i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(i * 18, -96); g.quadraticCurveTo(i * 30, 20, i * 40, hem); g.stroke(); } g.restore();
 }
 function drawHair(g, S, st, P) {
   const Hh = S.hair; if (!Hh) return;
@@ -227,10 +260,17 @@ function drawLower(g, S, st, P, walkAmt, ph, swayX) {
     g.beginPath(); g.ellipse(fx + k * 9, -12 - lift, 26, 11, k * .1, 0, TAU); g.fillStyle = sk.b; g.fill(); g.strokeStyle = rim; g.lineWidth = 1.8; g.stroke();
   }
   /* dhoti */
-  const wob = Math.sin(st.t * 1.7) * 3 + swayX, hem = -112, ww = S.waist + 10;
-  g.beginPath(); g.moveTo(-ww, -340); g.bezierCurveTo(-ww - 18, -280, -ww - 34, -200, -ww - 42 + wob, hem); g.quadraticCurveTo(0, hem + 16 + Math.sin(ph * 2) * 5 * walkAmt, ww + 42 + wob, hem); g.bezierCurveTo(ww + 34, -200, ww + 18, -280, ww, -340); g.closePath();
+  const wob = Math.sin(st.t * 1.7) * 3 + swayX, long = !!cl.long, hem = long ? -34 : -112, ww = S.waist + 10, fl = long ? 12 : 0;
+  g.beginPath(); g.moveTo(-ww, -340); g.bezierCurveTo(-ww - 18, -280, -ww - 34 - fl, -200, -ww - 42 - fl + wob, hem); g.quadraticCurveTo(0, hem + 16 + Math.sin(ph * 2) * 5 * walkAmt, ww + 42 + fl + wob, hem); g.bezierCurveTo(ww + 34 + fl, -200, ww + 18, -280, ww, -340); g.closePath();
   const dg = g.createLinearGradient(-ww - 40, 0, ww + 40, 0); dg.addColorStop(0, shade(cl.dhoti, -.38)); dg.addColorStop(.55, cl.dhoti); dg.addColorStop(1, shade(cl.dhoti, .12)); g.fillStyle = dg; g.fill();
-  g.save(); g.clip(); g.strokeStyle = 'rgba(0,0,0,.22)'; g.lineWidth = 2.4; for (let i = -3; i <= 3; i++) { g.beginPath(); g.moveTo(i * 15, -330); g.quadraticCurveTo(i * 22 + wob * .3, -220, i * 28 + wob * .6, hem); g.stroke(); } g.restore();
+  g.save(); g.clip();
+  if (long) { /* full-length pleated dhoti: alternating light/dark pleats, a fan of centre pleats and a border down the middle */
+    const nP = 11; for (let i = -nP; i <= nP; i++) { const x0 = i * 8, x1 = i * (12 + fl * .4) + wob * .5; g.strokeStyle = i % 2 ? 'rgba(0,0,0,.2)' : rgba(shade(cl.dhoti, .35), .22); g.lineWidth = 3.2; g.beginPath(); g.moveTo(x0, -330); g.quadraticCurveTo(x0 * 1.3 + wob * .2, -200, x1, hem); g.stroke(); }
+    const cg = g.createLinearGradient(-20, 0, 20, 0); cg.addColorStop(0, 'rgba(0,0,0,.22)'); cg.addColorStop(.5, rgba(shade(cl.dhoti, .25), .2)); cg.addColorStop(1, 'rgba(0,0,0,.22)'); g.fillStyle = cg; g.beginPath(); g.moveTo(-14, -330); g.lineTo(14, -330); g.lineTo(28 + wob * .3, hem); g.lineTo(-28 + wob * .3, hem); g.closePath(); g.fill();
+    if (cl.fold) { g.strokeStyle = cl.fold; g.lineWidth = 3; g.beginPath(); g.moveTo(-9, -330); g.quadraticCurveTo(-12, -200, -17 + wob * .3, hem); g.moveTo(9, -330); g.quadraticCurveTo(12, -200, 17 + wob * .3, hem); g.stroke(); }
+    const sh = g.createLinearGradient(0, -330, 0, hem); sh.addColorStop(0, 'rgba(0,0,0,.26)'); sh.addColorStop(.35, 'rgba(0,0,0,0)'); g.fillStyle = sh; g.fillRect(-ww - 60, -340, ww * 2 + 120, 340 + hem + 30);
+  } else { g.strokeStyle = 'rgba(0,0,0,.22)'; g.lineWidth = 2.4; for (let i = -3; i <= 3; i++) { g.beginPath(); g.moveTo(i * 15, -330); g.quadraticCurveTo(i * 22 + wob * .3, -220, i * 28 + wob * .6, hem); g.stroke(); } }
+  g.restore();
   g.strokeStyle = rim; g.lineWidth = 2.2; g.stroke();
   g.strokeStyle = cl.trim || S.gold; g.lineWidth = 3.5; g.beginPath(); g.moveTo(-ww - 42 + wob, hem - 2); g.quadraticCurveTo(0, hem + 14, ww + 42 + wob, hem - 2); g.stroke();
   /* belt + front panel */
@@ -247,8 +287,20 @@ function drawSeatedLegs(g, S) {
   for (const k of [-1, 1]) { g.beginPath(); g.ellipse(k * 62, -2, 24, 11, k * -.1, 0, TAU); g.fillStyle = sk.b; g.fill(); g.strokeStyle = rgba(S.rim, .5); g.lineWidth = 1.8; g.stroke(); }
 }
 
+/* life: idle drift, talking gestures, arm swing when walking. Only touches arms that are near their resting position, so props/battle poses stay exactly as authored. */
+function livePose(S, st) {
+  const P0 = st.pose || POSES.idle, t = st.t, sd = S.seed || 0, wa = st.walkAmt || 0, ph = st.walkPh || 0, P = Object.assign({}, P0);
+  const restL = 1 - clamp(Math.abs(P0.aL - 10) / 40), restR = 1 - clamp(Math.abs(P0.aR - 10) / 40), gk = st.talk ? 1 : .45;
+  const e1 = Math.pow(Math.max(0, Math.sin(t * 1.9 + sd * 1.3)), 2), e2 = Math.pow(Math.max(0, Math.sin(t * 1.5 + sd * 2.1 + 1.7)), 2);
+  P.aR += (e1 * 13 + Math.sin(t * .8 + sd) * 2.5) * gk * restR; P.bR += (e1 * 26 + Math.sin(t * 1.1 + sd) * 4) * gk * restR;
+  P.aL += (e2 * 8 + Math.sin(t * .9 + sd * 3) * 2) * gk * restL; P.bL += (e2 * 16 + Math.sin(t * 1.3 + sd) * 3) * gk * restL;
+  P.tilt += Math.sin(t * .43 + sd * 2) * 1.5 + (st.talk ? Math.sin(t * 3.1 + sd) * 1.2 : 0); P.lean += Math.sin(t * .5 + sd) * 1.1; P.hdx += Math.sin(t * .31 + sd * 1.7) * .08;
+  P.brow += st.talk ? e1 * .22 : 0; P.ex += Math.sin(t * .37 + sd) * .25;
+  if (wa > 0) { const sw = Math.sin(ph) * 16 * wa; P.aL += sw * restL; P.aR -= sw * restR; P.bL += Math.max(0, sw) * .6 * restL; P.bR += Math.max(0, -sw) * .6 * restR; }
+  return P;
+}
 function drawCharacter(g, S, st) {
-  const P = st.pose || POSES.idle, t = st.t;
+  const P = livePose(S, st), t = st.t;
   const ph = (st.walkPh || 0), wa = st.walkAmt || 0;
   const breath = Math.sin(t * 1.9 + (S.seed || 0)) * 2.2, sway = Math.sin(t * 1.3 + (S.seed || 0) * 2) * 1.6;
   const blinkT = (t + (S.seed || 0) * 1.7) % 3.6, blink = blinkT < .14 ? Math.sin(blinkT / .14 * Math.PI) * 1.1 : 0; st.blink = blink; st.t = t;

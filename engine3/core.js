@@ -113,6 +113,8 @@ function post(main, t, plan, cfg, shot) {
   /* bloom */
   bloomG.clearRect(0, 0, 480, 270); bloomG.drawImage(cv, 0, 0, 480, 270);
   main.save(); main.globalCompositeOperation = 'screen'; main.globalAlpha = (shot && shot.bloom) ?? .22; main.filter = 'blur(10px)'; main.drawImage(bloomCv, -20, -20, W + 40, H + 40); main.restore();
+  /* caption scrim: a soft dark floor under the text so lines stay readable over any background */
+  { const sg = main.createLinearGradient(0, H - 300, 0, H); sg.addColorStop(0, 'rgba(0,0,0,0)'); sg.addColorStop(1, `rgba(0,0,0,${(shot && shot.scrim) ?? .5})`); main.fillStyle = sg; main.fillRect(0, H - 300, W, 300); }
   /* vignette */
   const vg = main.createRadialGradient(W / 2, H / 2, H * .42, W / 2, H / 2, H * 1.05); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(0,0,0,${(shot && shot.vignette) ?? .62})`); main.fillStyle = vg; main.fillRect(0, 0, W, H);
   /* grain */
@@ -142,7 +144,7 @@ function updateCaption(t, i, local) {
   const P = PLAN.shots[i], s = CFG.shots[i];
   if (CFG._noText || s.nocap || !P.words.length) { capEl.style.opacity = 0; return; }
   if (capEl._shot !== i) { capEl.innerHTML = P.words.map((w, k) => `<span data-k="${k}">${w.text}</span>`).join(' '); capEl._shot = i; capEl._spans = [...capEl.children]; }
-  const a = Math.min(clamp(local / .3), clamp((P.dur - local) / .3)); capEl.style.opacity = a; capEl.style.top = (s.capY ?? 940) + 'px';
+  const a = Math.min(clamp(local / .3), clamp((P.dur - local) / .3)); capEl.style.opacity = a; if (s.capY !== undefined) { capEl.style.top = s.capY + 'px'; capEl.style.bottom = 'auto'; } else { capEl.style.top = 'auto'; capEl.style.bottom = ''; }
   capEl._spans.forEach((sp, k) => { const on = t >= P.words[k].t; if (sp._on !== on) { sp._on = on; sp.className = on ? 'on' : ''; } });
 }
 
@@ -185,7 +187,7 @@ function VIDEO3(cfg) {
     const sh = +q.get('shot'); let t0 = q.has('t') ? +q.get('t') : (sh ? PLAN.shots[Math.min(PLAN.shots.length, sh) - 1].start : 0);
     seekTo(t0); if (ui.splash) ui.splash.style.display = 'flex'; return true;
   })();
-  window.__ENGINE = { seek: t => { seekTo(t); return true; }, ready, get duration() { return PLAN.duration; }, plan: PLAN, cfg: CFG, drawFrame, musicBuffer: () => musicBuf, setMuted: m => { muted = m; } };
+  window.__ENGINE = { seek: t => { seekTo(t); return true; }, ready, get duration() { return PLAN.duration; }, plan: PLAN, cfg: CFG, drawFrame, musicBuffer: () => musicBuf, buildMusic: typeof buildMusic === 'function' ? buildMusic : null, setMuted: m => { muted = m; } };
   window.__ENGINE.musicWav = async () => { await ready; if (!musicBuf) return null; return wavBytes(musicBuf); };
 }
 function buildUI() {

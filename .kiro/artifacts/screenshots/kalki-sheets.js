@@ -4,4 +4,4 @@ const [from,to,frac='.5']=process.argv.slice(2);
 const pick=rows.filter(r=>r.n>=+from&&r.n<=+to);
 const times=pick.map(r=>(r.start+r.dur*(+frac)).toFixed(2));
 console.log(pick.map(r=>r.n).join(','));
-cp.execSync(`TW=640 node .kiro/artifacts/screenshots/shot3.js kalki-avatar-long-form .kiro/artifacts/screenshots/out/k_${from}_${to}.png ${times.join(',')} 3`,{stdio:'inherit'});
+cp.execSync(`TW=${process.env.TW||640} node .kiro/artifacts/screenshots/shot3.js kalki-avatar-long-form .kiro/artifacts/screenshots/out/k_${from}_${to}.png ${times.join(',')} ${process.env.COLS||3}`,{stdio:'inherit'});
