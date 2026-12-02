@@ -33,6 +33,7 @@ const POSES = {
   command: mkPose({ aL: 20, bL: 10, aR: 124, bR: 40, smile: -.1, brow: -.5, open: .35, fanA: 100, fanS: 24, bob: -4 }),
   unleash: mkPose({ aL: 128, bL: 34, aR: 128, bR: 34, smile: .2, brow: -.6, open: .4, fanA: 112, fanS: 22, bob: -8 }),
   shock: mkPose({ aL: 40, bL: 40, aR: 40, bR: 40, smile: -.3, brow: .9, open: .6, lid: -.6, lean: -10, bob: 2 }),
+  sleep: mkPose({ aL: 5, bL: 5, aR: 5, bR: 5, lid: 1, smile: .15, brow: .1, bob: 6 }),
   smirk: mkPose({ aL: 22, bL: 10, aR: 22, bR: 10, smile: .6, brow: -.45, lid: .28, tilt: 4, hdx: .15, bob: -3 }),
 };
 function lerpPose(a, b, k) { const o = {}; for (const key in POSE_DEF) o[key] = lerp(a[key], b[key], k); return o; }
@@ -93,6 +94,11 @@ const PROPS = {
   mala(g, S, t) { g.strokeStyle = '#6a4a2a'; g.lineWidth = 1.5; g.beginPath(); g.arc(0, -26, 28, 0, TAU); g.stroke(); for (let i = 0; i < 18; i++) { const a = i / 18 * TAU; g.beginPath(); g.arc(Math.cos(a) * 28, -26 + Math.sin(a) * 28, 5, 0, TAU); g.fillStyle = '#7a4a22'; g.fill(); } },
   bee(g, S, t) { g.save(); g.translate(0, -34); g.scale(.9, .9); drawBeeDorsal(g, t, { glow: 1, legs: 6, legLit: -1, wing: 1 }); g.restore(); },
   diya(g, S, t) { g.fillStyle = '#c28a38'; g.beginPath(); g.moveTo(-26, -6); g.quadraticCurveTo(0, 22, 26, -6); g.closePath(); g.fill(); g.fillStyle = '#ffe9a8'; g.beginPath(); g.moveTo(0, -8); g.quadraticCurveTo(-10 + Math.sin(t * 9) * 2, -26, 0, -44); g.quadraticCurveTo(10, -26, 0, -8); g.fill(); },
+  axe(g, S, t) { g.strokeStyle = '#3a2a1c'; g.lineWidth = 10; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 80); g.lineTo(0, -230); g.stroke(); g.strokeStyle = S.gold; g.lineWidth = 4; g.beginPath(); g.moveTo(-7, -20); g.lineTo(7, -20); g.moveTo(-7, 30); g.lineTo(7, 30); g.stroke();
+    const gr = g.createLinearGradient(0, -240, 90, -120); gr.addColorStop(0, '#eef1f2'); gr.addColorStop(1, '#6f777b'); g.fillStyle = gr; g.beginPath(); g.moveTo(0, -224); g.bezierCurveTo(70, -250, 112, -190, 84, -110); g.quadraticCurveTo(50, -150, 0, -150); g.closePath(); g.fill(); g.strokeStyle = rgba(S.gold, .9); g.lineWidth = 3; g.stroke(); g.beginPath(); g.moveTo(0, -232); g.lineTo(-34, -214); g.lineTo(0, -196); g.closePath(); g.fillStyle = '#9aa2a6'; g.fill(); g.stroke(); },
+  staffK(g, S, t) { g.strokeStyle = '#241c2c'; g.lineWidth = 11; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 90); g.bezierCurveTo(14, -40, -14, -120, 0, -230); g.stroke(); const f = Math.sin(t * 7) * 4;
+    const rg = g.createRadialGradient(0, -252, 2, 0, -252, 60); rg.addColorStop(0, 'rgba(210,255,140,.95)'); rg.addColorStop(.4, 'rgba(120,230,80,.5)'); rg.addColorStop(1, 'rgba(60,160,60,0)'); g.fillStyle = rg; g.fillRect(-64, -316, 128, 128);
+    g.fillStyle = '#c9ff7a'; g.beginPath(); g.moveTo(-14, -240); g.quadraticCurveTo(-8 + f, -270, 0 + f, -296); g.quadraticCurveTo(10 + f, -266, 14, -240); g.quadraticCurveTo(0, -226, -14, -240); g.fill(); },
   none() { },
 };
 
@@ -266,7 +272,7 @@ function drawCharacter(g, S, st) {
   if (S.seated) { g.save(); g.translate(0, -0); g.restore(); }
   if (S.hair) { g.save(); g.translate(L * .95, -580 + b); g.rotate(P.tilt * Math.PI / 180); drawHair(g, S, st, P); g.restore(); }
   /* legs + lower garment */
-  if (S.seated) { g.save(); g.translate(0, -150); drawSeatedLegs(g, S); g.restore(); } else drawLower(g, S, st, P, wa, ph, sway);
+  if (S.seated) { if (!S.noLegs) { g.save(); g.translate(0, -150); drawSeatedLegs(g, S); g.restore(); } } else drawLower(g, S, st, P, wa, ph, sway);
   if (S.seated) { /* torso sits on the folded legs */ }
   drawTorso(g, S, st, P, b);
   if (S.pauldrons) { for (const k of [-1, 1]) { g.save(); g.translate(k * (sw * .98) + L, shY - 4); g.rotate(k * .35); g.beginPath(); g.moveTo(-k * 8, 12); g.quadraticCurveTo(k * 40, -34, k * 58, 6); g.lineTo(k * 66, 44); g.quadraticCurveTo(k * 30, 52, -k * 18, 40); g.closePath(); g.fillStyle = hgrad(g, -20, 70, '#1b1815', '#3a342d', '#1b1815'); g.fill(); g.strokeStyle = rgba(S.gold, .9); g.lineWidth = 3; g.stroke(); g.fillStyle = '#2a2622'; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(k * (20 + i * 16), -12 + i * 2); g.lineTo(k * (28 + i * 16), -52 + i * 10); g.lineTo(k * (36 + i * 16), -8 + i * 2); g.fill(); g.stroke(); } g.restore(); } }
