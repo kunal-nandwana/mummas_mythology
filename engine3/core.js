@@ -5,6 +5,10 @@
    (used by screenshots and by the MP4 renderer).
    ===================================================================== */
 const W = 1920, H = 1080;
+/* Short (9:16) videos render the same 1920x1080 scene (no engine math changes) and show only a centred
+   1080-wide vertical slice of it (CW x H), so every shot must keep its subject inside that centre column.
+   Characters already stand on this x≈ (W-CW)/2 .. (W+CW)/2 column when a story.js sets up its cast that way. */
+const CW = H * 9 / 16; /* 607.5 */
 function tStrip(s) { return s.replace(/[.,!?'"‘’“”—\-–…:;।()]/g, ''); }
 function tWords(line) { return (line || '').split(/\s+/).filter(w => w && !/^[—\-–…]+$/.test(w)); }
 
@@ -139,7 +143,10 @@ function updateCaption(t, i, local) {
 
 /* ------------------------------ boot ------------------------------ */
 let playing = false, tNow = 0, tStart = 0, tBase = 0, actx = null, musicBuf = null, srcNode = null, gainNode = null, muted = false;
-function fit() { const k = Math.min(innerWidth / W, innerHeight / H); stage.style.transform = `translate(-50%,-50%) scale(${k})`; }
+function fit() {
+  if (CFG && CFG.format === 'short') { const k = Math.min(innerWidth / CW, innerHeight / H); stage.style.transform = `translate(-50%,-50%) scale(${k})`; }
+  else { const k = Math.min(innerWidth / W, innerHeight / H); stage.style.transform = `translate(-50%,-50%) scale(${k})`; }
+}
 function startAudio(at) {
   if (!musicBuf || muted || CFG._noMusic) return; stopAudio(); actx = actx || new (window.AudioContext || window.webkitAudioContext)();
   srcNode = actx.createBufferSource(); srcNode.buffer = musicBuf; gainNode = actx.createGain(); gainNode.gain.value = CFG.musicVol ?? 1; srcNode.connect(gainNode).connect(actx.destination); srcNode.start(0, clamp(at, 0, musicBuf.duration - .01));
@@ -157,7 +164,8 @@ function VIDEO3(cfg) {
   CFG._noText = q.has('notext'); CFG._noMusic = q.has('nomusic') || render;
   document.title = cfg.title || 'Mumma\'s Mythology';
   stage = document.createElement('div'); stage.id = 'stage'; document.body.appendChild(stage);
-  cv = mkCanvas(); cv.id = 'cv'; stage.appendChild(cv); g = cv.getContext('2d');
+  if (cfg.format === 'short') { stage.style.width = CW + 'px'; stage.style.height = H + 'px'; stage.style.left = '50%'; stage.setAttribute('data-short', '1'); }
+  cv = mkCanvas(); cv.id = 'cv'; if (cfg.format === 'short') cv.style.left = -(W - CW) / 2 + 'px'; stage.appendChild(cv); g = cv.getContext('2d');
   cvA = mkCanvas(); gA = cvA.getContext('2d'); cvB = mkCanvas(); gB = cvB.getContext('2d'); bloomCv = mkCanvas(480, 270); bloomG = bloomCv.getContext('2d');
   grainCv = mkCanvas(256, 256); { const gg = grainCv.getContext('2d'), id = gg.createImageData(256, 256), r = rng(99); for (let i = 0; i < id.data.length; i += 4) { const v = 128 + (r() - .5) * 200; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 255; } gg.putImageData(id, 0, 0); }
   capEl = document.createElement('div'); capEl.id = 'cap'; stage.appendChild(capEl);

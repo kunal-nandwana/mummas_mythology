@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* =====================================================================
-   BUILD (engine3, widescreen 1920x1080):  node tools/build3.js <topic-folder>
+   BUILD (engine3):  node tools/build3.js <topic-folder>   16:9 (1920x1080) by default; VIDEO3({format:'short',...}) in story.js makes a 9:16 Short.
    Reads <topic>/story.js (calls VIDEO3({...})) and writes
      <topic>/index.html   standalone video page (engine3 + Hindi fonts inlined, music is composed in the browser)
      <topic>/script.md    recording script with shot times
@@ -40,7 +40,7 @@ if (fs.existsSync(mine)) {
   if (a !== b) { let k = 0; while (k < a.length && a[k] === b[k]) k++; warn(`story.js lines differ from my-script.md near: «${a.slice(Math.max(0, k - 12), k + 14)}» vs «${b.slice(Math.max(0, k - 12), k + 14)}»`); } else console.log('✓ lines match my-script.md word for word');
 }
 const fmt = s => Math.floor(s / 60) + ':' + (s % 60).toFixed(1).padStart(4, '0');
-let md = `# ${CFG.title || topic} — Recording script\n\nTotal length: **${fmt(plan.duration)}** · ${plan.shots.length} shots · 16:9\n\n| # | Start | Length | Line (Hindi) |\n|---|---|---|---|\n`;
+let md = `# ${CFG.title || topic} — Recording script\n\nTotal length: **${fmt(plan.duration)}** · ${plan.shots.length} shots · ${CFG.format === 'short' ? '9:16' : '16:9'}\n\n| # | Start | Length | Line (Hindi) |\n|---|---|---|---|\n`;
 plan.shots.forEach((s, i) => { md += `| ${i + 1} | ${fmt(s.start)} | ${s.dur.toFixed(1)}s | ${(s.line || '').replace(/\|/g, '/')} |\n`; });
 fs.writeFileSync(path.join(dir, 'script.md'), md);
 
