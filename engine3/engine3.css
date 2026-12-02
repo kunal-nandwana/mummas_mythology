@@ -2,7 +2,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:Mukta
 #stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;transform:translate(-50%,-50%);background:#000;overflow:hidden}
 #cv{position:absolute;left:0;top:0;width:1920px;height:1080px}
 #cap{position:absolute;left:160px;width:1600px;text-align:center;font-family:Tiro,'Mukta',serif;font-size:60px;line-height:1.35;color:rgba(255,248,226,.0);pointer-events:none;opacity:0;text-shadow:0 3px 16px rgba(0,0,0,.95),0 0 3px rgba(0,0,0,.8);letter-spacing:.5px}
-#stage[data-short] #cap{left:40px;width:calc(100% - 80px);font-size:46px}
+#stage[data-short] #cap{left:36px;width:calc(100% - 72px);font-size:40px}
 #cap span{color:rgba(206,200,184,.55);transition:none}
 #cap span.on{color:#fff8e2;text-shadow:0 3px 16px rgba(0,0,0,.95),0 0 3px rgba(0,0,0,.8),0 0 22px rgba(255,226,150,.28)}
 #ui{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;align-items:center;padding:8px 14px;background:linear-gradient(transparent,rgba(0,0,0,.7));color:#ddd;font-size:14px;z-index:5}
