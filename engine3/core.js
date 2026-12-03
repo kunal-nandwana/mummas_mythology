@@ -53,18 +53,30 @@ function applyLayerTransform(gg, cam, d) {
 }
 function val(v, t, dflt) { return Array.isArray(v) ? keyAt(v, t, dflt) : (v === undefined ? dflt : v); }
 
+function swapForms(e, t) {
+  if (!e.swap || !e.swap.length) return [[e.c, 1]];
+  let cur = e.c, prev = null, k = 1;
+  for (const w of e.swap) { if (t >= w.t) { prev = cur; cur = w.c; k = clamp((t - w.t) / Math.max(.01, w.dur ?? .5)); } }
+  return k >= 1 || !prev ? [[cur, 1]] : [[prev, 1 - EASE.io(k)], [cur, EASE.io(k)]];
+}
 function castItem(e) {
   return { d: e.d ?? .6, blur: e.blur, draw(gg, t) {
     const x = val(e.x, t, 0), y = val(e.y, t, 0), s = val(e.s, t, 1), al = val(e.alpha, t, 1), rot = val(e.rot, t, 0);
     if (al <= .004) return;
     const pose = poseAt(e, t), wk = Array.isArray(e.walk) ? keyAt(e.walk, t, 0) : (e.walk ? 1 : 0);
-    const st = { t: t + (e.tOff || 0), pose, walkAmt: wk, walkPh: t * (e.walkSpeed || 6.2), alpha: al, talk: !!e.talk && (e.talk === true || e.talk.some(([a, b]) => t >= a && t <= b)), props: e.props, blink: 0, hdx0: 0 };
+    const st = { t: t + (e.tOff || 0), pose, walkAmt: wk, walkPh: t * (e.walkSpeed || 6.2), alpha: al, talk: !!e.talk && (e.talk === true || e.talk.some(([a, b]) => t >= a && t <= b)), props: e.props, blink: 0, hdx0: 0, mark: val(e.mark, t, 0), cover: val(e.cover, t, 0) };
+    /* swap: [{t,c,dur}] turns this actor into another character with a cross-fade (disguise, shape-shift); sil: {color,a} paints the actor as a flat silhouette */
+    const forms = swapForms(e, t), silA = e.sil ? val(e.sil.a, t, 1) : 0;
     if (e.hdx !== undefined) pose.hdx = val(e.hdx, t, 0);
     gg.save(); gg.translate(x, y); gg.scale((e.flip ? -1 : 1) * s, s); if (rot) gg.rotate(rot * Math.PI / 180);
     if (e.shadow !== false && !e.c.seated && !e.c.custom) { const sr = 170 * (e.c.sw ? e.c.sw / 90 : 1), sg = gg.createRadialGradient(0, 0, 10, 0, 0, sr); sg.addColorStop(0, 'rgba(0,0,0,.55)'); sg.addColorStop(1, 'rgba(0,0,0,0)'); gg.save(); gg.scale(1, .16); gg.fillStyle = sg; gg.beginPath(); gg.arc(0, 0, sr, 0, TAU); gg.fill(); gg.restore(); }
     if (e.glow) { const ga = val(e.glow.a, t, .35), rg = gg.createRadialGradient(0, -330, 40, 0, -330, e.glow.r || 420); rg.addColorStop(0, rgba(e.glow.color || '#fff0c0', ga)); rg.addColorStop(1, rgba(e.glow.color || '#fff0c0', 0)); gg.globalCompositeOperation = 'lighter'; gg.fillStyle = rg; gg.fillRect(-600, -900, 1200, 1200); gg.globalCompositeOperation = 'source-over'; }
-    const draw = target => { if (e.c.custom) e.c.custom(target, e.c, st); else drawCharacter(target, e.c, st); };
-    if (al < .995) { const oc = castItem._oc || (castItem._oc = mkCanvas(1600, 1500)), og = oc.getContext('2d'); og.setTransform(1, 0, 0, 1, 0, 0); og.clearRect(0, 0, 1600, 1500); og.translate(800, 1300); draw(og); gg.globalAlpha = al; gg.drawImage(oc, -800, -1300); gg.globalAlpha = 1; }
+    const draw1 = (target, c) => { if (c.custom) c.custom(target, c, st); else drawCharacter(target, c, st); };
+    const draw = target => { if (forms.length === 1) draw1(target, forms[0][0]); else forms.forEach(([c, a]) => { if (a <= .004) return; target.save(); target.globalAlpha *= a; draw1(target, c); target.restore(); }); };
+    if (silA > .004) { const oc = castItem._os || (castItem._os = mkCanvas(1600, 1500)), og = oc.getContext('2d'); og.setTransform(1, 0, 0, 1, 0, 0); og.clearRect(0, 0, 1600, 1500); og.translate(800, 1300); og.globalCompositeOperation = 'source-over'; draw(og);
+      og.save(); og.globalCompositeOperation = 'source-atop'; og.globalAlpha = silA; og.fillStyle = e.sil.color || '#05070d'; og.fillRect(-800, -1300, 1600, 1500); og.restore();
+      gg.globalAlpha = al; gg.drawImage(oc, -800, -1300); gg.globalAlpha = 1; }
+    else if (al < .995) { const oc = castItem._oc || (castItem._oc = mkCanvas(1600, 1500)), og = oc.getContext('2d'); og.setTransform(1, 0, 0, 1, 0, 0); og.clearRect(0, 0, 1600, 1500); og.translate(800, 1300); draw(og); gg.globalAlpha = al; gg.drawImage(oc, -800, -1300); gg.globalAlpha = 1; }
     else draw(gg);
     gg.restore();
   } };

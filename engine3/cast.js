@@ -352,3 +352,51 @@ CAST.parrot = { sw: 40, custom(g, S, st) {
   g.beginPath(); g.arc(22, -118, 5.4, 0, TAU); g.fillStyle = '#fff'; g.fill(); g.beginPath(); g.arc(23, -118, 2.6, 0, TAU); g.fillStyle = '#111'; g.fill();
   g.restore();
 } };
+
+/* =====================================================================
+   Vedic cast (Dec 2026, Indra / Ahilya / Kutsa Short): warm-brown vedic warriors with long black hair, gold shoulder discs,
+   a coloured sash with a trailing end, and a vajra. Kutsa is Indra's look-alike: same body, green sash, so the audience (like Indrani) has to look twice.
+   ===================================================================== */
+function sashTail(color) { /* the loose end of the cross-chest sash, swaying beside the hip (drawn over the body) */
+  return function (g, S, st) {
+    const t = st.t, sw = S.sw, x0 = sw * .5 + 2, y0 = -336, w1 = Math.sin(t * 1.7 + S.seed) * 9, w2 = Math.sin(t * 1.1 + S.seed * 2) * 14;
+    g.beginPath(); g.moveTo(x0 - 12, y0 - 4); g.bezierCurveTo(x0 + 30 + w1, y0 + 70, x0 + 62 + w2, y0 + 150, x0 + 54 + w2 * 1.2, y0 + 240); g.lineTo(x0 + 22 + w2 * 1.2, y0 + 246); g.bezierCurveTo(x0 + 22 + w1, y0 + 150, x0 + 6, y0 + 80, x0 - 22, y0 + 10); g.closePath();
+    g.fillStyle = hgrad(g, x0 - 20, x0 + 60, shade(color, -.35), color, shade(color, .22)); g.fill(); g.strokeStyle = rgba(S.rim, .75); g.lineWidth = 2.6; g.stroke();
+  };
+}
+const VEDIC_SKIN = { d: '#5f3a24', b: '#855431', l: '#b07a4e' };
+const INK = '#120d0a';
+function vedic(o) {
+  return spec(deepMerge({
+    seed: 61, sw: 98, waist: 64, rim: '#ffe9bf', pauldrons: 'disc', armlet: '#c9a24a', soft: false,
+    skin: VEDIC_SKIN, cloth: { dhoti: '#7a2824', belt: '#c9a24a', pouch: null, trim: '#d9b65c', fold: '#4a1512' },
+    sash: '#27447c', sashW: 24, necklace: true, pendant: '#f0dea0',
+    head: { jaw: 22, fw: 40, iris: '#1b130d', beard: 'full', beardCol: INK, hairCol: INK, moustache: 'small', browW: 5.6, crop: INK },
+    hair: { color: INK, len: 250 }, crown: { type: 'knot', hair: INK, color: '#d9b65c' },
+    arm: { u: 118, f: 108, w: 37 }, props: { R: 'vajra' }, front: sashTail('#27447c'),
+  }, o));
+}
+CAST.indraV = vedic({ seed: 61 });
+CAST.kutsa = vedic({ seed: 62, sash: '#1f6b62', front: sashTail('#1f6b62'), props: {} });
+CAST.kutsaBald = vedic({ seed: 62, sash: '#1f6b62', front: sashTail('#1f6b62'), props: {}, hair: null, head: { crop: null }, crown: { type: 'none' } });
+CAST.kutsaTurban = vedic({ seed: 62, sash: '#1f6b62', front: sashTail('#1f6b62'), props: {}, hair: null, head: { crop: null }, crown: { type: 'turban', color: '#d8cba4', h: 62, band: '#a8935a' } });
+CAST.indrani = woman({
+  seed: 63, sw: 72, waist: 48, rim: '#ffe6c0', skin: { d: '#74492f', b: '#a06b46', l: '#cf9a70' },
+  skirt: { w: 158, color: '#1f6b62', trim: '#d9b65c', stripes: 'rgba(240,210,120,.16)' }, top: { color: '#7a1f26', trim: '#d9b65c', neckline: true },
+  drape: { color: '#2a8a7c', trim: '#d9b65c', w: 56, side: 1, hem: -120 }, armlet: '#d9b65c', pendant: '#f0dea0',
+  head: { jaw: 17, fw: 37, iris: '#1b130d', lip: '#8a2a30', lash: '#120c0a', browW: 3.2, tilak: 'dot' }, hair: { color: INK, len: 190 },
+  crown: { type: 'cone', color: '#e0b84a', dark: '#3a1410', h: 46, tiers: 3 },
+});
+CAST.gautama = man({
+  seed: 65, sw: 80, waist: 54, rim: '#fff0d0', skin: { d: '#6a4630', b: '#8d6044', l: '#b98c68' },
+  cloth: { dhoti: '#e4dcc6', belt: '#8a7a56', fold: '#8a6a42' }, drape: { color: '#cfc8b4', trim: '#8a7a56', side: -1, hem: -170 }, sash: '#b9b2a0', sashW: 20,
+  head: { jaw: 21, fw: 39, beard: 'long', beardCol: '#f1eee6', hairCol: '#f1eee6', brow: '#e4e0d6', browW: 5.4, tilak: 'tri', moustache: 'big', crop: null, iris: '#1c1612' },
+  crown: { type: 'jata', hair: '#b6b3ab', color: '#8a6a4a', tall: 1.35, bands: '#6e6b64' }, necklace: true, beads: '#6a2a1a', props: { L: 'mala', R: 'kamandalu' },
+});
+CAST.ahilya = woman({
+  seed: 66, sw: 66, waist: 44, rim: '#ffeccc', skin: { d: '#7a4e36', b: '#a87250', l: '#d8a47c' },
+  skirt: { w: 150, color: '#ece5d2', trim: '#b8a26a', stripes: null }, top: { color: '#e6dcc5', trim: '#b8a26a', neckline: true },
+  drape: { color: '#f2ecdc', trim: '#b8a26a', w: 56, side: 1, hem: -110 }, armlet: '#b8a26a', pendant: '#f4efe0', necklace: true,
+  head: { jaw: 17, fw: 36, iris: '#1b130d', lip: '#7a3a3a', lash: '#120c0a', browW: 3, tilak: 'dot' }, hair: { color: INK, len: 170 },
+  crown: { type: 'bun', hair: INK, color: '#f4efe0' },
+});
