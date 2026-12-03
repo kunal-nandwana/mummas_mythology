@@ -150,10 +150,20 @@ function drawCrown(g, S, st) {
     g.fillStyle = '#f6efd5'; for (let i = -3; i <= 3; i++) { g.beginPath(); g.arc(i * 11.5, -54.5, 2.8, 0, TAU); g.fill(); }
   } else if (C.type === 'jata') {
     const bx = 0, by = -110;
+    g.save(); if (C.tall) { g.translate(0, -52); g.scale(1, C.tall); g.translate(0, 52); }
     g.fillStyle = C.hair || '#17130f'; g.beginPath(); g.moveTo(-34, -52); g.bezierCurveTo(-40, -90, -28, -150, 0, -158); g.bezierCurveTo(28, -150, 40, -90, 34, -52); g.closePath(); g.fill(); g.stroke();
     g.strokeStyle = 'rgba(255,255,255,.14)'; g.lineWidth = 2; for (let i = -3; i <= 3; i++) { g.beginPath(); g.moveTo(i * 9, -56); g.lineTo(i * 6, -150); g.stroke(); }
     g.fillStyle = col; for (const y of [-72, -98, -124]) for (let i = -3; i <= 3; i++) { g.beginPath(); g.arc(i * 8.5, y - Math.abs(i) * .5, 2.8, 0, TAU); g.fill(); }
     g.fillStyle = col; g.fillRect(-36, -58, 72, 6);
+    g.restore();
+    if (C.bands) { g.strokeStyle = rgba(C.bands, .55); g.lineWidth = 3; for (const y of C.bandY || [-88, -122, -156]) { const w = 30 - (y + 52) * -.1; g.beginPath(); g.moveTo(-w, y + 6); g.quadraticCurveTo(0, y - 8, w, y + 6); g.stroke(); } }
+  } else if (C.type === 'knot') {
+    /* vedic top-knot with a gold clasp and a slim forehead circlet with a hanging jewel (long hair comes from spec.hair) */
+    g.fillStyle = C.hair || '#15110e'; g.beginPath(); g.ellipse(0, -98, 25, 27, 0, 0, TAU); g.fill(); g.stroke();
+    g.fillStyle = hgrad(g, -20, 20, shade(col, -.3), col, shade(col, .3)); g.beginPath(); g.roundRect(-19, -76, 38, 9, 3); g.fill(); g.stroke();
+    g.strokeStyle = col; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath(); g.moveTo(-42, -38); g.quadraticCurveTo(0, -66, 42, -38); g.stroke();
+    g.strokeStyle = rgba('#fff6d0', .6); g.lineWidth = 1.6; g.beginPath(); g.moveTo(-40, -40); g.quadraticCurveTo(0, -68, 40, -40); g.stroke();
+    g.fillStyle = C.gem || '#c8321f'; g.beginPath(); g.moveTo(0, -51); g.lineTo(-5, -43); g.lineTo(0, -34); g.lineTo(5, -43); g.closePath(); g.fill(); g.strokeStyle = col; g.lineWidth = 1.6; g.stroke();
   } else if (C.type === 'spike') {
     const n = C.n || 9, H = C.h || 120;
     for (let i = 0; i < n; i++) { const u = (i - (n - 1) / 2) / ((n - 1) / 2), h = H - Math.abs(u) * 46, x = u * 40; g.beginPath(); g.moveTo(x - 7, -54); g.lineTo(x + u * 6, -54 - h); g.lineTo(x + 7, -54); g.closePath(); g.fillStyle = hgrad(g, x - 7, x + 7, shade(col, -.3), col, shade(col, .2)); g.fill(); g.stroke(); }
@@ -299,6 +309,24 @@ function livePose(S, st) {
   if (wa > 0) { const sw = Math.sin(ph) * 16 * wa; P.aL += sw * restL; P.aR -= sw * restR; P.bL += Math.max(0, sw) * .6 * restL; P.bR += Math.max(0, -sw) * .6 * restR; }
   return P;
 }
+
+/* round gold shoulder discs (vedic warrior look). st.mark 0..1 glows a rune on the viewer's left disc, st.cover 0..1 hides it under a cloth */
+function pauldronDiscs(g, S, st, sw, shY, L) {
+  const gold = S.gold, t = st.t;
+  for (const k of [-1, 1]) {
+    g.save(); g.translate(k * (sw * .98) + L, shY + 2); g.rotate(k * .18);
+    const rg = g.createRadialGradient(-k * 10, -10, 4, 0, 0, 52); rg.addColorStop(0, shade(gold, .35)); rg.addColorStop(.55, shade(gold, -.12)); rg.addColorStop(1, shade(gold, -.5));
+    g.beginPath(); g.ellipse(0, 0, 50, 42, 0, 0, TAU); g.fillStyle = rg; g.fill(); g.strokeStyle = rgba('#fff0c8', .85); g.lineWidth = 3; g.stroke();
+    g.strokeStyle = rgba(shade(gold, -.55), .55); g.lineWidth = 2.4; g.beginPath(); g.ellipse(0, 0, 33, 27, 0, 0, TAU); g.stroke();
+    if (k < 0 && (st.mark || 0) > 0.01) { const m = st.mark, pulse = .75 + .25 * Math.sin(t * 7);
+      g.save(); g.shadowColor = '#ffe9a0'; g.shadowBlur = 26 * m * pulse; g.strokeStyle = rgba('#fffbe8', m); g.lineWidth = 6; g.lineCap = 'round'; g.lineJoin = 'round';
+      g.translate(-22, -16); g.scale(.7, .7); g.lineWidth = 7; g.beginPath(); g.moveTo(-17, -14); g.lineTo(14, -14); g.lineTo(-14, 15); g.lineTo(17, 15); g.stroke(); g.restore(); }
+    if (k < 0 && (st.cover || 0) > 0.01) { const c = st.cover; g.save(); g.globalAlpha = c; g.translate(0, (1 - c) * -30); g.beginPath(); g.moveTo(-58, -34); g.bezierCurveTo(-20, -52, 30, -52, 60, -30); g.lineTo(66, 34); g.bezierCurveTo(30, 52, -30, 50, -62, 30); g.closePath();
+      g.fillStyle = hgrad(g, -60, 60, shade(S.sash || '#2a6a60', -.4), S.sash || '#2a6a60', shade(S.sash || '#2a6a60', .2)); g.fill(); g.strokeStyle = rgba(S.rim, .6); g.lineWidth = 2.4; g.stroke();
+      g.strokeStyle = rgba('#000', .22); g.lineWidth = 2; for (let i = -1; i <= 1; i++) { g.beginPath(); g.moveTo(i * 18, -40); g.quadraticCurveTo(i * 24, 0, i * 20, 38); g.stroke(); } g.restore(); }
+    g.restore();
+  }
+}
 function drawCharacter(g, S, st) {
   const P = livePose(S, st), t = st.t;
   const ph = (st.walkPh || 0), wa = st.walkAmt || 0;
@@ -327,7 +355,8 @@ function drawCharacter(g, S, st) {
   if (S.seated) { if (!S.noLegs) { g.save(); g.translate(0, -150); drawSeatedLegs(g, S); g.restore(); } } else drawLower(g, S, st, P, wa, ph, sway);
   if (S.seated) { /* torso sits on the folded legs */ }
   drawTorso(g, S, st, P, b);
-  if (S.pauldrons) { for (const k of [-1, 1]) { g.save(); g.translate(k * (sw * .98) + L, shY - 4); g.rotate(k * .35); g.beginPath(); g.moveTo(-k * 8, 12); g.quadraticCurveTo(k * 40, -34, k * 58, 6); g.lineTo(k * 66, 44); g.quadraticCurveTo(k * 30, 52, -k * 18, 40); g.closePath(); g.fillStyle = hgrad(g, -20, 70, '#1b1815', '#3a342d', '#1b1815'); g.fill(); g.strokeStyle = rgba(S.gold, .9); g.lineWidth = 3; g.stroke(); g.fillStyle = '#2a2622'; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(k * (20 + i * 16), -12 + i * 2); g.lineTo(k * (28 + i * 16), -52 + i * 10); g.lineTo(k * (36 + i * 16), -8 + i * 2); g.fill(); g.stroke(); } g.restore(); } }
+  if (S.pauldrons === 'disc') pauldronDiscs(g, S, st, sw, shY, L);
+  else if (S.pauldrons) { for (const k of [-1, 1]) { g.save(); g.translate(k * (sw * .98) + L, shY - 4); g.rotate(k * .35); g.beginPath(); g.moveTo(-k * 8, 12); g.quadraticCurveTo(k * 40, -34, k * 58, 6); g.lineTo(k * 66, 44); g.quadraticCurveTo(k * 30, 52, -k * 18, 40); g.closePath(); g.fillStyle = hgrad(g, -20, 70, '#1b1815', '#3a342d', '#1b1815'); g.fill(); g.strokeStyle = rgba(S.gold, .9); g.lineWidth = 3; g.stroke(); g.fillStyle = '#2a2622'; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(k * (20 + i * 16), -12 + i * 2); g.lineTo(k * (28 + i * 16), -52 + i * 10); g.lineTo(k * (36 + i * 16), -8 + i * 2); g.fill(); g.stroke(); } g.restore(); } }
   /* primary arms */
   const props = st.props || S.props || {};
   const hL = drawArm(g, S, st, shL, -1, P.aL + sway, P.bL, props.L, null);

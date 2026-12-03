@@ -23,7 +23,7 @@ try {
   vm.runInContext(js.replace(/\bconst (W|H) =/g, 'var $1 =') + '\n;this.__x={planTiming,POSES,CAST,PROPS,TONES,MOODS,FX};', ctx, { filename: 'engine3' });
   ctx.VIDEO3 = c => { CFG = c; };
   vm.runInContext(story, ctx, { filename: topic + '/story.js' });
-} catch (e) { console.error('✗ ' + e.stack.split('\n').slice(0, 4).join('\n')); process.exit(1); }
+} catch (e) { console.error('✗ ' + e.stack.split("\n").slice(0, 8).join('\n')); process.exit(1); }
 if (!CFG) { console.error('✗ story.js must call VIDEO3({...})'); process.exit(1); }
 const X = ctx.__x, plan = X.planTiming(CFG);
 let bad = 0;

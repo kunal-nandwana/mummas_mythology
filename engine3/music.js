@@ -36,12 +36,13 @@ const MOODS = {
   divine: { sc: 'yaman', pad: [0, 7, 12, 16], padG: .65, br: 2200, drum: 0, pluck: .2, flute: .3, bell: .8, heart: 0 },
   swarm: { sc: 'marwa', pad: [-12, 0, 6, 7], padG: .6, br: 1700, drum: .6, pluck: .1, flute: 0, bell: 0, heart: .4 },
   reveal: { sc: 'yaman', pad: [0, 7, 14], padG: .5, br: 1800, drum: 0, pluck: .1, flute: 0, bell: .5, heart: 0 },
+  mystery: { sc: 'todi', pad: [0, 1, 7, 12], padG: .55, br: 1000, drum: 0, pluck: .45, flute: .35, bell: .2, heart: .3 },
   triumph: { sc: 'yaman', pad: [0, 4, 7, 12, 16], padG: .7, br: 2400, drum: .3, pluck: .25, flute: .5, bell: 1, heart: 0 },
 };
 /* ambience per tone (level 0..1 per layer) */
 const TONE_AMB = {
   night: { wind: .35, crickets: .55 }, storm: { wind: .8, rain: .3, thunder: 1 }, heaven: { air: .5, birds: .45 }, dusk: { wind: .45, crickets: .25 },
-  divine: { air: .8 }, hall: { room: .6, wind: .1 }, dawn: { wind: .22, birds: .75 }, ember: { fire: .75, wind: .3 }, cosmos: { air: 1 },
+  indigo: { wind: .3, crickets: .7 }, amber: { wind: .22, birds: .6 }, divine: { air: .8 }, hall: { room: .6, wind: .1 }, dawn: { wind: .22, birds: .75 }, ember: { fire: .75, wind: .3 }, cosmos: { air: 1 },
 };
 const NOTE = { C: 130.81, 'C#': 138.59, D: 146.83, 'D#': 155.56, E: 164.81, F: 174.61, 'F#': 185, G: 196, 'G#': 207.65, A: 220, 'A#': 233.08, B: 246.94 };
 

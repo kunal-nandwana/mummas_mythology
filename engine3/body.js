@@ -151,7 +151,7 @@ function drawTorso(g, S, st, P, b) {
     g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 2; for (let i = -1; i <= 1; i++) { g.beginPath(); g.moveTo(sx + i * 9, top + 20); g.quadraticCurveTo(sx + i * 12 + sy1 * .6, -330, sx + i * 14 + sy1, hem); g.stroke(); }
     g.strokeStyle = rgba(D.trim || S.gold, .7); g.lineWidth = 3; g.beginPath(); g.moveTo(sx - w0 / 2 - 10 + sy1, hem - 8); g.quadraticCurveTo(sx + sy2 * .5, hem + 16, sx + w0 / 2 - 2 + sy2, hem - 12); g.stroke(); g.restore();
   }
-  if (S.sash) { g.strokeStyle = S.sash; g.lineWidth = 17; g.lineCap = 'butt'; g.beginPath(); g.moveTo(-sw * .74 + L, -494 + b); g.lineTo(sw * .5, -332); g.stroke(); g.strokeStyle = rgba(S.gold, .65); g.lineWidth = 2; g.beginPath(); g.moveTo(-sw * .74 + L + 8, -494 + b); g.lineTo(sw * .5 + 8, -332); g.stroke(); g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(-sw * .74 + L - 7, -494 + b); g.lineTo(sw * .5 - 7, -332); g.stroke(); }
+  if (S.sash) { g.strokeStyle = S.sash; g.lineWidth = S.sashW || 17; g.lineCap = 'butt'; g.beginPath(); g.moveTo(-sw * .74 + L, -494 + b); g.lineTo(sw * .5, -332); g.stroke(); g.strokeStyle = rgba(S.gold, .65); g.lineWidth = 2; g.beginPath(); g.moveTo(-sw * .74 + L + 8, -494 + b); g.lineTo(sw * .5 + 8, -332); g.stroke(); g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(-sw * .74 + L - 7, -494 + b); g.lineTo(sw * .5 - 7, -332); g.stroke(); }
   if (S.strap) { g.strokeStyle = S.strap; g.lineWidth = 6; g.beginPath(); g.moveTo(sw * .72 + L, -490 + b); g.lineTo(-sw * .46, -334); g.stroke(); }
 }
 
@@ -214,6 +214,7 @@ function drawFace(g, S, st, P, o) {
   }
   if (H.tusks) { g.fillStyle = '#e8e0cc'; for (const k of [-1, 1]) { g.beginPath(); g.moveTo(fx + k * 12, my + 6); g.lineTo(fx + k * 16, my - 15); g.lineTo(fx + k * 7, my + 4); g.closePath(); g.fill(); } }
   if (H.tilak === 'U') { g.fillStyle = '#e9e4d2'; g.beginPath(); g.moveTo(fx - 7, -44); g.lineTo(fx - 3, -27); g.lineTo(fx, -35); g.lineTo(fx + 3, -27); g.lineTo(fx + 7, -44); g.lineTo(fx + 4, -44); g.lineTo(fx, -35); g.lineTo(fx - 4, -44); g.closePath(); g.fill(); }
+  if (H.tilak === 'dot') { g.fillStyle = H.tilakCol || '#b3202a'; g.beginPath(); g.arc(fx, -41, 5, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,200,190,.55)'; g.beginPath(); g.arc(fx - 1.5, -42.5, 1.6, 0, TAU); g.fill(); }
   if (H.tilak === 'tri') { g.strokeStyle = '#ddd7c5'; g.lineWidth = 2.8; for (let i = -1; i <= 1; i++) { g.beginPath(); g.moveTo(fx - 17, -43 + i * 6); g.lineTo(fx + 17, -43 + i * 6); g.stroke(); } }
   if (H.tilak === 'eye') { g.fillStyle = '#b11d1d'; g.beginPath(); g.ellipse(fx, -39, 5, 7.5, 0, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,200,180,.6)'; g.beginPath(); g.arc(fx - 1, -41, 1.6, 0, TAU); g.fill(); }
   if (S.female) { g.fillStyle = H.bindi || '#b3202a'; g.beginPath(); g.arc(fx, -37, 4.4, 0, TAU); g.fill(); }
