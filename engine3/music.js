@@ -42,7 +42,7 @@ const MOODS = {
 /* ambience per tone (level 0..1 per layer) */
 const TONE_AMB = {
   night: { wind: .35, crickets: .55 }, storm: { wind: .8, rain: .3, thunder: 1 }, heaven: { air: .5, birds: .45 }, dusk: { wind: .45, crickets: .25 },
-  indigo: { wind: .3, crickets: .7 }, amber: { wind: .22, birds: .6 }, divine: { air: .8 }, hall: { room: .6, wind: .1 }, dawn: { wind: .22, birds: .75 }, ember: { fire: .75, wind: .3 }, cosmos: { air: 1 },
+  indigo: { wind: .3, crickets: .7 }, rose: { wind: .25, birds: .5 }, sunrise: { wind: .2, birds: .8 }, amber: { wind: .22, birds: .6 }, divine: { air: .8 }, hall: { room: .6, wind: .1 }, dawn: { wind: .22, birds: .75 }, ember: { fire: .75, wind: .3 }, cosmos: { air: 1 },
 };
 const NOTE = { C: 130.81, 'C#': 138.59, D: 146.83, 'D#': 155.56, E: 164.81, F: 174.61, 'F#': 185, G: 196, 'G#': 207.65, A: 220, 'A#': 233.08, B: 246.94 };
 
