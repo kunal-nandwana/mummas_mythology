@@ -400,3 +400,54 @@ CAST.ahilya = woman({
   head: { jaw: 17, fw: 36, iris: '#1b130d', lip: '#7a3a3a', lash: '#120c0a', browW: 3, tilak: 'dot' }, hair: { color: INK, len: 170 },
   crown: { type: 'bun', hair: INK, color: '#f4efe0' },
 });
+
+/* =====================================================================
+   Valmiki / Ratnakar cast (Dec 2026): the dacoit Ratnakar (matted hair with sticks, red tilak, cross strap, brown loincloth, axe),
+   Narada (saffron robe, veena), Ratnakar's wife (red sari), father (white dhoti, white moustache), mother (white veil sari),
+   travellers, and the old sage Valmiki (white beard, white top-knot, saffron robe, palm-leaf book).
+   ===================================================================== */
+const RK_INK = '#120d0a';
+CAST.ratnakar = man({
+  seed: 101, sw: 104, waist: 66, rim: '#ffd9b0', soft: false,
+  skin: { d: '#4a2a1a', b: '#6e4126', l: '#9a6238' },
+  cloth: { dhoti: '#6a4a2a', belt: '#2a1a10', pouch: null, trim: '#2a1a10', fold: '#3a2414' }, strap: '#3a2414',
+  head: { jaw: 25, fw: 42, beard: 'full', beardCol: RK_INK, hairCol: RK_INK, moustache: 'big', browW: 6.4, tilak: 'line', tilakCol: '#c8201e', iris: '#1c120c', crop: null, earring: false },
+  hair: { color: RK_INK, len: 240 }, crown: { type: 'matted', hair: RK_INK }, arm: { u: 120, f: 110, w: 38 }, props: { R: 'axe' }, legSpread: 38,
+});
+/* the same man seated (kneeling / chanting). Props off so the axe is left behind */
+CAST.ratnakarSeat = Object.assign({}, CAST.ratnakar, { seated: true, props: {} });
+CAST.naradaMuni = man({
+  seed: 102, sw: 82, waist: 54, rim: '#ffe9c8', skin: { d: '#8a6446', b: '#b08560', l: '#d8ae88' },
+  cloth: { dhoti: '#e8742a', belt: '#b8541a', pouch: null, trim: '#c8641e', long: true, fold: '#b8541a' },
+  drape: { color: '#d9621e', trim: '#e8a050', w: 54, side: 1, hem: -230 }, necklace: true, beads: '#4a2814', pendant: '#4a2814',
+  head: { jaw: 20, fw: 38, tilak: 'U', browW: 4.2, iris: '#1c1612', moustache: 'small', hairCol: '#15110e', crop: null, earring: false },
+  crown: { type: 'bun', hair: '#15110e', color: '#d9b65c' }, props: { L: 'veena' },
+});
+CAST.wifeR = woman({
+  seed: 103, sw: 68, waist: 46, rim: '#ffd9b0', skin: { d: '#8a5a3a', b: '#b8825a', l: '#e0b088' },
+  skirt: { w: 160, color: '#d6262a', trim: '#f0b040', stripes: 'rgba(255,200,120,.2)' }, top: { color: '#8a1a22', trim: '#f0b040', neckline: true },
+  drape: { color: '#e63a2a', trim: '#f0b040', w: 56, side: 1, hem: -120 }, armlet: '#f0b040', pendant: '#f0b040', necklace: true,
+  head: { jaw: 17, fw: 37, iris: '#201512', lip: '#8a2a30', lash: '#120c0a', browW: 3.4, bindi: '#c8161c' }, hair: { color: RK_INK, len: 190 },
+  crown: { type: 'bun', hair: RK_INK, color: '#f0b040' },
+});
+CAST.fatherR = man({
+  seed: 104, sw: 78, waist: 54, rim: '#fff0d0', skin: { d: '#7a5238', b: '#a2744f', l: '#cfa07a' },
+  cloth: { dhoti: '#f2ead2', belt: '#b8a67a', pouch: null, trim: '#b8a67a', long: true, fold: '#b8a67a' },
+  drape: { color: '#f6efd8', trim: '#b8a67a', side: -1, hem: -200 },
+  head: { jaw: 20, fw: 39, tilak: 'tri', browW: 5.4, moustache: 'big', beard: 'goatee', beardCol: '#ece8de', hairCol: '#ece8de', brow: '#d8d4ca', crop: '#e9e5da', iris: '#1c1612', earring: false }, props: {},
+});
+CAST.motherR = SARI({
+  seed: 105, sw: 66, rim: '#fff0d0', skin: { d: '#7a5238', b: '#a2744f', l: '#cfa07a' },
+  skirt: { w: 152, color: '#f2ead2', trim: '#b8a67a', stripes: null }, crown: { color: '#f2ead2', trim: '#b8a67a', hem: 150 },
+  top: { color: '#e6dcc5', trim: '#b8a67a', neckline: true }, armlet: '#c9a24a', necklace: false, head: { lip: '#7a3a3a', iris: '#1c1612' },
+});
+CAST.yatri1 = man({ seed: 106, sw: 84, skin: { d: '#7a5a46', b: '#a47c62', l: '#cfa688' }, cloth: { dhoti: '#e8d4a0', belt: '#8a6a3a', fold: '#a8894a' }, top: VIL_TOP('#d8b878', '#8a6a3a'), sleeve: '#d8b878', necklace: true, pendant: '#d9b65c', beads: '#d9b65c', crown: { type: 'turban', color: '#2f7a6a', h: 60 }, head: { moustache: 'small', hairCol: '#15110e', crop: null, earring: false } });
+CAST.yatri2 = man({ seed: 107, sw: 80, skin: { d: '#6a4634', b: '#94684e', l: '#bf9278' }, cloth: { dhoti: '#d9d0b4', belt: '#6a5a3a', fold: '#8a7a56' }, top: VIL_TOP('#8a9a7a', '#5a6a4a'), sleeve: '#8a9a7a', crown: { type: 'turban', color: '#c8602a', h: 58 }, head: { beard: 'goatee', beardCol: '#15110e', hairCol: '#15110e', crop: null, earring: false } });
+CAST.valmikiSage = man({
+  seed: 110, sw: 92, waist: 60, rim: '#ffe9c8', skin: { d: '#6a4630', b: '#8d6044', l: '#b98c68' },
+  cloth: { dhoti: '#e8742a', belt: '#b8541a', pouch: null, trim: '#b8541a', long: true, fold: '#b8541a' },
+  drape: { color: '#f08a32', trim: '#c8641e', w: 60, side: -1, hem: -210 }, necklace: true, beads: '#4a2814', pendant: '#4a2814',
+  head: { jaw: 20, fw: 39, beard: 'long', beardCol: '#f3efe6', hairCol: '#f3efe6', brow: '#e6e2d8', browW: 6, tilak: 'tri', moustache: 'big', crop: null, iris: '#1c1612', earring: false },
+  crown: { type: 'bun', hair: '#f3efe6', color: '#ffffff' }, props: { L: 'veda' }, halo: { r: 128, color: '#fff2c4' },
+});
+CAST.valmikiSeat = Object.assign({}, CAST.valmikiSage, { seated: true });

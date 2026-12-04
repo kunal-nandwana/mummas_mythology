@@ -214,6 +214,7 @@ function drawFace(g, S, st, P, o) {
   }
   if (H.tusks) { g.fillStyle = '#e8e0cc'; for (const k of [-1, 1]) { g.beginPath(); g.moveTo(fx + k * 12, my + 6); g.lineTo(fx + k * 16, my - 15); g.lineTo(fx + k * 7, my + 4); g.closePath(); g.fill(); } }
   if (H.tilak === 'U') { g.fillStyle = '#e9e4d2'; g.beginPath(); g.moveTo(fx - 7, -44); g.lineTo(fx - 3, -27); g.lineTo(fx, -35); g.lineTo(fx + 3, -27); g.lineTo(fx + 7, -44); g.lineTo(fx + 4, -44); g.lineTo(fx, -35); g.lineTo(fx - 4, -44); g.closePath(); g.fill(); }
+  if (H.tilak === 'line') { g.fillStyle = H.tilakCol || '#c8201e'; g.beginPath(); g.roundRect(fx - 2.8, -62, 5.6, 26, 2.8); g.fill(); g.fillStyle = 'rgba(255,210,200,.4)'; g.fillRect(fx - 1.2, -60, 1.4, 20); }
   if (H.tilak === 'dot') { g.fillStyle = H.tilakCol || '#b3202a'; g.beginPath(); g.arc(fx, -41, 5, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,200,190,.55)'; g.beginPath(); g.arc(fx - 1.5, -42.5, 1.6, 0, TAU); g.fill(); }
   if (H.tilak === 'tri') { g.strokeStyle = '#ddd7c5'; g.lineWidth = 2.8; for (let i = -1; i <= 1; i++) { g.beginPath(); g.moveTo(fx - 17, -43 + i * 6); g.lineTo(fx + 17, -43 + i * 6); g.stroke(); } }
   if (H.tilak === 'eye') { g.fillStyle = '#b11d1d'; g.beginPath(); g.ellipse(fx, -39, 5, 7.5, 0, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,200,180,.6)'; g.beginPath(); g.arc(fx - 1, -41, 1.6, 0, TAU); g.fill(); }

@@ -35,3 +35,9 @@ Shot: `{line, tone, mood, energy, buzz, cues, tr, layers:()=>[...], cast:[...], 
 - **Layers**: `hut({x,y,s,fig,lit,roof,wall,doorX})`, `fence({y})` (stakes, put at d .66 in front of feet), `hall({x,archW,archTop,floor})` + `hangLamp({x,y,len,r})`, `peak({x,y,w,h})`, `leafScroll({x,y,w,rh,speed,hl,hlAt,lines,rot,fade})` (palm-leaf pages with real Devanagari; `speed:0` + `hl:n` highlights page n), `bokeh`, `hairFall({x,y,t0})`, `rope({x,y,h,t0,w,n})`, `curse({from,to,t0,dur,color})`.
 - **Tones**: `indigo` (blue night village), `amber` (warm dawn). **Mood**: `mystery` (todi, plucks + flute + faint bells).
 - Short staging: subject x 656..1264, close-ups use cam zoom 1.7-2.7 on the head (head centre ≈ `y - 560*s`). Sandbox check: `.kiro/artifacts/screenshots/sheet3v.js <topic> out.png shots|t1,t2|shot:N 9 215` (9:16 contact sheet) and `preview3v.js <topic> out.webm 12` (silent VP8 preview; the sandbox has no ffmpeg for MP4/audio).
+
+## Valmiki / Ratnakar pack (Dec 2026, `valmiki-ratnakar-short-form/`)
+- **Characters** (cast.js): `ratnakar` (matted hair + sticks, red line tilak, strap, axe), `ratnakarSeat` (seated, no axe), `naradaMuni` (saffron, veena), `wifeR`, `fatherR`, `motherR`, `yatri1`, `yatri2`, `valmikiSage`, `valmikiSeat`.
+- **New rig bits**: crown `matted`, tilak `'line'` (+`tilakCol`), prop `veena`, pose `japa` (joined hands, eyes closed).
+- **Tones**: `rose` (purple-rose dusk), `sunrise`.
+- **Layers** (fx.js): `canopy` (tree domes), `path` (perspective road), `birds`, `hutInside`, `hearth`, `anthill({x,y,w,h,from,to,t0,dur,glow})` (ants crawl on it), `nameRise({x,y,text,t0,n,rise,life})` (text floating up like smoke), `sun`, `water`, `skyCycle` (sun/moon time-lapse), `studyRoom`, `leafStack({fan})`, `clayLamp`, `axeDown({t0})`, `relics`.

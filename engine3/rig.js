@@ -50,6 +50,8 @@ const POSES = {
   worry: mkPose({ aL: 24, bL: -118, aR: 24, bR: -118, tilt: -4, smile: -.45, brow: .75, bob: 3, lean: -3 }),
   beg: mkPose({ aL: 60, bL: 110, aR: 60, bR: 110, smile: -.5, brow: .95, tilt: -6, bob: 6, ey: -.3 }),
   walk: mkPose({ aL: 6, bL: 8, aR: 6, bR: 8, smile: .08, brow: 0 }),
+  /* Dec 2026 (Valmiki Short): japa = hands joined, eyes closed, calm (chanting / meditation) */
+  japa: mkPose({ aL: 26, bL: 168, aR: 26, bR: 168, tilt: 2, lid: 1, smile: .18, brow: .1, bob: 4, fanA: 60, fanS: 20 }),
 };
 function lerpPose(a, b, k) { const o = {}; for (const key in POSE_DEF) o[key] = lerp(a[key], b[key], k); return o; }
 function poseAt(entry, t) {
@@ -114,6 +116,10 @@ const PROPS = {
   staffK(g, S, t) { g.strokeStyle = '#241c2c'; g.lineWidth = 11; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 90); g.bezierCurveTo(14, -40, -14, -120, 0, -230); g.stroke(); const f = Math.sin(t * 7) * 4;
     const rg = g.createRadialGradient(0, -252, 2, 0, -252, 60); rg.addColorStop(0, 'rgba(210,255,140,.95)'); rg.addColorStop(.4, 'rgba(120,230,80,.5)'); rg.addColorStop(1, 'rgba(60,160,60,0)'); g.fillStyle = rg; g.fillRect(-64, -316, 128, 128);
     g.fillStyle = '#c9ff7a'; g.beginPath(); g.moveTo(-14, -240); g.quadraticCurveTo(-8 + f, -270, 0 + f, -296); g.quadraticCurveTo(10 + f, -266, 14, -240); g.quadraticCurveTo(0, -226, -14, -240); g.fill(); },
+  /* Narada's veena held upright: long neck, two orange gourds, golden strings (Dec 2026) */
+  veena(g, S, t) { g.lineCap = 'round'; g.strokeStyle = '#7a4a1c'; g.lineWidth = 9; g.beginPath(); g.moveTo(0, 150); g.lineTo(0, -290); g.stroke();
+    g.strokeStyle = rgba(S.gold, .9); g.lineWidth = 2; g.beginPath(); g.moveTo(-3, 140); g.lineTo(-3, -280); g.moveTo(3, 140); g.lineTo(3, -280); g.stroke();
+    for (const [y, r] of [[-312, 27], [120, 40]]) { const rg = g.createRadialGradient(-r * .3, y - r * .3, 3, 0, y, r); rg.addColorStop(0, '#f6a63c'); rg.addColorStop(1, '#b8601c'); g.beginPath(); g.arc(0, y, r, 0, TAU); g.fillStyle = rg; g.fill(); g.strokeStyle = rgba(S.gold, .9); g.lineWidth = 3; g.stroke(); g.beginPath(); g.arc(0, y, r * .55, 0, TAU); g.strokeStyle = rgba('#fff0c0', .35); g.lineWidth = 2; g.stroke(); } },
   none() { },
 };
 
@@ -164,6 +170,12 @@ function drawCrown(g, S, st) {
     g.strokeStyle = col; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath(); g.moveTo(-42, -38); g.quadraticCurveTo(0, -66, 42, -38); g.stroke();
     g.strokeStyle = rgba('#fff6d0', .6); g.lineWidth = 1.6; g.beginPath(); g.moveTo(-40, -40); g.quadraticCurveTo(0, -68, 40, -40); g.stroke();
     g.fillStyle = C.gem || '#c8321f'; g.beginPath(); g.moveTo(0, -51); g.lineTo(-5, -43); g.lineTo(0, -34); g.lineTo(5, -43); g.closePath(); g.fill(); g.strokeStyle = col; g.lineWidth = 1.6; g.stroke();
+  } else if (C.type === 'matted') {
+    /* Ratnakar's wild hair: a rough dark mass with short dry sticks pushed into it */
+    g.fillStyle = C.hair || '#120d0a'; g.beginPath(); g.moveTo(-46, -34); g.bezierCurveTo(-56, -76, -30, -98, 0, -94); g.bezierCurveTo(30, -98, 56, -76, 46, -34); g.bezierCurveTo(40, -52, 24, -62, 10, -60); g.quadraticCurveTo(0, -54, -10, -60); g.bezierCurveTo(-24, -62, -40, -52, -46, -34); g.closePath(); g.fill(); g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = 2; for (let i = -3; i <= 3; i++) { g.beginPath(); g.moveTo(i * 11, -62); g.quadraticCurveTo(i * 12 + 4, -80, i * 9, -92); g.stroke(); }
+    g.lineCap = 'round'; for (const [x0, y0, x1, y1] of [[-28, -86, -42, -124], [-12, -93, -17, -138], [6, -94, 14, -134], [24, -86, 40, -120], [-1, -95, 3, -142]]) { g.strokeStyle = C.stick || '#8a7a60'; g.lineWidth = 4.4; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.strokeStyle = 'rgba(255,240,200,.35)'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x0 + 1, y0); g.lineTo(x1 + 1, y1); g.stroke(); }
+    g.strokeStyle = C.band || '#6a3a20'; g.lineWidth = 6; g.beginPath(); g.moveTo(-42, -40); g.quadraticCurveTo(0, -62, 42, -40); g.stroke();
   } else if (C.type === 'spike') {
     const n = C.n || 9, H = C.h || 120;
     for (let i = 0; i < n; i++) { const u = (i - (n - 1) / 2) / ((n - 1) / 2), h = H - Math.abs(u) * 46, x = u * 40; g.beginPath(); g.moveTo(x - 7, -54); g.lineTo(x + u * 6, -54 - h); g.lineTo(x + 7, -54); g.closePath(); g.fillStyle = hgrad(g, x - 7, x + 7, shade(col, -.3), col, shade(col, .2)); g.fill(); g.stroke(); }
