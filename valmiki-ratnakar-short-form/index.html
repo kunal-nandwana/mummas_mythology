@@ -2303,6 +2303,10 @@ const K = (a, b, c, e) => [[0, a[0], a[1], a[2], e || 'io'], [c, b[0], b[1], b[2
 const lab = (text, x, y, at, size, extra) => FX.label(Object.assign({ text, x, y, at, size: size || 46, color: GOLDC }, extra || {}));
 const noAxe = Object.assign({}, CAST.ratnakar, { props: {} });
 
+/* the pile of fallen travellers (shot 1): heads to the left, overlapping, front rows lower */
+const PILE = [[CAST.yatri2, 1000, 905, .48, -78], [CAST.villager5, 680, 920, .46, 96], [CAST.farmer, 1030, 940, .48, -96], [CAST.yatri1, 990, 962, .48, -84], [CAST.villager4, 700, 975, .46, 102],
+  [CAST.worker1, 1040, 995, .5, -90], [CAST.elder1, 730, 1010, .48, 88], [CAST.villager6, 1010, 1028, .5, -100], [CAST.yatri2, 780, 1046, .5, 94], [CAST.farmer, 1020, 1064, .52, -88]]
+  .map(([c, x, y, s, r], i) => ({ c, x, y, s, rot: r, pose: i % 3 ? 'sleep' : 'cower', d: .55 + (y - 1000) / 2000, shadow: false }));
 /* ---------- reusable scenes ---------- */
 /* big-moon night road with domed trees (Ratnakar's killing ground and the place where Narada is stopped) */
 const nightRoad = (o = {}) => [
@@ -2333,14 +2337,11 @@ const VCFG = {
   title: 'वाल्मीकि: रत्नाकर से ऋषि', format: 'short', target: 66, ending: 3, fadeIn: .2, minShot: 1.8,
   music: { root: 'E', bpm: 52, seed: 23, level: 1 },
   shots: [
-    /* 1 ─ HOOK: crane down from the huge moon to Ratnakar standing over fallen travellers (silhouettes only, nothing graphic) */
+    /* 1 ─ HOOK: Ratnakar with the raised axe under a huge moon, a pile of fallen travellers at his feet (coloured, stylised, nothing graphic) */
     { line: 'वाल्मीकि ने अपने परिवार का पेट पालने के लिए', tone: 'indigo', mood: 'dread', energy: .55, tr: 'cut', cues: [{ at: .1, snd: 'riser', dur: 2.4, v: .5 }],
-      layers: () => nightRoad(),
-      cast: [
-        { c: CAST.yatri1, x: 1010, y: 1190, s: .6, rot: -84, pose: 'sleep', sil: SILD, d: .58, shadow: false }, { c: CAST.yatri2, x: 990, y: 1228, s: .58, rot: -92, pose: 'sleep', sil: SILD, d: .59, shadow: false },
-        { c: CAST.yatri1, x: 640, y: 1250, s: .6, rot: 82, pose: 'sleep', sil: SILD, d: .6, shadow: false }, { c: CAST.yatri2, x: 1030, y: 1160, s: .6, rot: -78, pose: 'sleep', sil: SILD, d: .57, shadow: false },
-        { c: CAST.ratnakar, x: 1160, y: 1170, s: .92, pose: 'stern', acts: [[1.6, 'proud', .8]] }],
-      cam: { keys: [[0, 1060, 330, 1.0, 'io'], [3.6, 1060, 820, 1.2, 'io']] } },
+      layers: () => nightRoad({ mx: 1060, my: 240, mr: 120 }),
+      cast: PILE.concat([{ c: CAST.ratnakar, x: 1120, y: 1060, s: .74, flip: true, pose: 'strike', acts: [[2.4, 'stern', 1]], d: .7 }]),
+      cam: { keys: [[0, 960, 560, 1.0, 'io'], [4.0, 990, 600, 1.12, 'io']] } },
     /* 2 ─ close on the face, the axe rises, the moon behind his head */
     { line: 'सालों तक अजनबियों को मारा।', tone: 'indigo', mood: 'dread', energy: .65, tr: 'cut', cues: [{ at: 1.0, snd: 'hit', v: .5 }],
       layers: () => nightRoad({ mx: 1060, my: 420, mr: 130 }),
