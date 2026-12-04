@@ -64,7 +64,7 @@ function castItem(e) {
     const x = val(e.x, t, 0), y = val(e.y, t, 0), s = val(e.s, t, 1), al = val(e.alpha, t, 1), rot = val(e.rot, t, 0);
     if (al <= .004) return;
     const pose = poseAt(e, t), wk = Array.isArray(e.walk) ? keyAt(e.walk, t, 0) : (e.walk ? 1 : 0);
-    const st = { t: t + (e.tOff || 0), pose, walkAmt: wk, walkPh: t * (e.walkSpeed || 6.2), alpha: al, talk: !!e.talk && (e.talk === true || e.talk.some(([a, b]) => t >= a && t <= b)), props: e.props, blink: 0, hdx0: 0, mark: val(e.mark, t, 0), cover: val(e.cover, t, 0) };
+    const st = { t: e.still ? (e.tOff || 0) : t + (e.tOff || 0), pose, walkAmt: wk, walkPh: t * (e.walkSpeed || 6.2), alpha: al, talk: !!e.talk && (e.talk === true || e.talk.some(([a, b]) => t >= a && t <= b)), props: e.props, blink: 0, hdx0: 0, mark: val(e.mark, t, 0), cover: val(e.cover, t, 0) };
     /* swap: [{t,c,dur}] turns this actor into another character with a cross-fade (disguise, shape-shift); sil: {color,a} paints the actor as a flat silhouette */
     const forms = swapForms(e, t), silA = e.sil ? val(e.sil.a, t, 1) : 0;
     if (e.hdx !== undefined) pose.hdx = val(e.hdx, t, 0);
