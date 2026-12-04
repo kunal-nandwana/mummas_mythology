@@ -51,6 +51,11 @@ const POSES = {
   beg: mkPose({ aL: 60, bL: 110, aR: 60, bR: 110, smile: -.5, brow: .95, tilt: -6, bob: 6, ey: -.3 }),
   walk: mkPose({ aL: 6, bL: 8, aR: 6, bR: 8, smile: .08, brow: 0 }),
   /* Dec 2026 (Valmiki Short): japa = hands joined, eyes closed, calm (chanting / meditation) */
+  /* lifeless bodies (eyes shut, limbs loose); use with still:true on the cast entry */
+  limp1: mkPose({ aL: 14, bL: 10, aR: 34, bR: 6, tilt: 14, lid: 1, smile: -.35, brow: .5, bob: 8 }),
+  limp2: mkPose({ aL: 40, bL: 24, aR: 10, bR: 8, tilt: -16, lid: 1, smile: -.3, brow: .4, bob: 8 }),
+  limp3: mkPose({ aL: 22, bL: 6, aR: 46, bR: 20, tilt: 8, lid: 1, smile: -.4, brow: .6, bob: 8 }),
+  limp4: mkPose({ aL: 8, bL: 4, aR: 28, bR: 30, tilt: -9, lid: 1, smile: -.3, brow: .5, bob: 8 }),
   japa: mkPose({ aL: 26, bL: 168, aR: 26, bR: 168, tilt: 2, lid: 1, smile: .18, brow: .1, bob: 4, fanA: 60, fanS: 20 }),
 };
 function lerpPose(a, b, k) { const o = {}; for (const key in POSE_DEF) o[key] = lerp(a[key], b[key], k); return o; }

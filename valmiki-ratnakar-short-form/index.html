@@ -122,6 +122,11 @@ const POSES = {
   beg: mkPose({ aL: 60, bL: 110, aR: 60, bR: 110, smile: -.5, brow: .95, tilt: -6, bob: 6, ey: -.3 }),
   walk: mkPose({ aL: 6, bL: 8, aR: 6, bR: 8, smile: .08, brow: 0 }),
   /* Dec 2026 (Valmiki Short): japa = hands joined, eyes closed, calm (chanting / meditation) */
+  /* lifeless bodies (eyes shut, limbs loose); use with still:true on the cast entry */
+  limp1: mkPose({ aL: 14, bL: 10, aR: 34, bR: 6, tilt: 14, lid: 1, smile: -.35, brow: .5, bob: 8 }),
+  limp2: mkPose({ aL: 40, bL: 24, aR: 10, bR: 8, tilt: -16, lid: 1, smile: -.3, brow: .4, bob: 8 }),
+  limp3: mkPose({ aL: 22, bL: 6, aR: 46, bR: 20, tilt: 8, lid: 1, smile: -.4, brow: .6, bob: 8 }),
+  limp4: mkPose({ aL: 8, bL: 4, aR: 28, bR: 30, tilt: -9, lid: 1, smile: -.3, brow: .5, bob: 8 }),
   japa: mkPose({ aL: 26, bL: 168, aR: 26, bR: 168, tilt: 2, lid: 1, smile: .18, brow: .1, bob: 4, fanA: 60, fanS: 20 }),
 };
 function lerpPose(a, b, k) { const o = {}; for (const key in POSE_DEF) o[key] = lerp(a[key], b[key], k); return o; }
@@ -2138,7 +2143,7 @@ function castItem(e) {
     const x = val(e.x, t, 0), y = val(e.y, t, 0), s = val(e.s, t, 1), al = val(e.alpha, t, 1), rot = val(e.rot, t, 0);
     if (al <= .004) return;
     const pose = poseAt(e, t), wk = Array.isArray(e.walk) ? keyAt(e.walk, t, 0) : (e.walk ? 1 : 0);
-    const st = { t: t + (e.tOff || 0), pose, walkAmt: wk, walkPh: t * (e.walkSpeed || 6.2), alpha: al, talk: !!e.talk && (e.talk === true || e.talk.some(([a, b]) => t >= a && t <= b)), props: e.props, blink: 0, hdx0: 0, mark: val(e.mark, t, 0), cover: val(e.cover, t, 0) };
+    const st = { t: e.still ? (e.tOff || 0) : t + (e.tOff || 0), pose, walkAmt: wk, walkPh: t * (e.walkSpeed || 6.2), alpha: al, talk: !!e.talk && (e.talk === true || e.talk.some(([a, b]) => t >= a && t <= b)), props: e.props, blink: 0, hdx0: 0, mark: val(e.mark, t, 0), cover: val(e.cover, t, 0) };
     /* swap: [{t,c,dur}] turns this actor into another character with a cross-fade (disguise, shape-shift); sil: {color,a} paints the actor as a flat silhouette */
     const forms = swapForms(e, t), silA = e.sil ? val(e.sil.a, t, 1) : 0;
     if (e.hdx !== undefined) pose.hdx = val(e.hdx, t, 0);
@@ -2304,9 +2309,10 @@ const lab = (text, x, y, at, size, extra) => FX.label(Object.assign({ text, x, y
 const noAxe = Object.assign({}, CAST.ratnakar, { props: {} });
 
 /* the pile of fallen travellers (shot 1): heads to the left, overlapping, front rows lower */
-const PILE = [[CAST.yatri2, 1000, 905, .48, -78], [CAST.villager5, 680, 920, .46, 96], [CAST.farmer, 1030, 940, .48, -96], [CAST.yatri1, 990, 962, .48, -84], [CAST.villager4, 700, 975, .46, 102],
-  [CAST.worker1, 1040, 995, .5, -90], [CAST.elder1, 730, 1010, .48, 88], [CAST.villager6, 1010, 1028, .5, -100], [CAST.yatri2, 780, 1046, .5, 94], [CAST.farmer, 1020, 1064, .52, -88]]
-  .map(([c, x, y, s, r], i) => ({ c, x, y, s, rot: r, pose: i % 3 ? 'sleep' : 'cower', d: .55 + (y - 1000) / 2000, shadow: false }));
+const PILE = [[CAST.yatri2, 1010, 860, .5, -80], [CAST.villager5, 640, 880, .48, 98], [CAST.worker1, 1040, 900, .5, -94], [CAST.farmer, 700, 925, .5, 84], [CAST.yatri1, 990, 940, .5, -86],
+  [CAST.villager4, 660, 962, .5, 104], [CAST.elder1, 1050, 985, .52, -78], [CAST.villager6, 730, 1000, .52, 92], [CAST.yatri2, 1000, 1018, .52, -102], [CAST.worker1, 680, 1040, .54, 80],
+  [CAST.farmer, 1030, 1052, .54, -90], [CAST.yatri1, 780, 1068, .54, 100], [CAST.villager5, 1000, 1085, .56, -84], [CAST.villager4, 720, 1100, .56, 94]]
+  .map(([c, x, y, s, r], i) => ({ c, x, y, s, rot: r, pose: ['limp1', 'limp2', 'limp3', 'limp4'][i % 4], still: true, tOff: i * 1.7, d: .55 + (y - 800) / 2000, shadow: false }));
 /* ---------- reusable scenes ---------- */
 /* big-moon night road with domed trees (Ratnakar's killing ground and the place where Narada is stopped) */
 const nightRoad = (o = {}) => [
@@ -2339,9 +2345,9 @@ const VCFG = {
   shots: [
     /* 1 ─ HOOK: Ratnakar with the raised axe under a huge moon, a pile of fallen travellers at his feet (coloured, stylised, nothing graphic) */
     { line: 'वाल्मीकि ने अपने परिवार का पेट पालने के लिए', tone: 'indigo', mood: 'dread', energy: .55, tr: 'cut', cues: [{ at: .1, snd: 'riser', dur: 2.4, v: .5 }],
-      layers: () => nightRoad({ mx: 1060, my: 240, mr: 120 }),
+      layers: () => [...nightRoad({ mx: 1060, my: 240, mr: 120 }), FX.birds({ d: .14, y: 380, n: 5, speed: 18 })],
       cast: PILE.concat([{ c: CAST.ratnakar, x: 1120, y: 1060, s: .74, flip: true, pose: 'strike', acts: [[2.4, 'stern', 1]], d: .7 }]),
-      cam: { keys: [[0, 960, 560, 1.0, 'io'], [4.0, 990, 600, 1.12, 'io']] } },
+      cam: { keys: [[0, 960, 640, 1.0, 'io'], [4.0, 990, 650, 1.1, 'io']] } },
     /* 2 ─ close on the face, the axe rises, the moon behind his head */
     { line: 'सालों तक अजनबियों को मारा।', tone: 'indigo', mood: 'dread', energy: .65, tr: 'cut', cues: [{ at: 1.0, snd: 'hit', v: .5 }],
       layers: () => nightRoad({ mx: 1060, my: 420, mr: 130 }),
