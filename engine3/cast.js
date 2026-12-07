@@ -451,3 +451,52 @@ CAST.valmikiSage = man({
   crown: { type: 'bun', hair: '#f3efe6', color: '#ffffff' }, props: { L: 'veda' }, halo: { r: 128, color: '#fff2c4' },
 });
 CAST.valmikiSeat = Object.assign({}, CAST.valmikiSage, { seated: true });
+
+/* =====================================================================
+   Hanuman / Ramayana pack (Dec 2026, Hanuman Chalisa Part 1 Short): Hanuman as a vanara (fur-brown skin and mane, pale muzzle, big ears,
+   gold hoops, olive-gold cone crown, red cape, curling tail, gada), Hanuman as a sanyasi, Shri Ram (blue, gold drape, bow) and Lakshman.
+   ===================================================================== */
+function hanumanTail(g, S, st) { /* tail rising behind the left hip, curling over at the tip */
+  const t = st.t, sw = Math.sin(t * 1.3 + 1) * 10, sk = S.skin;
+  const trace = () => { g.beginPath(); g.moveTo(-34, -300); g.bezierCurveTo(-170 + sw * .3, -270, -250 + sw * .6, -420, -226 + sw, -560); g.bezierCurveTo(-210 + sw, -650, -130 + sw * 1.2, -690 + sw * .4, -92 + sw * 1.3, -648); g.bezierCurveTo(-76 + sw * 1.3, -626, -98 + sw * 1.3, -604, -116 + sw * 1.3, -616); };
+  g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
+  trace(); g.strokeStyle = rgba(S.rim, .55); g.lineWidth = 40; g.stroke();
+  trace(); g.strokeStyle = sk.b; g.lineWidth = 34; g.stroke();
+  trace(); g.strokeStyle = rgba(sk.d, .65); g.lineWidth = 16; g.setLineDash([]); g.save(); g.translate(8, 0); g.stroke(); g.restore();
+  trace(); g.strokeStyle = rgba(sk.l, .35); g.lineWidth = 6; g.save(); g.translate(-9, 0); g.stroke(); g.restore();
+  g.restore();
+}
+CAST.hanuman = spec({
+  seed: 130, sw: 98, waist: 62, rim: '#ffe6b8', gold: '#b8a45a', soft: false, pauldrons: 'disc', armlet: '#b8a45a',
+  skin: { d: '#5e3822', b: '#855434', l: '#b07e52' },
+  cloth: { dhoti: '#7a5a2c', belt: '#b8a45a', pouch: '#3a2412', trim: '#b8a45a', fold: '#4a3418' },
+  sash: '#efe6c8', sashW: 4, necklace: true, beads: '#e8dcb0', pendant: '#9a2a24',
+  head: { vanara: true, jaw: 24, fw: 44, iris: '#2a1608', brow: '#1e1008', browW: 7.5, tilak: 'U', earring: true },
+  crown: { type: 'cone', color: '#b8a45a', dark: '#6a5a28', h: 92, tiers: 5 },
+  drape: { color: '#8f2428', trim: '#b8a45a', side: 1, w: 74, hem: -110 },
+  arm: { u: 118, f: 108, w: 40 }, props: { R: 'gada' }, back: hanumanTail,
+});
+CAST.hanumanSeat = Object.assign({}, CAST.hanuman, { seated: true, props: {} });
+CAST.hanumanSanyasi = man({
+  seed: 131, sw: 92, waist: 60, rim: '#ffe6b8', soft: false, skin: { d: '#6a4630', b: '#8d6044', l: '#b98c68' },
+  cloth: { dhoti: '#c8761f', belt: '#8a4a14', pouch: null, trim: '#e0a040', long: true, fold: '#8a4a14' },
+  drape: { color: '#d9792a', trim: '#e0a050', w: 64, side: -1, hem: -200 }, necklace: true, beads: '#4a2a14', pendant: '#4a2a14',
+  head: { jaw: 24, fw: 41, beard: 'full', beardCol: '#1a110c', hairCol: '#1a110c', moustache: 'big', tilak: 'tri', browW: 6.2, iris: '#1c120c', crop: null, earring: false },
+  hair: { color: '#1a110c', len: 230 }, crown: { type: 'bun', hair: '#1a110c', color: '#c8761f' }, arm: { u: 118, f: 108, w: 38 }, props: { L: 'kamandalu', R: 'dand' },
+});
+CAST.ramR = deva({
+  seed: 132, sw: 98, waist: 60, rim: '#eaf2ff',
+  skin: { d: '#2c4670', b: '#47689c', l: '#7d9cc9' },
+  cloth: { dhoti: '#6a4a2a', belt: '#c9a24a', pouch: '#3a2a1a', trim: '#c9a24a' },
+  sash: '#c9a24a', sashW: 20, beads: '#e8dcb0', pendant: '#d9b65c', gem: '#d9b65c',
+  head: { tilak: 'U', iris: '#1a1410', browW: 5.2 }, crown: { type: 'jata', hair: '#14100c', color: '#c9a24a' },
+  drape: { color: '#d6b04a', trim: '#c9a24a', side: -1, hem: -190 }, props: { R: 'bow' },
+});
+CAST.lakshmanR = deva({
+  seed: 133, sw: 96, waist: 60, rim: '#ffe9c8',
+  skin: { d: '#6a4026', b: '#90603c', l: '#bf8c5c' },
+  cloth: { dhoti: '#6a2a24', belt: '#c9a24a', pouch: '#2a1a10', trim: '#c9a24a' },
+  sash: '#3a6a4a', sashW: 20, beads: '#e8dcb0', pendant: '#d9b65c', gem: '#d9b65c',
+  head: { tilak: 'U', iris: '#1a1410', browW: 5.4 }, crown: { type: 'bun', hair: '#14100c', color: '#c9a24a' },
+  drape: { color: '#3f6a48', trim: '#c9a24a', side: 1, hem: -190 }, props: { R: 'bow' },
+});
