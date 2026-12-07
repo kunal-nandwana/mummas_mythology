@@ -9,3 +9,6 @@ Owner asked for a brand-new widescreen engine and look (muted fog palette, gold 
 - Reference look: `arunasura-bhramari-long-form/` (first engine3 video). Never copy another creator's art; take only look and motion from references.
 - Owner's script goes verbatim in `<topic>/my-script.md`; `build3.js` fails if story.js lines differ.
 - Old engines (`engine/`, `engine2/`) stay untouched so old videos still build.
+- **Free checks before showing anything** (Dec 2026): `node tools/build3.js <topic>` now prints pacing + story-shape suggestions (details: `node tools/pacing-audit.js <topic>`, `node tools/story-lint.js <topic>`). Fix real WARNs (long gap, still camera, hook too long, no twist at 60-80%, flat energy) or say why they are fine. Opt-in pacing features (`autoCam`, `tr:'slit'`, `capCurrent`) are in `engine3/API.md`; existing videos are unchanged unless they set them.
+- **Approval gate**: the final MP4 (`render3.js` without `--draft`) needs `node tools/approve3.js <topic>`, and only after the owner has said OK to the draft or contact sheet. Never approve on his behalf. Changing story.js or my-script.md voids the approval.
+- No outro / curtain close (owner rule). Targets for our own videos are in `tools/baseline3.json` (re-run `node tools/measure3.js` after a video he loves).

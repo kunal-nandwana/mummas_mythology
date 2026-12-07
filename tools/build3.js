@@ -20,7 +20,7 @@ let CFG = null;
 const ctx = { console, window: {}, document: { createElement: () => ({ getContext: () => ({}), style: {} }) }, VIDEO3x: null };
 vm.createContext(ctx);
 try {
-  vm.runInContext(js.replace(/\bconst (W|H) =/g, 'var $1 =') + '\n;this.__x={planTiming,POSES,CAST,PROPS,TONES,MOODS,FX};', ctx, { filename: 'engine3' });
+  vm.runInContext(js.replace(/\bconst (W|H) =/g, 'var $1 =') + '\n;this.__x={planTiming,POSES,CAST,PROPS,TONES,MOODS,FX,TR_DUR};', ctx, { filename: 'engine3' });
   ctx.VIDEO3 = c => { CFG = c; };
   vm.runInContext(story, ctx, { filename: topic + '/story.js' });
 } catch (e) { console.error('✗ ' + e.stack.split("\n").slice(0, 8).join('\n')); process.exit(1); }
@@ -32,6 +32,8 @@ CFG.shots.forEach((s, i) => {
   (s.cast || []).forEach(e => { if (!e.c) warn(`shot ${i + 1}: cast entry without character`); (e.acts || []).forEach(a => { if (!X.POSES[a[1]]) warn(`shot ${i + 1}: unknown pose "${a[1]}"`); }); if (e.pose && !X.POSES[e.pose]) warn(`shot ${i + 1}: unknown pose "${e.pose}"`); });
   if (s.mood && !X.MOODS[s.mood]) warn(`shot ${i + 1}: unknown mood "${s.mood}"`);
   if (s.tone && !X.TONES[s.tone]) warn(`shot ${i + 1}: unknown tone "${s.tone}"`);
+  if (s.tr && !(s.tr in X.TR_DUR)) warn(`shot ${i + 1}: unknown transition "${s.tr}" (use ${Object.keys(X.TR_DUR).join(' ')})`);
+  if (typeof s.cam === 'string' && s.cam !== 'auto') warn(`shot ${i + 1}: cam must be {keys:[...]} or 'auto', not "${s.cam}"`);
 });
 const mine = path.join(dir, 'my-script.md');
 if (fs.existsSync(mine)) {
@@ -66,4 +68,9 @@ ${story}
 `;
 fs.writeFileSync(path.join(dir, 'index.html'), html);
 console.log(`${bad ? '⚠' : '✓'} built ${topic}/index.html (${(html.length / 1e6).toFixed(2)} MB), script.md — ${plan.shots.length} shots, ${plan.duration.toFixed(1)}s${bad ? ` — ${bad} problem(s)` : ''}`);
+/* 3) free story checks: pacing and story shape (warnings only, they never fail the build). Run on their own: node tools/pacing-audit.js <topic>, node tools/story-lint.js <topic> */
+try {
+  const S = require('./lib3').loadStory(topic), notes = [...require('./pacing-audit').analyze(S).warns.map(w => 'pacing: ' + w), ...require('./story-lint').lint(S).warns];
+  if (notes.length) { console.log(`ℹ ${notes.length} suggestion(s) (not errors):`); notes.forEach(n => console.log('  - ' + n)); } else console.log('✓ pacing and story shape look good');
+} catch (e) { console.log('ℹ pacing/story checks skipped: ' + e.message); }
 process.exit(bad ? 2 : 0);

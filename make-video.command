@@ -52,7 +52,14 @@ if [ "$mode" = "1" ] || [ "$mode" = "3" ]; then
     echo ""
     read -p "Watch the draft. Press Enter to make the final video (type n to stop here): " go
     [ "$go" = "n" ] && mode=1 || mode=2
+    # pressing Enter after watching the draft = your OK for this version of the story
+    [ "$mode" = "2" ] && [ "$RENDER" = tools/render3.js ] && node tools/approve3.js "$t"
   fi
+fi
+if [ "$mode" = "2" ] && [ "$RENDER" = tools/render3.js ] && ! node tools/approve3.js "$t" --status >/dev/null 2>&1; then
+  # final-only: this version of the story has not been approved yet
+  read -p "This version of the story has not been approved. Have you watched it and are you happy? (y/n): " ok
+  [ "$ok" = "y" ] && node tools/approve3.js "$t" || { echo "Make a draft first (option 1), watch it, then run this again."; read -n 1 -s -r -p "Press any key to close."; exit 1; }
 fi
 if [ "$mode" = "2" ]; then
   echo ""; echo "=== Final: 1080x1920 with motion blur (about 1-2 hours for a 2-minute video on an M1; keep the Mac plugged in and awake) ==="

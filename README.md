@@ -20,6 +20,7 @@ style-test-long-form/        style test, 16:9
 ## Widescreen engine (engine3, Dec 2026)
 
 New 16:9 engine with new characters, scenes and an original music track composed for each video from the story's tone map. First video: `arunasura-bhramari-long-form/`.
+Free checks: `node tools/pacing-audit.js <topic>`, `node tools/story-lint.js <topic>` (build3 prints them too). The final MP4 needs `node tools/approve3.js <topic>` first (make-video.command does it after you watch the draft). New opt-in pacing options (`autoCam`, `tr:'slit'`, `capCurrent`) are in `engine3/API.md`.
 Build `node tools/build3.js <topic>-long-form`, open `index.html` in Chrome (click to play with sound), render the MP4 on the Mac with `node tools/render3.js <topic>-long-form`. Details: `engine3/API.md`.
 
 Second engine3 video and first 9:16 Short on it: `indra-ahilya-short-form/` (Indra, Kutsa and Ahilya; vedic cast, night village, lit hall, palm-leaf manuscripts, character swap/disguise). New pieces are listed at the bottom of `engine3/API.md`.

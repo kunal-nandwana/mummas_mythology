@@ -41,3 +41,21 @@ Shot: `{line, tone, mood, energy, buzz, cues, tr, layers:()=>[...], cast:[...], 
 - **New rig bits**: crown `matted`, tilak `'line'` (+`tilakCol`), prop `veena`, pose `japa` (joined hands, eyes closed).
 - **Tones**: `rose` (purple-rose dusk), `sunrise`.
 - **Layers** (fx.js): `canopy` (tree domes), `path` (perspective road), `birds`, `hutInside`, `hearth`, `anthill({x,y,w,h,from,to,t0,dur,glow})` (ants crawl on it), `nameRise({x,y,text,t0,n,rise,life})` (text floating up like smoke), `sun`, `water`, `skyCycle` (sun/moon time-lapse), `studyRoom`, `leafStack({fan})`, `clayLamp`, `axeDown({t0})`, `relics`.
+
+## Pacing pack (Dec 2026, ideas from a measured-style puppet-video skill; all opt-in, old videos render pixel-identical)
+- **`VIDEO3({autoCam:true})`**: every shot with no `cam.keys` gets a slow deterministic camera move (about 2.3 %/s zoom, capped at 16 %; even shots push in, odd shots pull out; every 3rd shot is pure zoom, then a slight rise, then a slight sink). Zoom stays >= 1 and the drift stays inside the zoom margin, so no black edges. Per shot: `cam:'auto'` asks for it, `cam:{auto:false}` opts out; explicit `cam.keys` always win (a `cam` object without keys, e.g. only `shake`, keeps its other fields and gets keys added).
+- **Transition `tr:'slit'`** (1.2 s, `trDur` to change): the old shot dims to black, a bright vertical slit opens in the middle and widens to reveal the new shot, which pulls back from 1.07x. Use it once, at the turning point.
+- **`VIDEO3({capCurrent:true})`**: the word being spoken right now is gold (`.cur`), spoken words bright, upcoming words grey.
+- **No curtain close / outro**: deliberately not added (owner: no intro, outro or end card).
+- `build3.js` now also rejects unknown `tr` names and `cam` strings other than `'auto'`.
+
+## Free checks (no render; run after `build3.js`, which also prints their warnings)
+```
+node tools/pacing-audit.js <topic> [--strict]   # visual changes/min, longest gap, shot lengths, still-camera shots, cut/transition mix, words/min
+node tools/story-lint.js   <topic> [--strict]   # hook (short first shot), twist at 45-90 %, one-line moral, tone-map arc (peak not early, energy actually changes)
+node tools/measure3.js [--no-audio]             # re-measure all engine3 videos -> tools/baseline3.json (music loudness too; needs Playwright + a built index.html)
+node tools/approve3.js <topic> [--status|--revoke]   # owner's OK; render3.js refuses a final render without it
+```
+- "Visual change" = a join (cut or transition), a pose act, a character `swap`, or a layer with `fade:[t0,..]` starting after 0.3 s.
+- Limits (per format) live in `tools/pacing-audit.js`; `tools/baseline3.json` `limits` overrides them. Our own numbers (Dec 2026): Shorts ~50 changes/min, longest gap ~3 s, music bed ~-20 LUFS; long-form ~28 changes/min.
+- Approval is tied to a fingerprint of `story.js` + `my-script.md` (`<topic>/.approved.json`, commit it). `render3.js --draft` never needs it; `--skip-approval` overrides. `make-video.command` writes the approval when the owner presses Enter after watching the draft.
