@@ -1,0 +1,307 @@
+{
+ "note": "Measured from our own finished engine3 videos by tools/measure3.js. \"limits\" is edited by hand and used by tools/pacing-audit.js.",
+ "measured": "2026-12-07",
+ "summary": {
+  "short": {
+   "videos": 3,
+   "changesPerMin": {
+    "median": 50.2,
+    "p10": 38.2,
+    "p90": 59.1
+   },
+   "medianGap": {
+    "median": 1.05,
+    "p10": 0.9,
+    "p90": 1.7
+   },
+   "maxGap": {
+    "median": 2.77,
+    "p10": 2.68,
+    "p90": 3.38
+   },
+   "medianShot": {
+    "median": 2.34,
+    "p10": 1.71,
+    "p90": 2.4
+   },
+   "longestShot": {
+    "median": 3.15,
+    "p10": 2.73,
+    "p90": 3.38
+   },
+   "shotsPerMin": {
+    "median": 25.5,
+    "p10": 24,
+    "p90": 31.8
+   },
+   "wordsPerMin": {
+    "median": 183,
+    "p10": 124,
+    "p90": 188
+   },
+   "captionShare": {
+    "median": 1,
+    "p10": 1,
+    "p90": 1
+   },
+   "cutShare": {
+    "median": 0.47,
+    "p10": 0.23,
+    "p90": 0.52
+   },
+   "musicLufs": {
+    "median": -20.3,
+    "min": -20.6,
+    "max": -19.7
+   }
+  },
+  "long": {
+   "videos": 2,
+   "changesPerMin": {
+    "median": 28.35,
+    "p10": 15.8,
+    "p90": 40.9
+   },
+   "medianGap": {
+    "median": 2.21,
+    "p10": 1.16,
+    "p90": 3.27
+   },
+   "maxGap": {
+    "median": 8.49,
+    "p10": 4.17,
+    "p90": 12.81
+   },
+   "medianShot": {
+    "median": 5.55,
+    "p10": 3.98,
+    "p90": 7.12
+   },
+   "longestShot": {
+    "median": 10.04,
+    "p10": 6.9,
+    "p90": 13.19
+   },
+   "shotsPerMin": {
+    "median": 10.95,
+    "p10": 8.3,
+    "p90": 13.6
+   },
+   "wordsPerMin": {
+    "median": 135.5,
+    "p10": 121,
+    "p90": 150
+   },
+   "captionShare": {
+    "median": 1,
+    "p10": 1,
+    "p90": 1
+   },
+   "cutShare": {
+    "median": 0.12,
+    "p10": 0.07,
+    "p90": 0.16
+   },
+   "musicLufs": {
+    "median": -20.1,
+    "min": -20.4,
+    "max": -19.8
+   }
+  }
+ },
+ "limits": {
+  "short": {
+   "maxGap": 5,
+   "maxShot": 6,
+   "maxCutShare": 0.9,
+   "minTransitionKinds": 2
+  },
+  "long": {
+   "maxGap": 10,
+   "maxShot": 15,
+   "maxCutShare": 0.9,
+   "minTransitionKinds": 2
+  }
+ },
+ "videos": [
+  {
+   "format": "long",
+   "topic": "arunasura-bhramari-long-form",
+   "duration": 69.2,
+   "narration": 66,
+   "shots": 15,
+   "changesPerMin": 40.9,
+   "medianGap": 1.16,
+   "maxGap": 4.17,
+   "medianShot": 3.98,
+   "longestShot": 6.9,
+   "shotsPerMin": 13.6,
+   "cameraMovingShare": 1,
+   "stillCameraShots": [],
+   "transitions": {
+    "fade": 3,
+    "zoom": 2,
+    "flash": 2,
+    "whip": 2,
+    "cut": 1,
+    "dip": 1,
+    "glow": 1,
+    "wipe": 1,
+    "iris": 1
+   },
+   "cutShare": 0.07,
+   "wordsPerMin": 150,
+   "captionShare": 1,
+   "moods": 10,
+   "pacingWarns": 0,
+   "storyWarns": 0,
+   "music": {
+    "lufs": -20.4,
+    "peakDb": -2.2,
+    "seconds": 70
+   }
+  },
+  {
+   "format": "short",
+   "topic": "arunasura-bhramari-short-form-v2",
+   "duration": 83.2,
+   "narration": 80,
+   "shots": 32,
+   "changesPerMin": 50.2,
+   "medianGap": 1.05,
+   "maxGap": 2.77,
+   "medianShot": 2.4,
+   "longestShot": 3.15,
+   "shotsPerMin": 24,
+   "cameraMovingShare": 1,
+   "stillCameraShots": [],
+   "transitions": {
+    "fade": 5,
+    "wipe": 2,
+    "zoom": 2,
+    "cut": 7,
+    "flash": 8,
+    "whip": 3,
+    "dip": 1,
+    "glow": 2,
+    "iris": 1
+   },
+   "cutShare": 0.23,
+   "wordsPerMin": 124,
+   "captionShare": 1,
+   "moods": 10,
+   "pacingWarns": 0,
+   "storyWarns": 0,
+   "music": {
+    "lufs": -20.3,
+    "peakDb": -2.7,
+    "seconds": 84
+   }
+  },
+  {
+   "format": "short",
+   "topic": "indra-ahilya-short-form",
+   "duration": 69,
+   "narration": 66,
+   "shots": 35,
+   "changesPerMin": 59.1,
+   "medianGap": 0.9,
+   "maxGap": 2.68,
+   "medianShot": 1.71,
+   "longestShot": 2.73,
+   "shotsPerMin": 31.8,
+   "cameraMovingShare": 1,
+   "stillCameraShots": [],
+   "transitions": {
+    "fade": 7,
+    "cut": 16,
+    "dip": 2,
+    "wipe": 2,
+    "whip": 3,
+    "glow": 2,
+    "flash": 2
+   },
+   "cutShare": 0.47,
+   "wordsPerMin": 188,
+   "captionShare": 1,
+   "moods": 9,
+   "pacingWarns": 0,
+   "storyWarns": 0,
+   "music": {
+    "lufs": -20.6,
+    "peakDb": -1.2,
+    "seconds": 70
+   }
+  },
+  {
+   "format": "long",
+   "topic": "kalki-avatar-long-form",
+   "duration": 591.8,
+   "narration": 588.4,
+   "shots": 81,
+   "changesPerMin": 15.8,
+   "medianGap": 3.27,
+   "maxGap": 12.81,
+   "medianShot": 7.12,
+   "longestShot": 13.19,
+   "shotsPerMin": 8.3,
+   "cameraMovingShare": 1,
+   "stillCameraShots": [],
+   "transitions": {
+    "fade": 28,
+    "whip": 5,
+    "dip": 14,
+    "glow": 14,
+    "iris": 1,
+    "cut": 13,
+    "wipe": 3,
+    "flash": 2
+   },
+   "cutShare": 0.16,
+   "wordsPerMin": 121,
+   "captionShare": 1,
+   "moods": 11,
+   "pacingWarns": 1,
+   "storyWarns": 1,
+   "music": {
+    "lufs": -19.8,
+    "peakDb": -0.6,
+    "seconds": 592
+   }
+  },
+  {
+   "format": "short",
+   "topic": "valmiki-ratnakar-short-form",
+   "duration": 69,
+   "narration": 66,
+   "shots": 28,
+   "changesPerMin": 38.2,
+   "medianGap": 1.7,
+   "maxGap": 3.38,
+   "medianShot": 2.34,
+   "longestShot": 3.38,
+   "shotsPerMin": 25.5,
+   "cameraMovingShare": 1,
+   "stillCameraShots": [],
+   "transitions": {
+    "cut": 14,
+    "fade": 5,
+    "dip": 4,
+    "wipe": 1,
+    "whip": 1,
+    "glow": 2
+   },
+   "cutShare": 0.52,
+   "wordsPerMin": 183,
+   "captionShare": 1,
+   "moods": 10,
+   "pacingWarns": 0,
+   "storyWarns": 1,
+   "music": {
+    "lufs": -19.7,
+    "peakDb": -2.2,
+    "seconds": 70
+   }
+  }
+ ]
+}

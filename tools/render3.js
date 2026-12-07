@@ -5,7 +5,9 @@
    16:9 story.js (no format set) -> 1920x1080. story.js with VIDEO3({format:'short',...}) -> 1080x1920 (9:16 Short).
    Picture : every frame is drawn by __ENGINE.seek(t) and captured. Sound: the video's own composed music (from the tone map), plus
              your voice if a file is given (or voice.m4a / voice.mp3 / voice.wav sits in the topic folder). The music ducks under the voice.
-   --draft = half size, fast check.   NOTE: first version, not yet run on a Mac; report problems and they will be fixed.
+   --draft = half size, fast check (never needs approval).
+   The final (non-draft) render needs the owner's approval of the current story: node tools/approve3.js <topic> (make-video.command does it
+   after you watch the draft). Any change to story.js / my-script.md asks again. --skip-approval overrides.   NOTE: first version, not yet run on a Mac; report problems and they will be fixed.
    ===================================================================== */
 const fs = require('fs'), path = require('path'), { spawn, spawnSync } = require('child_process');
 const ROOT = path.join(__dirname, '..'), args = process.argv.slice(2), topic = (args.find(a => !a.startsWith('--')) || '').replace(/\/$/, '');
@@ -14,6 +16,11 @@ if (!topic) { console.log('Usage: node tools/render3.js <topic-folder> [--voice 
 const DIR = path.join(ROOT, topic), HTML = path.join(DIR, 'index.html');
 if (!fs.existsSync(HTML)) { console.error(`✗ run first: node tools/build3.js ${topic}`); process.exit(1); }
 if (spawnSync('ffmpeg', ['-version']).status !== 0) { console.error('✗ ffmpeg missing. Run: brew install ffmpeg'); process.exit(1); }
+if (!opt('draft') && !opt('skip-approval')) {
+  const ap = require('./approve3').status(DIR);
+  if (!ap.ok) { console.error(`✗ Final render needs approval (${ap.why}).\n  Make a draft first (node tools/render3.js ${topic} --draft), watch it, and when you are happy run:\n    node tools/approve3.js ${topic}`); process.exit(3); }
+  console.log('✓ Approved ' + ap.at);
+}
 const { chromium } = require('playwright');
 const FPS = +opt('fps') || 30, DRAFT = !!opt('draft'), DSF = DRAFT ? 1 : 2, MV = +opt('musicvol') || .45;
 const SHORT = /format\s*:\s*['"]short['"]/.test(fs.readFileSync(HTML, 'utf8'));

@@ -38,7 +38,7 @@ let stage, cv, g, cvA, gA, cvB, gB, bloomCv, bloomG, grainCv, capEl, ui = {};
 function mkCanvas(w = W, h = H) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
 
 function evalCam(shot, t) {
-  const c = shot.cam || {}, k = c.keys ? keyAt(c.keys.map(a => [a[0], [a[1], a[2], a[3]], a[4]]), t, [W / 2, H / 2, 1]) : [W / 2, H / 2, 1];
+  const c = shot._autoCam || (shot.cam && typeof shot.cam === 'object' ? shot.cam : {}), k = c.keys ? keyAt(c.keys.map(a => [a[0], [a[1], a[2], a[3]], a[4]]), t, [W / 2, H / 2, 1]) : [W / 2, H / 2, 1];
   let [fx, fy, Z] = Array.isArray(k) ? k : [W / 2, H / 2, 1];
   const sh = c.shake ? c.shake * (shot._shakeEnv ? shot._shakeEnv(t) : 1) : 0;
   if (sh) { fx += Math.sin(t * 47.3) * sh + Math.sin(t * 91.7) * sh * .5; fy += Math.cos(t * 53.1) * sh + Math.cos(t * 83.3) * sh * .5; }
@@ -82,9 +82,23 @@ function castItem(e) {
   } };
 }
 
+/* autoCam (opt-in): a slow, deterministic camera move for shots that have no cam keys, so no shot is ever static.
+   VIDEO3({autoCam:true}) turns it on for every shot without keys; a shot can use cam:'auto' to ask for it, or cam:{auto:false} to opt out.
+   Pattern by shot number: even shots push in, odd shots pull out; every 3rd shot is pure zoom, then it rises, then it sinks.
+   Zoom stays >= 1 and the sideways/vertical drift stays inside the margin the zoom creates, so no black edges appear. */
+function autoCamFor(cfg, i) {
+  const s = cfg.shots[i], c = s.cam;
+  if (c && typeof c === 'object' && (c.keys || c.auto === false)) return null;
+  if (!(cfg.autoCam || c === 'auto' || (c && c.auto))) return null;
+  const P = PLAN.shots[i], d = (P ? P.dur : 3) + 1, z = Math.min(.16, .023 * d), z0 = i % 2 ? 1 + z : 1, z1 = i % 2 ? 1 : 1 + z;
+  const room = (H / 2) * (1 - 1 / (1 + z)) * .8, dir = [0, -1, 1][i % 3], dy = dir * Math.min(room, 38), y0 = H / 2 - dy / 2, y1 = H / 2 + dy / 2;
+  return Object.assign({}, typeof c === 'object' ? c : {}, { keys: [[0, W / 2, y0, z0, 'lin'], [d, W / 2, y1, z1, 'lin']] });
+}
+
 /* shot = prepared on first use */
 function prepShot(cfg, i) {
   const s = cfg.shots[i]; if (s._items) return s;
+  s._autoCam = autoCamFor(cfg, i);
   const layers = typeof s.layers === 'function' ? s.layers() : (s.layers || []);
   s._items = layers.concat((s.cast || []).map(castItem));
   s._items.forEach((it, k) => it._k = k);
@@ -107,7 +121,7 @@ function renderShot(gg, cfg, i, t) {
 }
 
 /* ------------------------------ transitions ------------------------------ */
-const TR_DUR = { fade: .8, dip: 1.1, flash: .55, whip: .5, wipe: .9, iris: .95, zoom: .75, cut: 0, glow: 1.0 };
+const TR_DUR = { fade: .8, dip: 1.1, flash: .55, whip: .5, wipe: .9, iris: .95, zoom: .75, cut: 0, glow: 1.0, slit: 1.2 };
 function composite(main, A, B, k, type, shot) {
   main.save();
   if (type === 'fade' || type === 'glow') { main.drawImage(A, 0, 0); main.globalAlpha = 1 - EASE.io(k); main.drawImage(B, 0, 0); if (type === 'glow') { main.globalAlpha = Math.sin(k * Math.PI) * .5; main.globalCompositeOperation = 'lighter'; main.fillStyle = '#ffe9b0'; main.fillRect(0, 0, W, H); } }
@@ -115,6 +129,16 @@ function composite(main, A, B, k, type, shot) {
   else if (type === 'whip') { const e = EASE.cub(k); for (let j = 0; j < 5; j++) { const o = (j - 2) * 38 * Math.sin(k * Math.PI); main.globalAlpha = j === 2 ? 1 : .35; main.drawImage(B, -e * W + o, 0); main.drawImage(A, (1 - e) * W + o, 0); } }
   else if (type === 'wipe') { main.drawImage(B, 0, 0); const x = EASE.io(k) * (W + 300) - 150; main.save(); main.beginPath(); main.rect(0, 0, x, H); main.clip(); main.drawImage(A, 0, 0); main.restore(); const gr = main.createLinearGradient(x - 150, 0, x + 150, 0); gr.addColorStop(0, 'rgba(255,240,200,0)'); gr.addColorStop(.5, 'rgba(255,240,200,.25)'); gr.addColorStop(1, 'rgba(255,240,200,0)'); main.fillStyle = gr; main.fillRect(x - 150, 0, 300, H); }
   else if (type === 'iris') { main.drawImage(B, 0, 0); const [cx, cy] = shot.trAt || [W / 2, H / 2], R = EASE.io(k) * Math.hypot(W, H); main.save(); main.beginPath(); main.arc(cx, cy, R, 0, TAU); main.clip(); main.drawImage(A, 0, 0); main.restore(); main.strokeStyle = 'rgba(255,235,180,.5)'; main.lineWidth = 4; main.beginPath(); main.arc(cx, cy, R, 0, TAU); main.stroke(); }
+  else if (type === 'slit') { /* light-slit reveal: the old shot (B) dims to black, a bright vertical slit opens in the middle and widens to show the new shot (A), which pulls back from 1.07x */
+    if (k < .22) { main.drawImage(B, 0, 0); main.fillStyle = '#000'; main.globalAlpha = EASE.in(k / .22); main.fillRect(0, 0, W, H); }
+    else {
+      main.fillStyle = '#000'; main.fillRect(0, 0, W, H);
+      const e = EASE.io((k - .22) / .78), hw = 3 + Math.pow(e, 1.6) * (W / 2 + 80), sc = 1.07 - .07 * e;
+      main.save(); main.beginPath(); main.rect(W / 2 - hw, 0, hw * 2, H); main.clip(); main.translate(W / 2, H / 2); main.scale(sc, sc); main.translate(-W / 2, -H / 2); main.drawImage(A, 0, 0); main.restore();
+      const ga = (1 - e * .85) * .95; main.globalCompositeOperation = 'lighter';
+      [-1, 1].forEach(sd => { const x = W / 2 + sd * hw, gr = main.createLinearGradient(x, 0, x + sd * 70, 0); gr.addColorStop(0, `rgba(255,238,196,${ga})`); gr.addColorStop(1, 'rgba(255,238,196,0)'); main.fillStyle = gr; main.fillRect(sd < 0 ? x - 70 : x, 0, 70, H); });
+    }
+  }
   else if (type === 'zoom') { const e = EASE.io(k); main.drawImage(A, 0, 0); main.globalAlpha = 1 - e; main.translate(W / 2, H / 2); const z = 1 + e * 1.4; main.scale(z, z); main.translate(-W / 2, -H / 2); main.drawImage(B, 0, 0); }
   else main.drawImage(A, 0, 0);
   main.restore();
@@ -157,7 +181,9 @@ function updateCaption(t, i, local) {
   if (CFG._noText || s.nocap || !P.words.length) { capEl.style.opacity = 0; return; }
   if (capEl._shot !== i) { capEl.innerHTML = P.words.map((w, k) => `<span data-k="${k}">${w.text}</span>`).join(' '); capEl._shot = i; capEl._spans = [...capEl.children]; }
   const a = Math.min(clamp(local / .3), clamp((P.dur - local) / .3)); capEl.style.opacity = a; if (s.capY !== undefined) { capEl.style.top = s.capY + 'px'; capEl.style.bottom = 'auto'; } else { capEl.style.top = 'auto'; capEl.style.bottom = ''; }
-  capEl._spans.forEach((sp, k) => { const on = t >= P.words[k].t; if (sp._on !== on) { sp._on = on; sp.className = on ? 'on' : ''; } });
+  /* capCurrent:true in VIDEO3 also marks the word being spoken right now (class "cur", gold) */
+  const cur = CFG.capCurrent;
+  capEl._spans.forEach((sp, k) => { const on = t >= P.words[k].t, c = cur && on && t < P.words[k].e, cls = c ? 'on cur' : on ? 'on' : ''; if (sp._cls !== cls) { sp._cls = cls; sp.className = cls; } });
 }
 
 /* ------------------------------ boot ------------------------------ */

@@ -10,3 +10,4 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:Mukta
 #ui input{flex:1}
 #splash{position:fixed;inset:0;background:rgba(0,0,0,.55);color:#fff;align-items:center;justify-content:center;text-align:center;cursor:pointer;z-index:9}
 #splash .t{font-size:84px}#splash .s{font-size:22px;margin-top:6px;opacity:.85}
+#cap span.cur{color:#ffe29a;text-shadow:0 3px 16px rgba(0,0,0,.95),0 0 3px rgba(0,0,0,.8),0 0 26px rgba(255,200,90,.55)}
