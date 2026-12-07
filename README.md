@@ -25,6 +25,10 @@ Build `node tools/build3.js <topic>-long-form`, open `index.html` in Chrome (cli
 
 Second engine3 video and first 9:16 Short on it: `indra-ahilya-short-form/` (Indra, Kutsa and Ahilya; vedic cast, night village, lit hall, palm-leaf manuscripts, character swap/disguise). New pieces are listed at the bottom of `engine3/API.md`.
 
+## Voice polish
+
+`node tools/voice-polish.js raw.m4a` turns a raw voice recording into a clean, warm, calm narration track (`raw-polished.wav`, 48 kHz, -16 LUFS). Presets: `--preset calm` (default), `deep` (lower, more mature), `natural` (lightest). Tweak with `--denoise 0..1` and `--deeper <semitones>`. Needs ffmpeg only.
+
 ## Viewing
 
 - Open any `index.html` in Chrome. Add `?shot=N` to jump to one shot, `?notext=1` to hide captions, or `?clean=1` to hide the controls.
