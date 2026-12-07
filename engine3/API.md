@@ -59,3 +59,8 @@ node tools/approve3.js <topic> [--status|--revoke]   # owner's OK; render3.js re
 - "Visual change" = a join (cut or transition), a pose act, a character `swap`, or a layer with `fade:[t0,..]` starting after 0.3 s.
 - Limits (per format) live in `tools/pacing-audit.js`; `tools/baseline3.json` `limits` overrides them. Our own numbers (Dec 2026): Shorts ~50 changes/min, longest gap ~3 s, music bed ~-20 LUFS; long-form ~28 changes/min.
 - Approval is tied to a fingerprint of `story.js` + `my-script.md` (`<topic>/.approved.json`, commit it). `render3.js --draft` never needs it; `--skip-approval` overrides. `make-video.command` writes the approval when the owner presses Enter after watching the draft.
+
+## Hanuman / Ramayana pack (Dec 2026, `hanuman-chalisa-1-short-form/`)
+- **Characters** (cast.js): `hanuman` (vanara: fur-brown skin, mane, pale muzzle, big ears, gold hoops, olive-gold cone crown, red cape, curling tail, gada), `hanumanSeat` (seated, no props), `hanumanSanyasi` (ascetic with kamandalu + danda, for the disguise), `ramR` (blue skin, jata crown, gold drape, bow), `lakshmanR` (brown skin, bun, green drape, bow). Do not confuse `ramR` with `rama` (Kalki's wife).
+- **Rig bits**: `head.vanara:true` (vanara face, mane and ears in body.js), props `gada` (ball at the +y end, so a hanging arm holds it upright) and `dand` (staff). Use pose `hipL` for the standing Hanuman with gada. A reveal (sanyasi -> Hanuman) is two cast entries with crossing `alpha` keyframes.
+- Story helpers worth copying: `threeVedas` (three palm leaves rising one by one), `bigGada(x,y,sc,rot,fade)`, caption shade under `leaves()`.

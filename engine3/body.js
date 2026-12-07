@@ -183,8 +183,53 @@ function drawBrow(g, S, k, P) {
   g.strokeStyle = H.brow || '#15110e'; g.lineCap = 'round';
   let px = ix, py = iy + (b < 0 ? -b * 3 : 0); for (let i = 1; i <= 8; i++) { const t = i / 8, x = (1 - t) * (1 - t) * ix + 2 * t * (1 - t) * mx + t * t * ox, y = (1 - t) * (1 - t) * (iy + (b < 0 ? -b * 3 : 0)) + 2 * t * (1 - t) * my + t * t * oy; g.lineWidth = lerp(bw * 1.05, bw * .4, t); g.beginPath(); g.moveTo(px, py); g.lineTo(x, y); g.stroke(); px = x; py = y; }
 }
+/* ------------------------------ vanara (Hanuman) face, Dec 2026 ------------------------------ */
+/* fur ruff around the face: a jagged ring of darker fur, drawn behind ears and face */
+function drawVanaraMane(g, S, st, P) {
+  const H = S.head, sk = S.skin, fx = P.hdx * 4, col = H.mane || shade(sk.d, -.15), n = 22, sw = Math.sin(st.t * 1.6 + (S.seed || 0)) * 1.4;
+  g.beginPath();
+  for (let i = 0; i <= n * 2; i++) {
+    const a = i / (n * 2) * TAU + Math.PI / 2, big = i % 2 === 0, low = Math.sin(a - Math.PI / 2) > 0 ? 1 : 0; /* lower half hangs longer, like cheek fur */
+    const rx = (big ? 66 : 54) + low * (big ? 8 : 4), ry = (big ? 78 : 64) + low * (big ? 14 : 6), x = fx * .5 + Math.cos(a) * rx + (big ? sw * Math.cos(a) : 0), y = -2 + Math.sin(a) * ry;
+    i ? g.lineTo(x, y) : g.moveTo(x, y);
+  }
+  g.closePath();
+  const gr = g.createRadialGradient(0, -4, 20, 0, -4, 80); gr.addColorStop(0, shade(col, .08)); gr.addColorStop(1, shade(col, -.3)); g.fillStyle = gr; g.fill();
+  g.strokeStyle = rgba(S.rim, .45); g.lineWidth = 2; g.lineJoin = 'round'; g.stroke();
+}
+function drawVanaraFace(g, S, st, P, o) {
+  const H = S.head, fx = P.hdx * 5, sk = S.skin, muz = H.muzzle || mixc(sk.l, '#e4c08e', .45);
+  facePath(g, S); g.fillStyle = hgrad(g, -44, 44, sk.d, sk.b, sk.l); g.fill();
+  g.save(); facePath(g, S); g.clip();
+  const sg = g.createLinearGradient(-44, 0, 44, 0); sg.addColorStop(0, 'rgba(0,0,0,.28)'); sg.addColorStop(.45, 'rgba(0,0,0,0)'); sg.addColorStop(1, 'rgba(255,255,255,.08)'); g.fillStyle = sg; g.fillRect(-46, -70, 92, 140);
+  const tg = g.createLinearGradient(0, -66, 0, -30); tg.addColorStop(0, 'rgba(0,0,0,.42)'); tg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = tg; g.fillRect(-46, -66, 92, 40);
+  /* brow ridge: a darker heavy band over the eyes */
+  g.fillStyle = rgba(shade(sk.d, -.35), .34); g.beginPath(); g.moveTo(-42, -26); g.quadraticCurveTo(fx, -38, 42, -26); g.lineTo(42, -14); g.quadraticCurveTo(fx, -22, -42, -14); g.closePath(); g.fill();
+  /* pale muzzle */
+  const mg = g.createRadialGradient(fx * .6 - 6, 14, 4, fx * .6, 22, 40); mg.addColorStop(0, shade(muz, .12)); mg.addColorStop(.7, muz); mg.addColorStop(1, shade(muz, -.22));
+  g.beginPath(); g.moveTo(-30, 2); g.bezierCurveTo(-34, -6, -14, -10, fx * .6, -6); g.bezierCurveTo(14, -10, 34, -6, 30, 2); g.bezierCurveTo(40, 30, 28, 58, fx * .6, 62); g.bezierCurveTo(-28, 58, -40, 30, -30, 2); g.closePath(); g.fillStyle = mg; g.fill();
+  g.strokeStyle = rgba(shade(sk.d, -.4), .38); g.lineWidth = 1.8; g.stroke();
+  /* cheek fold lines */
+  g.strokeStyle = rgba(shade(sk.d, -.4), .3); g.lineWidth = 1.6; for (const k of [-1, 1]) { g.beginPath(); g.moveTo(k * 12 + fx, 20); g.quadraticCurveTo(k * 24 + fx, 30, k * 20 + fx, 46); g.stroke(); }
+  g.restore();
+  g.strokeStyle = rgba(S.rim, .4); g.lineWidth = 2; facePath(g, S); g.stroke();
+  drawEye(g, S, -1, st, P); drawEye(g, S, 1, st, P);
+  /* heavy brows */
+  drawBrow(g, S, -1, P); drawBrow(g, S, 1, P);
+  /* flat nose with two curled nostrils */
+  g.strokeStyle = rgba(shade(sk.d, -.55), .85); g.lineWidth = 2.6; g.lineCap = 'round';
+  for (const k of [-1, 1]) { g.beginPath(); g.moveTo(fx + k * 3, 14); g.quadraticCurveTo(fx + k * 11, 12, fx + k * 10, 20); g.quadraticCurveTo(fx + k * 7, 25, fx + k * 4, 21); g.stroke(); }
+  /* mouth: a long gentle line, opens while talking */
+  const sm = clamp(P.smile, -1, 1), op = clamp(P.open + (st.talk ? .34 * Math.abs(Math.sin(st.t * 12.5)) + .06 : 0), 0, 1.2), my = 44, ye = my - sm * 3, cy = my + sm * 6.5;
+  g.strokeStyle = rgba(shade(sk.d, -.6), .5); g.lineWidth = 1.6; g.beginPath(); g.moveTo(fx, 24); g.lineTo(fx, 34); g.stroke();
+  if (op > .12) { g.fillStyle = '#2a0f0c'; g.beginPath(); g.ellipse(fx, my + 3, 13 + op * 3, 2.6 + op * 9, 0, 0, TAU); g.fill(); g.fillStyle = '#efe6d2'; if (op > .3) g.fillRect(fx - 10, my + 3 - op * 8, 20, 3); g.strokeStyle = rgba(shade(sk.d, -.55), .9); g.lineWidth = 2.4; g.beginPath(); g.ellipse(fx, my + 3, 13 + op * 3, 2.6 + op * 9, 0, 0, TAU); g.stroke(); }
+  else { g.strokeStyle = rgba(shade(sk.d, -.65), .95); g.lineWidth = 2.6; g.beginPath(); g.moveTo(fx - 17, ye); g.quadraticCurveTo(fx, cy, fx + 17, ye); g.stroke(); g.lineWidth = 1.6; g.strokeStyle = rgba(shade(muz, .2), .5); g.beginPath(); g.moveTo(fx - 14, ye + 3); g.quadraticCurveTo(fx, cy + 4, fx + 14, ye + 3); g.stroke(); }
+  /* vaishnava tilak: white U with a red line */
+  if (H.tilak) { g.fillStyle = '#efe8d4'; g.beginPath(); g.moveTo(fx - 9, -62); g.lineTo(fx - 4, -34); g.lineTo(fx, -42); g.lineTo(fx + 4, -34); g.lineTo(fx + 9, -62); g.lineTo(fx + 5.5, -62); g.lineTo(fx, -47); g.lineTo(fx - 5.5, -62); g.closePath(); g.fill(); g.fillStyle = '#b3201e'; g.beginPath(); g.roundRect(fx - 1.8, -60, 3.6, 21, 1.8); g.fill(); }
+}
 function drawFace(g, S, st, P, o) {
   const H = S.head, fx = P.hdx * 5, sk = S.skin;
+  if (H.vanara) return drawVanaraFace(g, S, st, P, o);
   facePath(g, S); g.fillStyle = hgrad(g, -42, 42, sk.d, sk.b, sk.l); g.fill();
   g.save(); facePath(g, S); g.clip();
   const sg = g.createLinearGradient(-42, 0, 42, 0); sg.addColorStop(0, 'rgba(0,0,0,.3)'); sg.addColorStop(.42, 'rgba(0,0,0,0)'); sg.addColorStop(1, 'rgba(255,255,255,.1)'); g.fillStyle = sg; g.fillRect(-44, -70, 88, 140);
@@ -234,9 +279,18 @@ function drawHead(g, S, st, P, o) {
   const ns = g.createLinearGradient(0, 38, 0, 84); ns.addColorStop(0, 'rgba(0,0,0,.5)'); ns.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = ns; g.fill(); g.strokeStyle = rgba(S.rim, .3); g.lineWidth = 1.6; g.stroke();
   if (!S.female) { g.beginPath(); g.ellipse(2, 70, 3.4, 5, 0, 0, TAU); g.fillStyle = rgba(sk.l, .3); g.fill(); }
   /* ears + kundala earrings */
+  if (S.head.vanara) drawVanaraMane(g, S, st, P);
   for (const k of [-1, 1]) {
-    g.beginPath(); g.ellipse(k * 40, 2, 7, 14, k * .12, 0, TAU); g.fillStyle = hgrad(g, k * 33, k * 47, sk.d, sk.b, sk.l); g.fill(); g.strokeStyle = rgba(S.rim, .32); g.lineWidth = 1.5; g.stroke(); g.strokeStyle = rgba(shade(sk.d, -.4), .5); g.lineWidth = 1.4; g.beginPath(); g.ellipse(k * 40.5, 2, 3.2, 8, k * .12, -.5, 3.4); g.stroke();
-    if (S.head.earring !== false) { const sw = Math.sin(st.t * 1.8 + k) * 2; g.beginPath(); g.arc(k * 42, 18, 6, 0, TAU); g.fillStyle = S.gold; g.fill(); g.strokeStyle = S.gold; g.lineWidth = 3; g.beginPath(); g.arc(k * 42 + sw * .3, 30, 10, 0, TAU); g.stroke(); g.beginPath(); g.arc(k * 42 + sw, 44, 5.5, 0, TAU); g.fillStyle = S.pendant || '#c3392e'; g.fill(); g.strokeStyle = 'rgba(255,245,210,.85)'; g.lineWidth = 1.4; g.stroke(); }
+    if (S.head.vanara) { /* big round vanara ears */
+      g.beginPath(); g.ellipse(k * 52, -4, 15, 21, k * .18, 0, TAU); g.fillStyle = hgrad(g, k * 40, k * 66, sk.d, sk.b, sk.l); g.fill(); g.strokeStyle = rgba(S.rim, .4); g.lineWidth = 1.8; g.stroke();
+      g.beginPath(); g.ellipse(k * 52, -3, 8, 13, k * .18, 0, TAU); g.fillStyle = mixc(sk.l, '#c88a60', .5); g.fill();
+    } else {
+    g.beginPath(); g.ellipse(k * 40, 2, 7, 14, k * .12, 0, TAU); g.fillStyle = hgrad(g, k * 33, k * 47, sk.d, sk.b, sk.l); g.fill(); g.strokeStyle = rgba(S.rim, .32); g.lineWidth = 1.5; g.stroke(); g.strokeStyle = rgba(shade(sk.d, -.4), .5); g.lineWidth = 1.4; g.beginPath(); g.ellipse(k * 40.5, 2, 3.2, 8, k * .12, -.5, 3.4); g.stroke(); }
+    if (S.head.earring !== false) { const sw = Math.sin(st.t * 1.8 + k) * 2;
+      if (S.head.vanara) { /* big gold hoop with a red bead */
+        g.strokeStyle = S.gold; g.lineWidth = 5; g.beginPath(); g.arc(k * 56 + sw * .3, 40, 17, 0, TAU); g.stroke(); g.strokeStyle = 'rgba(255,245,210,.7)'; g.lineWidth = 1.4; g.beginPath(); g.arc(k * 56 + sw * .3, 40, 19.5, .3, 2.2); g.stroke();
+        g.beginPath(); g.arc(k * 56 + sw * .3, 58, 6.5, 0, TAU); g.fillStyle = S.pendant || '#9a2a24'; g.fill(); g.strokeStyle = S.gold; g.lineWidth = 2; g.stroke();
+      } else { g.beginPath(); g.arc(k * 42, 18, 6, 0, TAU); g.fillStyle = S.gold; g.fill(); g.strokeStyle = S.gold; g.lineWidth = 3; g.beginPath(); g.arc(k * 42 + sw * .3, 30, 10, 0, TAU); g.stroke(); g.beginPath(); g.arc(k * 42 + sw, 44, 5.5, 0, TAU); g.fillStyle = S.pendant || '#c3392e'; g.fill(); g.strokeStyle = 'rgba(255,245,210,.85)'; g.lineWidth = 1.4; g.stroke(); } }
   }
   if (S.crown && S.crown.type === 'veil') drawVeilBack(g, S);
   /* neck drawn above, so the veil sits behind the face */

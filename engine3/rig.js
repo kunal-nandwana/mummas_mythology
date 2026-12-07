@@ -125,6 +125,21 @@ const PROPS = {
   veena(g, S, t) { g.lineCap = 'round'; g.strokeStyle = '#7a4a1c'; g.lineWidth = 9; g.beginPath(); g.moveTo(0, 150); g.lineTo(0, -290); g.stroke();
     g.strokeStyle = rgba(S.gold, .9); g.lineWidth = 2; g.beginPath(); g.moveTo(-3, 140); g.lineTo(-3, -280); g.moveTo(3, 140); g.lineTo(3, -280); g.stroke();
     for (const [y, r] of [[-312, 27], [120, 40]]) { const rg = g.createRadialGradient(-r * .3, y - r * .3, 3, 0, y, r); rg.addColorStop(0, '#f6a63c'); rg.addColorStop(1, '#b8601c'); g.beginPath(); g.arc(0, y, r, 0, TAU); g.fillStyle = rg; g.fill(); g.strokeStyle = rgba(S.gold, .9); g.lineWidth = 3; g.stroke(); g.beginPath(); g.arc(0, y, r * .55, 0, TAU); g.strokeStyle = rgba('#fff0c0', .35); g.lineWidth = 2; g.stroke(); } },
+  /* Hanuman's gada (Dec 2026): ball at the +y end, so a hanging arm holds it upright with the ball above the hand. A studded melon-shaped head with ribs and a top spike */
+  gada(g, S, t) { const go = S.gold, cy = 372, rx = 54, ry = 70; g.rotate(.42); g.lineCap = 'round';
+    g.strokeStyle = '#6a5a2a'; g.lineWidth = 17; g.beginPath(); g.moveTo(0, -84); g.lineTo(0, cy - 40); g.stroke(); g.strokeStyle = shade('#b8a45a', .15); g.lineWidth = 5; g.beginPath(); g.moveTo(-4, -80); g.lineTo(-4, cy - 44); g.stroke();
+    g.strokeStyle = go; g.lineWidth = 5; for (const y of [-40, 14, 238]) { g.beginPath(); g.moveTo(-11, y); g.lineTo(11, y); g.stroke(); }
+    g.beginPath(); g.ellipse(0, -90, 13, 8, 0, 0, TAU); g.fillStyle = go; g.fill(); g.strokeStyle = 'rgba(255,245,210,.7)'; g.lineWidth = 1.6; g.stroke();
+    g.beginPath(); g.moveTo(-14, cy - 62); g.lineTo(14, cy - 62); g.lineTo(10, cy - 74); g.lineTo(-10, cy - 74); g.closePath(); g.fillStyle = go; g.fill(); g.stroke();
+    const gr = g.createRadialGradient(-rx * .35, cy - ry * .3, 6, 0, cy, ry * 1.1); gr.addColorStop(0, '#d2c070'); gr.addColorStop(.55, '#97873f'); gr.addColorStop(1, '#4a4220');
+    g.beginPath(); g.ellipse(0, cy, rx, ry, 0, 0, TAU); g.fillStyle = gr; g.fill(); g.strokeStyle = rgba('#fff0c0', .75); g.lineWidth = 2.6; g.stroke();
+    g.save(); g.beginPath(); g.ellipse(0, cy, rx, ry, 0, 0, TAU); g.clip(); g.strokeStyle = rgba('#3a3216', .55); g.lineWidth = 2.2; for (const k of [-.62, -.3, 0, .3, .62]) { g.beginPath(); g.moveTo(0, cy - ry); g.quadraticCurveTo(k * rx * 2.1, cy, 0, cy + ry); g.stroke(); } g.restore();
+    g.fillStyle = '#a8322a'; for (const [x, y] of [[-22, 14], [22, 14], [-30, -22], [30, -22], [0, 34], [0, -34]]) { g.beginPath(); g.arc(x * .9, cy + y - 14, 4.6, 0, TAU); g.fill(); g.strokeStyle = rgba('#ffe0b0', .8); g.lineWidth = 1.2; g.stroke(); }
+    g.beginPath(); g.moveTo(-9, cy + ry - 6); g.lineTo(0, cy + ry + 26); g.lineTo(9, cy + ry - 6); g.closePath(); g.fillStyle = go; g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(-8, cy - ry + 6); g.lineTo(0, cy - ry - 34); g.lineTo(8, cy - ry + 6); g.closePath(); g.fillStyle = go; g.fill(); g.stroke(); },
+  /* a plain wooden staff (sanyasi's danda), long end up for a hanging arm */
+  dand(g, S, t) { g.lineCap = 'round'; g.strokeStyle = '#4a3220'; g.lineWidth = 10; g.beginPath(); g.moveTo(0, -150); g.lineTo(0, 330); g.stroke(); g.strokeStyle = 'rgba(255,225,170,.28)'; g.lineWidth = 3; g.beginPath(); g.moveTo(-3, -146); g.lineTo(-3, 326); g.stroke();
+    g.strokeStyle = '#6a4a28'; g.lineWidth = 5; for (const y of [130, 300]) { g.beginPath(); g.moveTo(-8, y); g.lineTo(8, y); g.stroke(); } g.fillStyle = '#6a5a3a'; g.beginPath(); g.arc(0, 334, 8, 0, TAU); g.fill(); },
   none() { },
 };
 
