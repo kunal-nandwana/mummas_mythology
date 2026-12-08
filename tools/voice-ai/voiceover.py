@@ -30,19 +30,20 @@ if os.path.isfile(_certs) and os.path.getsize(_certs) > 0:
 
 # style -> (exaggeration, cfg_weight, temperature, pause after sentence in s)
 # exaggeration = emotional intensity; lower cfg_weight = slower, more deliberate delivery.
+# Chatterbox guidance: expressive speech = exaggeration ~0.7+ with cfg_weight ~0.3; low temperature = monotone.
 STYLES = {
-    "narrate":  (0.50, 0.45, 0.80, 0.35),   # default storytelling
-    "calm":     (0.35, 0.50, 0.70, 0.45),
-    "warm":     (0.55, 0.40, 0.80, 0.40),
-    "sad":      (0.60, 0.35, 0.75, 0.55),
-    "mystery":  (0.65, 0.30, 0.80, 0.50),
-    "dramatic": (0.80, 0.30, 0.85, 0.45),
-    "excited":  (1.00, 0.30, 0.90, 0.30),
-    "angry":    (1.20, 0.30, 0.90, 0.30),
+    "narrate":  (0.60, 0.40, 0.90, 0.35),   # default storytelling
+    "calm":     (0.45, 0.45, 0.85, 0.45),
+    "warm":     (0.65, 0.35, 0.90, 0.40),
+    "sad":      (0.75, 0.30, 0.90, 0.55),
+    "mystery":  (0.80, 0.30, 0.90, 0.50),
+    "dramatic": (1.00, 0.25, 0.95, 0.45),
+    "excited":  (1.20, 0.30, 1.00, 0.30),
+    "angry":    (1.40, 0.30, 1.00, 0.30),
 }
 PARAGRAPH_PAUSE = 0.9
-MAX_CHARS = 200            # longer sentences are split at commas so the model stays stable
-CODE_VERSION = 1           # bump to invalidate cached lines when generation logic changes
+MAX_CHARS = 180            # sentences of one style are spoken together up to this length (natural flow)
+CODE_VERSION = 2           # bump to invalidate cached lines when generation logic changes
 
 
 def parse_script(text):
@@ -68,10 +69,18 @@ def parse_script(text):
                 else:
                     sys.exit(f"✗ unknown tag [{tag}]. Use one of: {', '.join(STYLES)} or [pause 1.5]")
                 continue
+            # join neighbouring sentences (same style, same line) so intonation flows across them
+            group = ""
             for sent in re.split(r"(?<=[।!?.])\s+", tok.strip()):
                 for chunk in split_long(sent.strip()):
-                    if chunk:
-                        items.append({"kind": "say", "text": chunk, "style": style})
+                    if not chunk:
+                        continue
+                    if group and len(group) + 1 + len(chunk) > MAX_CHARS:
+                        items.append({"kind": "say", "text": group, "style": style})
+                        group = ""
+                    group = (group + " " + chunk).strip()
+            if group:
+                items.append({"kind": "say", "text": group, "style": style})
     while items and items[-1]["kind"] == "pause":
         items.pop()
     return items
@@ -116,20 +125,39 @@ def pick_device(want):
     return "cpu"
 
 
+def style_params(style, emotion):
+    """STYLES entry with exaggeration scaled by --emotion (1.0 = as listed)."""
+    ex, cfg, temp, pause = STYLES[style]
+    return round(min(2.0, max(0.25, ex * emotion)), 3), cfg, temp, pause
+
+
 class Voice:
-    def __init__(self, device, ref):
-        self.device, self.ref, self.model = device, ref, None
+    """refs: {'default': path, 'sad': path, ...}. A style uses its own clip when given, else the default.
+    Chatterbox copies the delivery of the clip, so a clip spoken sadly gives sad lines real emotion."""
+
+    def __init__(self, device, refs, emotion=1.0):
+        self.device, self.refs, self.emotion, self.model = device, refs, emotion, None
+        self.conds, self.active = {}, None
 
     def load(self):
         from chatterbox.mtl_tts import ChatterboxMultilingualTTS
         print(f"  loading voice model on {self.device} (first run downloads it once)...", flush=True)
         self.model = ChatterboxMultilingualTTS.from_pretrained(device=self.device, t3_model="v3")
-        if self.ref:
-            self.model.prepare_conditionals(self.ref, exaggeration=0.5)
+        self.conds, self.active = {}, None
+
+    def use_ref(self, style):
+        ref = self.refs.get(style) or self.refs.get("default")
+        if not ref or ref == self.active:
+            return
+        if ref not in self.conds:
+            self.model.prepare_conditionals(ref, exaggeration=0.5)
+            self.conds[ref] = self.model.conds
+        self.model.conds, self.active = self.conds[ref], ref
 
     def say(self, text, lang, style, seed):
         import torch
-        ex, cfg, temp, _ = STYLES[style]
+        ex, cfg, temp, _ = style_params(style, self.emotion)
+        self.use_ref(style)
         torch.manual_seed(seed)
         wav = self.model.generate(text, language_id=lang, exaggeration=ex, cfg_weight=cfg, temperature=temp)
         return wav.squeeze(0).detach().cpu().numpy(), self.model.sr
@@ -182,7 +210,7 @@ def plausible(seconds, text):
 def selftest(device):
     import soundfile as sf
     import tempfile
-    v = Voice(device, None)
+    v = Voice(device, {})
     v.load_with_fallback()
     out = os.path.join(tempfile.mkdtemp(), "t.wav")
     for text, lang in (("नमस्ते, यह एक छोटी सी जाँच है।", "hi"), ("Hello, this is a short test.", "en")):
@@ -201,8 +229,12 @@ def main():
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--retake", default="", help="comma list of line numbers to re-generate differently")
     ap.add_argument("--device", default="auto")
+    ap.add_argument("--ref-style", action="append", default=[], help="style=clip.wav, a clip of you speaking in that emotion")
+    ap.add_argument("--emotion", type=float, default=1.0, help="scale all emotion, e.g. 1.3 = stronger, 0.8 = softer")
     ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
+    if not 0.3 <= a.emotion <= 2.0:
+        sys.exit("✗ --emotion must be between 0.3 and 2.0")
 
     if a.selftest:
         return selftest(pick_device(a.device))
@@ -219,11 +251,17 @@ def main():
         sys.exit("✗ the script has no text to speak")
     retake = {int(x) for x in a.retake.split(",") if x.strip().isdigit()}
     os.makedirs(a.work, exist_ok=True)
-    ref_hash = sha1_file(a.ref)
+    refs = {"default": a.ref}
+    for spec in a.ref_style:
+        style, _, clip = spec.partition("=")
+        if style not in STYLES or not os.path.isfile(clip):
+            sys.exit(f"✗ bad --ref-style {spec!r}: use <style>=<file>, style one of {', '.join(STYLES)}")
+        refs[style] = clip
+    ref_hash = {k: sha1_file(v) for k, v in refs.items()}
     state_path = os.path.join(a.work, "retakes.json")
     retake_count = json.load(open(state_path)) if os.path.exists(state_path) else {}
 
-    voice = Voice(pick_device(a.device), a.ref)
+    voice = Voice(pick_device(a.device), refs, a.emotion)
     sr = 24000
     pieces, report, t_cursor, n, t0 = [], [], 0.0, 0, time.time()
     for it in items:
@@ -237,7 +275,8 @@ def main():
         if n in retake:
             retake_count[str(n)] = retake_count.get(str(n), 0) + 1
         takes = retake_count.get(str(n), 0)
-        key = hashlib.sha1(json.dumps([CODE_VERSION, text, lang, STYLES[style], ref_hash, a.seed, takes]).encode()).hexdigest()[:16]
+        used_ref = ref_hash.get(style, ref_hash["default"])
+        key = hashlib.sha1(json.dumps([CODE_VERSION, text, lang, style_params(style, a.emotion), used_ref, a.seed, takes]).encode()).hexdigest()[:16]
         path = os.path.join(a.work, f"{n:03d}-{key}.wav")
         if os.path.exists(path):
             wav, sr = sf.read(path, dtype="float32")
@@ -254,6 +293,8 @@ def main():
             sf.write(path, wav, sr, subtype="PCM_24")
             status = "new"
         pause = STYLES[style][3] + (0.12 if text.endswith("?") else 0.0)
+        if n == len(says):
+            pause = 0.0
         pieces.append(wav)
         pieces.append(np.zeros(int(pause * sr), dtype="float32"))
         report.append(f"{n:3d}  {t_cursor:6.1f}s  [{style}] {text}  ({status})")

@@ -26,6 +26,8 @@ const PRESETS = {
   story:   { denoise: 0.85, deeper: 0.4, warmth: 2.5, mud: -2.5, presence: 1.0, air: -2.0, ratio: 2.5, maxPause: 0.8, tempo: 0.96 },
   deep:    { denoise: 0.85, deeper: 0.8, warmth: 3.0, mud: -2.5, presence: 0.5, air: -2.5, ratio: 2.5, maxPause: 0.7, tempo: 1.0 },
   natural: { denoise: 0.6,  deeper: 0,   warmth: 1.0, mud: -1.5, presence: 1.0, air: -0.5, ratio: 2.0, maxPause: 0.9, tempo: 1.0 },
+  // for tools/voiceover.js output and voice references: light touch, keeps loud/soft moments (wide LRA)
+  voiceover: { denoise: 0, deeper: 0,   warmth: 1.5, mud: -1.5, presence: 1.0, air: -0.5, ratio: 1.4, maxPause: 0.9, tempo: 1.0, lra: 15 },
 };
 
 function usage(msg) {
@@ -37,6 +39,7 @@ Presets (--preset):
   story     calm + slightly deeper, slightly slower, longer pauses: for storytelling
   deep      lower and more mature voice
   natural   lightest touch, closest to your raw voice
+  voiceover gentle: no denoise, light compression, keeps loud/soft moments (used by voiceover.js)
 
 AI (offline, needs setup-voice.command once; on by default when installed):
   --ai full             AI rebuilds a fuller, richer, studio-like voice (default)
@@ -130,7 +133,7 @@ function chain() {
   return f.join(',');
 }
 const base = chain();
-const ln = (extra = '') => `loudnorm=I=${target}:TP=-1.5:LRA=9${extra}`;
+const ln = (extra = '') => `loudnorm=I=${target}:TP=-1.5:LRA=${p.lra || 9}${extra}`;
 // After loudnorm the voice sits near -16 LUFS, so -45 dB is reliably "no speech" once noise is removed.
 const trimF = trim
   ? `,aresample=48000,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.25:stop_periods=-1:stop_duration=${p.maxPause}:stop_threshold=-45dB:stop_silence=${p.maxPause}:detection=rms:window=0.05`
