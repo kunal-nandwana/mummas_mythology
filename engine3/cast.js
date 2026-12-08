@@ -500,3 +500,38 @@ CAST.lakshmanR = deva({
   head: { tilak: 'U', iris: '#1a1410', browW: 5.4 }, crown: { type: 'bun', hair: '#14100c', color: '#c9a24a' },
   drape: { color: '#3f6a48', trim: '#c9a24a', side: 1, hem: -190 }, props: { R: 'bow' },
 });
+
+/* =====================================================================
+   Tarpan / Ganga ghat cast (Dec 2026, `yudhishthira-shraap-short-form/`): the five Pandavas (tall gold cone crowns, bare chest, pearl strings,
+   white or coloured dhoti), Kunti (white sari, white veil, gold border), Karna (sun-bronze, gold sash, sun halo) and white-sari women.
+   ===================================================================== */
+const PEARL = '#f4efe0';
+const pandava = o => deva(deepMerge({
+  seed: 130, sw: 94, waist: 60, rim: '#ffe2b0',
+  skin: { d: '#6a3a22', b: '#8f5632', l: '#bd8450' },
+  cloth: { dhoti: '#f1ead4', belt: GOLD, pouch: null, trim: GOLD, long: true, fold: '#b8a67a' }, sash: '#f4efe0', beads: PEARL, pendant: '#d8301e', gem: '#d8301e',
+  head: { jaw: 22, fw: 40, iris: '#1b130d', tilak: 'dot', tilakCol: '#c8201e', moustache: 'small', browW: 5, hairCol: INK, crop: INK, earring: true },
+  hair: { color: INK, len: 230 }, crown: { type: 'cone', color: GOLD, dark: '#2a1608', h: 140, tiers: 6 }, drape: null, armlet: GOLD, props: { R: 'none' },
+}, o));
+CAST.yudhishthira = pandava({ seed: 131, head: { beard: 'goatee', beardCol: INK } });
+CAST.bhima = pandava({ seed: 132, sw: 112, waist: 70, cloth: { dhoti: '#b0352c' }, arm: { u: 122, f: 110, w: 40 }, crown: { h: 104, tiers: 4 }, head: { beard: 'full', beardCol: INK, moustache: 'big', browW: 6.4 }, props: { R: 'mace' } });
+CAST.arjunaP = pandava({ seed: 133, sw: 98, cloth: { dhoti: '#3f5fa8' }, crown: { h: 124, tiers: 5 }, head: { moustache: 'small' }, props: { R: 'bow' } });
+CAST.nakulP = pandava({ seed: 134, sw: 84, waist: 56, cloth: { dhoti: '#2f7a5a' }, crown: { h: 90, tiers: 4 }, head: { moustache: null } });
+CAST.sahdevP = pandava({ seed: 135, sw: 84, waist: 56, cloth: { dhoti: '#c9972a' }, crown: { h: 90, tiers: 4 }, head: { moustache: null, tilak: 'U' } });
+CAST.kunti = woman({
+  seed: 136, sw: 70, waist: 48, rim: '#fff0d0', skin: { d: '#7a4e36', b: '#a87250', l: '#d4a07a' },
+  skirt: { w: 154, color: '#f6f0de', trim: GOLD, stripes: null }, top: { color: '#efe7d0', trim: GOLD, neckline: true },
+  drape: { color: '#faf5e6', trim: GOLD, w: 58, side: 1, hem: -120 }, armlet: GOLD, necklace: true, pendant: '#d8301e',
+  head: { jaw: 17, fw: 37, iris: '#1b130d', lip: '#8a3a3a', lash: '#120c0a', browW: 3.2, tilak: 'dot', tilakCol: '#c8201e' },
+  hair: null, crown: { type: 'veil', color: '#f6f0de', trim: GOLD },
+});
+CAST.karnaB = vedic({
+  seed: 137, rim: '#ffe0a0', skin: { d: '#7a4a24', b: '#a8702e', l: '#d6a050' }, sash: '#e0b84a', sashW: 26, front: sashTail('#e0b84a'),
+  cloth: { dhoti: '#f1ead4', belt: '#e0b84a', pouch: null, trim: '#e0b84a', fold: '#b8a67a' }, pendant: '#ffd9a0', halo: { r: 190, color: '#ffe3a0' },
+  head: { beard: null, moustache: 'small' }, props: { R: 'bow' },
+});
+const WHITE = (seed, skin, extra) => SARI(deepMerge({ seed, skin, skirt: { w: 150, color: '#f4eedc', trim: GOLD, stripes: null }, crown: { type: 'veil', color: '#f4eedc', trim: GOLD }, top: { color: '#ece4cc', trim: GOLD, neckline: true }, armlet: GOLD, head: { tilak: 'dot', tilakCol: '#c8201e' } }, extra || {}));
+CAST.sariW1 = WHITE(140, { d: '#8a5f4a', b: '#b5866c', l: '#dcb298' });
+CAST.sariW2 = WHITE(141, { d: '#7a5240', b: '#a67a62', l: '#cfa488' });
+CAST.sariW3 = WHITE(142, { d: '#6a4634', b: '#94684e', l: '#bf9278' });
+CAST.sariW4 = WHITE(143, { d: '#8a6048', b: '#b88a6c', l: '#e0b89c' });
