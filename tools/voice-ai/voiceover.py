@@ -148,15 +148,16 @@ class QwenVoice:
             kw["voice_clone_prompt"] = p
         if self.temperature:
             kw.update(do_sample=True, temperature=self.temperature)
+        # hard cap: a line may take at most ~2.6x its expected length (12.5 codec frames per second), so a runaway
+        # generation (the model never says "stop") costs seconds, not minutes
+        kw["max_new_tokens"] = int((len(text) / 15.0 * 2.6 + 1.5) * 12.5) + 20
         try:
             wavs, sr = self.model.generate_voice_clone(**kw)
-        except TypeError:   # this qwen-tts version does not take sampling settings: continue without
-            if not self.temperature:
-                raise
-            print("  note: this qwen-tts version ignores --temperature", flush=True)
+        except TypeError:   # this qwen-tts version does not take these settings: continue without
+            print("  note: this qwen-tts version ignores the length cap / --temperature", flush=True)
             self.temperature = None
-            kw.pop("do_sample", None)
-            kw.pop("temperature", None)
+            for k in ("do_sample", "temperature", "max_new_tokens"):
+                kw.pop(k, None)
             wavs, sr = self.model.generate_voice_clone(**kw)
         wav = wavs[0] if isinstance(wavs, (list, tuple)) else wavs
         if hasattr(wav, "detach"):
