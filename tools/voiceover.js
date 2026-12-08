@@ -109,7 +109,20 @@ function prepareRef(name, src, start) {
   const clean = { light: ['--ai', 'off', '--denoise', '0.5'], ai: ['--ai', 'clean'], none: ['--ai', 'off', '--denoise', '0'] }[refClean];
   run('node', [path.join(__dirname, 'voice-polish.js'), cut, out, '--preset', 'voiceover', '--max-pause', '0.4', ...clean], 'cleaning the voice clip');
   fs.writeFileSync(keyFile, key);
+  checkClip(name, src, out);
   return out;
+}
+// a silent or tiny clip makes the model crash with "Kernel size can't be greater than actual input size"
+function checkClip(name, src, out) {
+  const dur = Number((spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', out], { encoding: 'utf8' }).stdout || '').trim()) || 0;
+  const vd = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-i', src, '-t', String(REF_SECONDS), '-af', 'volumedetect', '-f', 'null', '-'], { encoding: 'utf8' });
+  const peak = Number(((vd.stderr || '').match(/max_volume:\s*(-?[\d.]+)/) || [])[1]);
+  if (dur < 3 || (Number.isFinite(peak) && peak < -45)) {
+    fs.rmSync(out, { force: true }); fs.rmSync(out + '.key', { force: true });
+    console.error(`✗ The voice clip "${name}" is ${dur < 3 ? `only ${dur.toFixed(1)} s long after cleaning` : 'silent'}${Number.isFinite(peak) ? ` (loudest point ${peak} dB)` : ''}. ` +
+      'The microphone probably recorded nothing: record again and pick another microphone number (the MacBook one), or check System Settings > Privacy & Security > Microphone > Terminal. ' + `File: ${src}`);
+    process.exit(1);
+  }
 }
 const ref = prepareRef('default', voice, refStart);
 const styleRefs = Object.entries(styleVoices).map(([style, file]) => [style, prepareRef(style, file, 0)]);
