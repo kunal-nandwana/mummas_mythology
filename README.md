@@ -31,6 +31,10 @@ Second engine3 video and first 9:16 Short on it: `indra-ahilya-short-form/` (Ind
 
 Offline AI voice (richer, studio-like): double-click `setup-voice.command` once. It installs [Resemble Enhance](https://github.com/resemble-ai/resemble-enhance) (MIT) into `tools/voice-ai/.venv` (~2 GB) and downloads the model once. After that `voice-polish.js` runs the AI step automatically, with no internet. `--ai clean` removes noise only, `--ai off` skips AI, `--ai-steps 64` gives higher quality but is slower.
 
+## Voice-clone voiceover (offline)
+
+`node tools/voiceover.js --voice my-voice.mp3 --script <topic>/my-script.md` speaks a Hindi and/or English script in your own voice. It uses [Chatterbox Multilingual V3](https://github.com/resemble-ai/chatterbox) (MIT, runs on the Mac). One-time setup: double-click `setup-voiceover.command` (~3-4 GB). `--voice` is a calm, clean recording of your voice. The best 12 s are used, chosen with `--ref-start <s>`. Style tags can go anywhere in the script: `[narrate]` (default), `[calm]`, `[warm]`, `[sad]`, `[mystery]`, `[dramatic]`, `[excited]`, `[angry]`, `[pause 1.5]`. A blank line gives a paragraph pause. Lines are cached in `<output>-parts/`, so re-runs only redo changed lines. `--retake 4,9` re-generates lines 4 and 9 (numbers are listed in `lines.txt`). Every file carries Chatterbox's inaudible Perth AI watermark.
+
 ## Viewing
 
 - Open any `index.html` in Chrome. Add `?shot=N` to jump to one shot, `?notext=1` to hide captions, or `?clean=1` to hide the controls.
