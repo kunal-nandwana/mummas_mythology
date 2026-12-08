@@ -1,17 +1,19 @@
-"""Offline voice-clone voiceover: your voice + a Hindi/English script -> narration with emotion.
+"""Offline voice-clone voiceover: your voice + an English script -> narration in your voice.
 
-Uses Chatterbox Multilingual V3 (Resemble AI, MIT licence, https://github.com/resemble-ai/chatterbox).
-Called by tools/voiceover.js; you normally do not run this directly.
+Uses Qwen3-TTS 12Hz 1.7B Base (Alibaba Qwen, Apache-2.0, https://github.com/QwenLM/Qwen3-TTS). It speaks English and
+9 other languages, NOT Hindi. Called by tools/voiceover.js; you normally do not run this directly.
 
-    python voiceover.py --ref ref.wav --script script.txt --out raw.wav --work parts/ [--retake 3,7]
+    python voiceover.py --ref ref.wav --ref-text "words spoken in ref.wav" --script script.txt --out raw.wav --work parts/
 
 Script format (plain text or .md):
     [calm]                      <- style tag: applies to every sentence after it, until the next tag
-    वाल्मीकि ने अपने परिवार का पेट पालने के लिए सालों तक अजनबियों को मारा।
-    [dramatic] और उनमें से हर एक ने ना कह दिया।
+    The war was over.
+    [sad] And the river carried the lamps away.
     [pause 1.5]                 <- silence, in seconds
     (blank line)                <- paragraph break: a longer pause
 Lines starting with # or | (markdown headings / tables) are ignored.
+The Base model has no emotion switch: delivery is copied from the reference clip. A style can have its own clip
+(--ref-style sad=sad.wav --ref-text-style sad="words said in sad.wav"), used for every line with that tag.
 """
 import argparse
 import hashlib
@@ -22,28 +24,18 @@ import sys
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")
 _certs = os.path.join(HERE, "macos-certs.pem")  # office/VPN networks: trust the Mac's certificates (model download)
 if os.path.isfile(_certs) and os.path.getsize(_certs) > 0:
     for k in ("SSL_CERT_FILE", "REQUESTS_CA_BUNDLE"):
         os.environ.setdefault(k, _certs)
+os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")
 
-# style -> (exaggeration, cfg_weight, temperature, pause after sentence in s)
-# exaggeration = emotional intensity; lower cfg_weight = slower, more deliberate delivery.
-# Chatterbox guidance: expressive speech = exaggeration ~0.7+ with cfg_weight ~0.3; low temperature = monotone.
-STYLES = {
-    "narrate":  (0.60, 0.40, 0.90, 0.35),   # default storytelling
-    "calm":     (0.45, 0.45, 0.85, 0.45),
-    "warm":     (0.65, 0.35, 0.90, 0.40),
-    "sad":      (0.75, 0.30, 0.90, 0.55),
-    "mystery":  (0.80, 0.30, 0.90, 0.50),
-    "dramatic": (1.00, 0.25, 0.95, 0.45),
-    "excited":  (1.20, 0.30, 1.00, 0.30),
-    "angry":    (1.40, 0.30, 1.00, 0.30),
-}
+MODEL_DEFAULT = "Qwen/Qwen3-TTS-12Hz-1.7B-Base"
+# style -> pause after a sentence in seconds (the style tags also pick the reference clip when you give one)
+STYLES = {"narrate": 0.35, "calm": 0.45, "warm": 0.40, "sad": 0.55, "mystery": 0.50, "dramatic": 0.45, "excited": 0.30, "angry": 0.30}
 PARAGRAPH_PAUSE = 0.9
 MAX_CHARS = 180            # sentences of one style are spoken together up to this length (natural flow)
-CODE_VERSION = 2           # bump to invalidate cached lines when generation logic changes
+CODE_VERSION = 3           # bump to invalidate cached lines when generation logic changes
 
 
 def parse_script(text):
@@ -57,8 +49,7 @@ def parse_script(text):
             continue
         if line.startswith("#") or line.startswith("|"):
             continue
-        # tags may appear anywhere in a line: [calm] text [pause 1.2] text [sad] text
-        for tok in re.split(r"(\[[a-zA-Z]+(?:\s+[\d.]+)?\])", line):
+        for tok in re.split(r"(\[[a-zA-Z]+(?:\s+[\d.]+)?\])", line):  # tags may appear anywhere in a line
             m = re.fullmatch(r"\[([a-zA-Z]+)(?:\s+([\d.]+))?\]", tok)
             if m:
                 tag, val = m.group(1).lower(), m.group(2)
@@ -69,9 +60,8 @@ def parse_script(text):
                 else:
                     sys.exit(f"✗ unknown tag [{tag}]. Use one of: {', '.join(STYLES)} or [pause 1.5]")
                 continue
-            # join neighbouring sentences (same style, same line) so intonation flows across them
-            group = ""
-            for sent in re.split(r"(?<=[।!?.])\s+", tok.strip()):
+            group = ""  # neighbouring sentences (same style, same line) are spoken together so intonation flows
+            for sent in re.split(r"(?<=[!?.])\s+", tok.strip()):
                 for chunk in split_long(sent.strip()):
                     if not chunk:
                         continue
@@ -90,7 +80,7 @@ def split_long(s):
     if len(s) <= MAX_CHARS:
         return [s]
     parts, cur = [], ""
-    for piece in re.split(r"(?<=[,，—])\s*", s):
+    for piece in re.split(r"(?<=[,;:—])\s*", s):
         if cur and len(cur) + len(piece) > MAX_CHARS:
             parts.append(cur.strip())
             cur = ""
@@ -98,12 +88,6 @@ def split_long(s):
     if cur.strip():
         parts.append(cur.strip())
     return parts
-
-
-def lang_of(text, forced):
-    if forced != "auto":
-        return forced
-    return "hi" if re.search(r"[\u0900-\u097F]", text) else "en"
 
 
 def sha1_file(path):
@@ -125,55 +109,58 @@ def pick_device(want):
     return "cpu"
 
 
-def style_params(style, emotion):
-    """STYLES entry with exaggeration scaled by --emotion (1.0 = as listed)."""
-    ex, cfg, temp, pause = STYLES[style]
-    return round(min(2.0, max(0.25, ex * emotion)), 3), cfg, temp, pause
+class QwenVoice:
+    """Qwen3-TTS voice clone (Base model). refs: {'default': wav, 'sad': wav, ...}; texts: the exact words spoken in each clip.
+    Without a transcript a clip is used in timbre-only mode (x-vector), which sounds less like you."""
 
-
-class Voice:
-    """refs: {'default': path, 'sad': path, ...}. A style uses its own clip when given, else the default.
-    Chatterbox copies the delivery of the clip, so a clip spoken sadly gives sad lines real emotion."""
-
-    def __init__(self, device, refs, emotion=1.0):
-        self.device, self.refs, self.emotion, self.model = device, refs, emotion, None
-        self.conds, self.active = {}, None
+    def __init__(self, device, refs, texts, model_id, language):
+        self.device, self.refs, self.texts, self.model_id, self.language = device, refs, texts, model_id, language
+        self.model, self.prompts = None, {}
 
     def load(self):
-        from chatterbox.mtl_tts import ChatterboxMultilingualTTS
-        print(f"  loading voice model on {self.device} (first run downloads it once)...", flush=True)
-        self.model = ChatterboxMultilingualTTS.from_pretrained(device=self.device, t3_model="v3")
-        self.conds, self.active = {}, None
-
-    def use_ref(self, style):
-        ref = self.refs.get(style) or self.refs.get("default")
-        if not ref or ref == self.active:
-            return
-        if ref not in self.conds:
-            self.model.prepare_conditionals(ref, exaggeration=0.5)
-            self.conds[ref] = self.model.conds
-        self.model.conds, self.active = self.conds[ref], ref
-
-    def say(self, text, lang, style, seed):
         import torch
-        ex, cfg, temp, _ = style_params(style, self.emotion)
-        self.use_ref(style)
-        torch.manual_seed(seed)
-        wav = self.model.generate(text, language_id=lang, exaggeration=ex, cfg_weight=cfg, temperature=temp)
-        return wav.squeeze(0).detach().cpu().numpy(), self.model.sr
+        from qwen_tts import Qwen3TTSModel
+        dtype = torch.float16 if self.device == "mps" else torch.bfloat16
+        print(f"  loading {self.model_id} on {self.device} (first run downloads it once)...", flush=True)
+        self.model = Qwen3TTSModel.from_pretrained(self.model_id, device_map=self.device, dtype=dtype)
+        self.prompts = {}
 
-    def say_safe(self, text, lang, style, seed):
+    def prompt_for(self, style):
+        key = style if style in self.refs else "default"
+        if key not in self.prompts:
+            ref, text = self.refs[key], self.texts.get(key)
+            if not text:
+                print(f"  note: no transcript for the '{key}' clip, using voice timbre only (less like you). Give --ref-text.", flush=True)
+            make = getattr(self.model, "create_voice_clone_prompt", None)
+            self.prompts[key] = make(ref_audio=ref, ref_text=text, x_vector_only_mode=not text) if make else (ref, text)
+        return self.prompts[key]
+
+    def say(self, text, style, seed):
+        import numpy as np
+        import torch
+        torch.manual_seed(seed)
+        p = self.prompt_for(style)
+        if isinstance(p, tuple):
+            wavs, sr = self.model.generate_voice_clone(text=text, language=self.language, ref_audio=p[0], ref_text=p[1])
+        else:
+            wavs, sr = self.model.generate_voice_clone(text=text, language=self.language, voice_clone_prompt=p)
+        wav = wavs[0] if isinstance(wavs, (list, tuple)) else wavs
+        if hasattr(wav, "detach"):
+            wav = wav.detach().float().cpu().numpy()
+        return np.asarray(wav, dtype="float32").squeeze(), sr
+
+    def say_safe(self, text, style, seed):
         if self.model is None:
             self.load_with_fallback()
         try:
-            return self.say(text, lang, style, seed)
+            return self.say(text, style, seed)
         except Exception as e:
             if self.device == "cpu" or isinstance(e, ImportError):
                 raise
             print(f"  {self.device} failed ({type(e).__name__}: {str(e)[:120]}), switching to cpu...", flush=True)
             self.device = "cpu"
             self.load()
-            return self.say(text, lang, style, seed)
+            return self.say(text, style, seed)
 
     def load_with_fallback(self):
         try:
@@ -203,65 +190,77 @@ def trim_silence(wav, sr):
 
 def plausible(seconds, text):
     """Catch the occasional AI glitch: way too long (rambling/repeats) or way too short (cut off)."""
-    expected = max(0.6, len(text) / 14.0)   # ~14 characters per second of narration
+    expected = max(0.6, len(text) / 15.0)   # ~15 characters per second of English narration
     return 0.35 * expected <= seconds <= 2.6 * expected + 1.0
 
 
-def selftest(device):
-    import soundfile as sf
+def selftest(device, model_id):
+    """Load the model and speak one sentence from a synthetic 'voice' (timbre-only mode): proves install + download."""
     import tempfile
-    v = Voice(device, {})
+    import numpy as np
+    import soundfile as sf
+    d = tempfile.mkdtemp()
+    ref = os.path.join(d, "ref.wav")
+    t = np.linspace(0, 2, 32000, endpoint=False)
+    sf.write(ref, (0.1 * np.sin(2 * np.pi * 180 * t)).astype("float32"), 16000)
+    v = QwenVoice(device, {"default": ref}, {}, model_id, "English")
     v.load_with_fallback()
-    out = os.path.join(tempfile.mkdtemp(), "t.wav")
-    for text, lang in (("नमस्ते, यह एक छोटी सी जाँच है।", "hi"), ("Hello, this is a short test.", "en")):
-        w, sr = v.say_safe(text, lang, "narrate", 7)
-        sf.write(out, w, sr)
-        print(f"  {lang}: {len(w) / sr:.1f} s ok", flush=True)
+    w, sr = v.say_safe("Hello, this is a short test.", "narrate", 7)
+    sf.write(os.path.join(d, "t.wav"), w, sr)
+    print(f"  English: {len(w) / sr:.1f} s ok", flush=True)
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Offline voice-clone voiceover")
-    ap.add_argument("--ref", help="clean 10-15 s clip of your voice (wav)")
+    ap = argparse.ArgumentParser(description="Offline voice-clone voiceover (Qwen3-TTS)")
+    ap.add_argument("--ref", help="clean ~10 s clip of your voice (wav)")
+    ap.add_argument("--ref-text", default="", help="the exact words spoken in --ref")
+    ap.add_argument("--ref-style", action="append", default=[], help="style=clip.wav, a clip of you speaking in that emotion")
+    ap.add_argument("--ref-text-style", action="append", default=[], help="style=the exact words spoken in that style's clip")
     ap.add_argument("--script")
     ap.add_argument("--out")
     ap.add_argument("--work", help="folder for cached lines (re-runs only redo changed lines)")
-    ap.add_argument("--lang", default="auto", choices=["auto", "hi", "en"])
+    ap.add_argument("--language", default="English", help="Qwen3-TTS language name (default English; Hindi is not supported)")
+    ap.add_argument("--model", default=MODEL_DEFAULT)
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--retake", default="", help="comma list of line numbers to re-generate differently")
     ap.add_argument("--device", default="auto")
-    ap.add_argument("--ref-style", action="append", default=[], help="style=clip.wav, a clip of you speaking in that emotion")
-    ap.add_argument("--emotion", type=float, default=1.0, help="scale all emotion, e.g. 1.3 = stronger, 0.8 = softer")
     ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
-    if not 0.3 <= a.emotion <= 2.0:
-        sys.exit("✗ --emotion must be between 0.3 and 2.0")
 
     if a.selftest:
-        return selftest(pick_device(a.device))
+        return selftest(pick_device(a.device), a.model)
     for k in ("ref", "script", "out", "work"):
         if not getattr(a, k):
             sys.exit(f"✗ --{k} is required")
+    if a.language.lower() in ("hindi", "hi"):
+        sys.exit("✗ Qwen3-TTS does not speak Hindi. This tool makes English voiceovers.")
 
     import numpy as np
     import soundfile as sf
 
-    items = parse_script(open(a.script, encoding="utf-8").read())
+    text = open(a.script, encoding="utf-8").read()
+    if re.search(r"[\u0900-\u097F]", text):
+        sys.exit("✗ the script contains Hindi (Devanagari). Qwen3-TTS speaks English, not Hindi. Use an English script.")
+    items = parse_script(text)
     says = [it for it in items if it["kind"] == "say"]
     if not says:
         sys.exit("✗ the script has no text to speak")
     retake = {int(x) for x in a.retake.split(",") if x.strip().isdigit()}
     os.makedirs(a.work, exist_ok=True)
-    refs = {"default": a.ref}
+    refs, texts = {"default": a.ref}, {"default": a.ref_text.strip()}
     for spec in a.ref_style:
         style, _, clip = spec.partition("=")
         if style not in STYLES or not os.path.isfile(clip):
             sys.exit(f"✗ bad --ref-style {spec!r}: use <style>=<file>, style one of {', '.join(STYLES)}")
         refs[style] = clip
-    ref_hash = {k: sha1_file(v) for k, v in refs.items()}
+    for spec in a.ref_text_style:
+        style, _, words = spec.partition("=")
+        texts[style] = words.strip()
+    ref_hash = {k: [sha1_file(v), texts.get(k, "")] for k, v in refs.items()}
     state_path = os.path.join(a.work, "retakes.json")
     retake_count = json.load(open(state_path)) if os.path.exists(state_path) else {}
 
-    voice = Voice(pick_device(a.device), refs, a.emotion)
+    voice = QwenVoice(pick_device(a.device), refs, texts, a.model, a.language)
     sr = 24000
     pieces, report, t_cursor, n, t0 = [], [], 0.0, 0, time.time()
     for it in items:
@@ -270,34 +269,33 @@ def main():
             t_cursor += it["sec"]
             continue
         n += 1
-        text, style = it["text"], it["style"]
-        lang = lang_of(text, a.lang)
+        line, style = it["text"], it["style"]
         if n in retake:
             retake_count[str(n)] = retake_count.get(str(n), 0) + 1
         takes = retake_count.get(str(n), 0)
         used_ref = ref_hash.get(style, ref_hash["default"])
-        key = hashlib.sha1(json.dumps([CODE_VERSION, text, lang, style_params(style, a.emotion), used_ref, a.seed, takes]).encode()).hexdigest()[:16]
+        key = hashlib.sha1(json.dumps([CODE_VERSION, line, a.language, a.model, used_ref, a.seed, takes]).encode()).hexdigest()[:16]
         path = os.path.join(a.work, f"{n:03d}-{key}.wav")
         if os.path.exists(path):
             wav, sr = sf.read(path, dtype="float32")
             status = "cached"
         else:
-            print(f"  line {n}/{len(says)} [{style}] {text[:60]}", flush=True)
+            print(f"  line {n}/{len(says)} [{style}] {line[:60]}", flush=True)
             for attempt in range(3):  # retry glitches with a different seed
                 seed = a.seed + n * 1000 + takes * 97 + attempt * 13
-                wav, sr = voice.say_safe(text, lang, style, seed)
+                wav, sr = voice.say_safe(line, style, seed)
                 wav = trim_silence(wav.astype("float32"), sr)
-                if plausible(len(wav) / sr, text):
+                if plausible(len(wav) / sr, line):
                     break
                 print(f"    length looked wrong ({len(wav) / sr:.1f} s), trying again...", flush=True)
             sf.write(path, wav, sr, subtype="PCM_24")
             status = "new"
-        pause = STYLES[style][3] + (0.12 if text.endswith("?") else 0.0)
+        pause = STYLES[style] + (0.12 if line.endswith("?") else 0.0)
         if n == len(says):
             pause = 0.0
         pieces.append(wav)
         pieces.append(np.zeros(int(pause * sr), dtype="float32"))
-        report.append(f"{n:3d}  {t_cursor:6.1f}s  [{style}] {text}  ({status})")
+        report.append(f"{n:3d}  {t_cursor:6.1f}s  [{style}] {line}  ({status})")
         t_cursor += len(wav) / sr + pause
 
     json.dump(retake_count, open(state_path, "w"))

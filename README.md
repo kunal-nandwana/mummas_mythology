@@ -31,15 +31,24 @@ Second engine3 video and first 9:16 Short on it: `indra-ahilya-short-form/` (Ind
 
 Offline AI voice (richer, studio-like): double-click `setup-voice.command` once. It installs [Resemble Enhance](https://github.com/resemble-ai/resemble-enhance) (MIT) into `tools/voice-ai/.venv` (~2 GB) and downloads the model once. After that `voice-polish.js` runs the AI step automatically, with no internet. `--ai clean` removes noise only, `--ai off` skips AI, `--ai-steps 64` gives higher quality but is slower.
 
+## English videos and the Qwen3-TTS voice (optional)
+
+- In `story.js` write `VIDEO3({lang:'en', ...})` so shot lengths fit English reading speed (details in `engine3/API.md`). Your recording and tap-sync decide the real cuts.
+- **Clone voice for English:** double-click `setup-qwen-voice.command` once (~5 GB), then `make-voiceover.command` for each video. Details in the next section.
+
 ## Record your voiceover (real voice)
 
 Double-click `record-voice.command` and pick the video, or run `node tools/record-script.js <topic>/voice-script.txt`. Chrome shows the script one line at a time, with a delivery hint from the emotion tags (`[calm]`, `[sad]`, `[dramatic]` ...). SPACE records or stops, P plays the take, and the left/right arrows move between lines. The mic is recorded raw, with Chrome's echo, noise and auto-gain processing off. Takes save at once in `<script>-takes/`, so you can redo any line and continue another day. **Build** joins the takes with the script's pauses and polishes them with `voice-polish.js` (preset and AI selectable) into `<script>-recorded.wav`, plus `<script>-recorded-lines.txt` with line start times.
 
-**Videos made from real footage (audio only):** double-click `record-voice.command` and pick **0. NEW**. Type a name, choose short or long, paste your script into the file that opens, save it, and press Enter. Record line by line as usual. In the page, **Gap** and **Paragraph** set the silence between lines and at blank lines, and **MP3** also makes an MP3. **Build** writes `<script>-recorded.wav` (polished and joined), `<script>-recorded.srt` (one subtitle per line, timed to the audio, for CapCut / Premiere / DaVinci) and `<script>-recorded-lines.txt`. Retake any line, change the gaps and Build again.
+## English voiceover in your own cloned voice (offline, Qwen3-TTS)
 
-## Voice-clone voiceover (offline)
+One-time: double-click `setup-qwen-voice.command` (installs Qwen3-TTS-12Hz-1.7B-Base, Apache-2.0, ~5 GB). It speaks English (not Hindi). To free the space of the old Chatterbox engine, double-click `uninstall-chatterbox.command`.
 
-`node tools/voiceover.js --voice my-voice.mp3 --script <topic>/my-script.md` speaks a Hindi and/or English script in your own voice. It uses [Chatterbox Multilingual V3](https://github.com/resemble-ai/chatterbox) (MIT, runs on the Mac). One-time setup: double-click `setup-voiceover.command` (~3-4 GB). `--voice` is a calm, clean recording of your voice. The best 12 s are used, chosen with `--ref-start <s>`. Style tags can go anywhere in the script: `[narrate]` (default), `[calm]`, `[warm]`, `[sad]`, `[mystery]`, `[dramatic]`, `[excited]`, `[angry]`, `[pause 1.5]`. A blank line gives a paragraph pause. Lines are cached in `<output>-parts/`, so re-runs only redo changed lines. `--retake 4,9` re-generates lines 4 and 9 (numbers are listed in `lines.txt`). More feeling: `--emotion 1.3` scales all emotion, and `--voice-sad sad.m4a` (any style: `--voice-dramatic`, `--voice-calm`, ...) gives that style a clip of you speaking in that mood, which the clone copies. Clips get light cleaning by default (`--ref-clean light|ai|none`), and the final polish uses the gentle `voiceover` preset so loud and soft moments survive. Every file carries Chatterbox's inaudible Perth AI watermark.
+Per video: double-click `make-voiceover.command`, pick the video (it reads `<video>/my-script.md`, the English script), drag in a clean recording of your voice and type the exact words you say in its first 10 seconds. It writes `<video>/voiceover.wav` and `<video>/voiceover-parts/lines.txt` (start time of every line).
+
+Or from the terminal: `node tools/voiceover.js --voice my-voice.mp3 --ref-text "the words you say in the first 10 seconds" --script <topic>/my-script.md`. Style tags work anywhere in the script: `[narrate]` (default), `[calm]`, `[warm]`, `[sad]`, `[mystery]`, `[dramatic]`, `[excited]`, `[angry]`, `[pause 1.5]`. A blank line gives a paragraph pause. Lines are cached in `<output>-parts/`, so re-runs only redo changed lines; `--retake 4,9` re-generates lines 4 and 9 (numbers are in `lines.txt`).
+
+Emotion: the model has no emotion switch. Delivery is copied from your reference clip, so give an emotional style its own clip and words: `--voice-sad sad.m4a --text-sad "words said in sad.m4a"`. Lines tagged `[sad]` then copy that clip. On an 8 GB Mac, if 1.7B runs out of memory add `--model Qwen/Qwen3-TTS-12Hz-0.6B-Base`. Without `--ref-text` only your voice's timbre is copied and it sounds less like you.
 
 ## Viewing
 

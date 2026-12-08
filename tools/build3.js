@@ -50,7 +50,7 @@ fs.writeFileSync(path.join(dir, 'script.md'), md);
 const font = (fam, file, w) => `@font-face{font-family:'${fam}';font-weight:${w};font-display:block;src:url(data:font/ttf;base64,${fs.readFileSync(path.join(ENG, 'fonts', file)).toString('base64')}) format('truetype')}`;
 const fonts = [font('Mukta', 'Mukta-Medium.ttf', 500), font('Mukta', 'Mukta-Bold.ttf', 700), font('Tiro', 'TiroDevanagariHindi-Regular.ttf', 400)].join('\n');
 const html = `<!DOCTYPE html>
-<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="${CFG.lang === 'en' ? 'en' : 'hi'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${(CFG.title || topic).replace(/</g, '')}</title>
 <!-- Built by tools/build3.js from ${topic}/story.js (engine3). Edit story.js, not this file. Fonts: Mukta & Tiro Devanagari Hindi (SIL OFL 1.1). -->
 <style>
