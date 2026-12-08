@@ -1,6 +1,6 @@
 #!/bin/bash
 # Double-click to make the ENGLISH voiceover for a video, in YOUR cloned voice (Qwen3-TTS, offline).
-# Needs: setup-qwen-voice.command run once. Uses <video>/my-script.md (the English script).
+# Needs: setup-qwen-voice.command run once. Can record your voice clip itself (type R). Uses <video>/my-script.md (the English script).
 cd "$(dirname "$0")"
 [ -x /opt/homebrew/bin/brew ] && eval "$(/opt/homebrew/bin/brew shellenv)"
 echo "=== Mumma's Mythology: English voiceover in your voice ==="
@@ -16,14 +16,37 @@ if [ -f "$t/voice-script.txt" ]; then s="$t/voice-script.txt"; elif [ -f "$t/my-
 else echo "✗ $t has no my-script.md (save the English script there first)"; read -n 1 -s; exit 1; fi
 echo "Script: $s"
 echo ""
-echo "Your voice: a calm, clear recording of you (no music), at least 10 seconds. Drag the file into this window and press Enter:"
-read -r v; v="${v%\"}"; v="${v#\"}"; v="${v//\\ / }"; v="$(echo "$v" | sed 's/[[:space:]]*$//')"
-[ -f "$v" ] || { echo "✗ File not found: $v"; read -n 1 -s; exit 1; }
+PASSAGE="The war was over. The brothers stood in the Ganga, offering water to the fallen. Evening light touched the river."
 rt="$t/voice-ref-text.txt"
-if [ -s "$rt" ]; then echo "Using the words saved in $rt (delete that file to type them again)."
+echo "Your voice, in the accent you want the voiceover to have."
+echo "  R = record it now with this laptop's microphone (easiest)"
+echo "  or drag in an existing recording and press Enter"
+read -r v
+if [ "$v" = "r" ] || [ "$v" = "R" ]; then
+  echo ""; echo "Microphones on this Mac:"
+  ffmpeg -hide_banner -f avfoundation -list_devices true -i "" 2>&1 | awk '/audio devices/{a=1;next} a && /\] \[[0-9]+\]/{print}' | sed 's/.*\] \[\([0-9]*\)\] /  \1. /'
+  read -p "Type the number of the microphone and press Enter (just Enter = 0): " m; m="${m:-0}"
+  v="$t/my-english-voice.wav"
+  while true; do
+    echo ""; echo "Quiet room, a hand-span from the mic. Read this calmly, in your natural voice, as if telling a friend:"
+    echo ""; echo "  $PASSAGE"; echo ""
+    read -p "Press Enter, then start reading after the beep... " _
+    echo "3..."; sleep 1; echo "2..."; sleep 1; echo "1..."; sleep 1; printf '\a'; echo "● RECORDING (10 seconds), read now!"
+    ffmpeg -y -hide_banner -loglevel error -f avfoundation -i ":$m" -t 10 -ac 1 -ar 48000 "$v" || { echo "✗ Could not record. Allow the microphone for Terminal: System Settings > Privacy & Security > Microphone."; read -n 1 -s; exit 1; }
+    echo "Playing it back..."; afplay "$v"
+    read -p "Sounds good? Enter = yes, r = record again: " again
+    [ "$again" = "r" ] || break
+  done
+  printf '%s\n' "$PASSAGE" > "$rt"
+  echo "✓ Saved $v (the words are filled in for you)."
 else
-  echo "Type the EXACT words you say in the first 10 seconds of that recording, then press Enter:"
-  read -r words; printf '%s\n' "$words" > "$rt"
+  v="${v%\"}"; v="${v#\"}"; v="${v//\\ / }"; v="$(echo "$v" | sed 's/[[:space:]]*$//')"
+  [ -f "$v" ] || { echo "✗ File not found: $v"; read -n 1 -s; exit 1; }
+  if [ -s "$rt" ]; then echo "Using the words saved in $rt (delete that file to type them again)."
+  else
+    echo "Type the EXACT words you say in the first 10 seconds of that recording (Enter = none, voice colour only):"
+    read -r words; printf '%s\n' "$words" > "$rt"
+  fi
 fi
 node tools/voiceover.js --voice "$v" --ref-text-file "$rt" --script "$s" "$t/voiceover.wav"
 echo ""
