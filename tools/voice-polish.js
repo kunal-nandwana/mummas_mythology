@@ -1,13 +1,14 @@
 #!/usr/bin/env node
-// Voice polish: raw voice recording -> clean, warm, calm storytelling narration.
-// Needs ffmpeg only (installed by setup-mac.command). Runs offline, free.
+// Voice polish: raw voice recording -> clean, rich, calm storytelling narration. Fully offline, free.
+// Needs ffmpeg. For the AI step, double-click setup-voice.command once (installs tools/voice-ai/.venv).
 //
 //   node tools/voice-polish.js raw.mp3                      -> raw-polished.wav
 //   node tools/voice-polish.js raw.mp3 out.wav --preset deep
 //   node tools/voice-polish.js raw.mp3 --max-pause 0.8 --tempo 0.95
 //
 // Steps:
-//   1. Background noise: RNNoise neural denoiser (tools/models/rnnoise-std.rnnn) + light hiss cleanup
+//   0. AI (if installed): Resemble Enhance rebuilds the voice studio-like: noise, echo, thin/muffled tone
+//   1. Background noise: RNNoise neural denoiser (tools/models/rnnoise-std.rnnn) when the AI step is off
 //   2. Voice tone: rumble cut, chest warmth, less mud, soft highs, de-ess, gentle compression
 //   3. Pacing: optional slow-down (--tempo) without changing pitch
 //   4. Loudness: 2-pass normalise to -16 LUFS (YouTube), peaks under -1.5 dBTP
@@ -37,8 +38,14 @@ Presets (--preset):
   deep      lower and more mature voice
   natural   lightest touch, closest to your raw voice
 
+AI (offline, needs setup-voice.command once; on by default when installed):
+  --ai full             AI rebuilds a fuller, richer, studio-like voice (default)
+  --ai clean            AI removes noise only, voice tone untouched
+  --ai off              skip AI, use the plain filters only
+  --ai-steps 8..128     AI quality steps (default 32; 64 = better, about 2x slower)
+
 Settings (override the preset):
-  --denoise 0..1        background-noise removal strength
+  --denoise 0..1        extra filter noise removal (default 0 with AI, preset value without)
   --deeper 0..2         lower the voice by this many semitones (0 = your real pitch)
   --tempo 0.85..1.15    speaking speed (0.95 = 5% slower, pitch unchanged)
   --max-pause <s>       longest pause kept, in seconds (e.g. 0.6). Longer gaps are shortened
@@ -78,6 +85,20 @@ num('max-pause', 'maxPause', 0.2, 3);
 let target = -16;
 if (opt.target !== undefined) { target = Number(opt.target); if (!Number.isFinite(target) || target < -30 || target > -9) usage('--target must be between -30 and -9'); }
 const trim = !opt['no-trim'];
+
+// ---- AI step: on by default when setup-voice.command has been run
+const AI_DIR = path.join(__dirname, 'voice-ai');
+const AI_PY = path.join(AI_DIR, '.venv', 'bin', 'python');
+const aiInstalled = fs.existsSync(AI_PY);
+let aiMode = opt.ai || (aiInstalled ? 'full' : 'off');
+if (!['full', 'clean', 'off'].includes(aiMode)) usage('--ai must be full, clean or off');
+let aiSteps = 32;
+if (opt['ai-steps'] !== undefined) { aiSteps = Number(opt['ai-steps']); if (!Number.isInteger(aiSteps) || aiSteps < 8 || aiSteps > 128) usage('--ai-steps must be a whole number between 8 and 128'); }
+if (aiMode !== 'off' && !aiInstalled && !opt['dry-run']) {
+  console.error('✗ AI voice enhancer is not installed. Double-click setup-voice.command once, or use --ai off.');
+  process.exit(1);
+}
+if (aiMode !== 'off' && opt.denoise === undefined) p.denoise = 0;   // the AI already removed the noise
 
 // ffmpeg runs inside tools/models so the model path needs no escaping; make file paths absolute.
 const input = path.resolve(pos[0]);
@@ -128,9 +149,24 @@ const duration = (file) => {
 const mmss = (s) => s == null ? '?' : `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 
 console.log(`Voice polish (${presetName}): ${path.basename(input)}`);
-console.log(`  denoise ${p.denoise}, deeper ${p.deeper} st, tempo ${p.tempo}, ${trim ? 'pauses max ' + p.maxPause + ' s' : 'pauses kept'}`);
+console.log(`  AI ${aiMode}${aiMode !== 'off' ? ` (${aiSteps} steps)` : aiInstalled ? '' : ' (not installed: double-click setup-voice.command for the AI voice)'}, filter denoise ${p.denoise}, deeper ${p.deeper} st, tempo ${p.tempo}, ${trim ? 'pauses max ' + p.maxPause + ' s' : 'pauses kept'}`);
+
+let source = input, tmp = null;
+const cleanup = () => { if (tmp) fs.rmSync(tmp, { recursive: true, force: true }); };
+process.on('exit', cleanup);
+if (aiMode !== 'off') {
+  tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'voice-polish-'));
+  const aiIn = path.join(tmp, 'in.wav'), aiOut = path.join(tmp, 'ai.wav');
+  console.log('  step 0: AI voice enhancement (a few minutes per minute of audio on CPU)...');
+  const c = ff(['-y', '-hide_banner', '-loglevel', 'error', '-i', input, '-vn', '-af', 'highpass=f=60', '-ac', '1', '-ar', '44100', '-c:a', 'pcm_f32le', aiIn]);
+  if (c.status !== 0) fail(c, 'AI input conversion');
+  const py = spawnSync(AI_PY, [path.join(AI_DIR, 'enhance.py'), aiIn, aiOut, '--mode', aiMode, '--steps', String(aiSteps)], { stdio: 'inherit' });
+  if (py.status !== 0 || !fs.existsSync(aiOut)) { console.error('✗ AI step failed (see above). Retry with --ai off, or re-run setup-voice.command.'); process.exit(1); }
+  source = aiOut;
+}
+
 console.log('  pass 1/2: cleaning + measuring loudness...');
-const m = ff(['-hide_banner', '-nostats', '-i', input, '-vn', '-af', base + ',' + ln(':print_format=json'), '-f', 'null', '-']);
+const m = ff(['-hide_banner', '-nostats', '-i', source, '-vn', '-af', base + ',' + ln(':print_format=json'), '-f', 'null', '-']);
 if (m.status !== 0) fail(m, 'pass 1');
 const jm = m.stderr.match(/\{[^{}]*"input_i"[^{}]*\}/);
 let second = ln();
@@ -143,7 +179,7 @@ console.log('  pass 2/2: rendering' + (trim ? ' + shortening long pauses' : '') 
 const codec = /\.mp3$/i.test(output) ? ['-c:a', 'libmp3lame', '-b:a', '256k']
   : /\.(m4a|aac)$/i.test(output) ? ['-c:a', 'aac', '-b:a', '256k']
   : ['-c:a', 'pcm_s24le'];
-const r = ff(['-y', '-hide_banner', '-loglevel', 'error', '-i', input, '-vn', '-af', base + ',' + second + trimF, '-ar', '48000', '-ac', '1', ...codec, output]);
+const r = ff(['-y', '-hide_banner', '-loglevel', 'error', '-i', source, '-vn', '-af', base + ',' + second + trimF, '-ar', '48000', '-ac', '1', ...codec, output]);
 if (r.status !== 0) fail(r, 'pass 2');
 const d0 = duration(input), d1 = duration(output);
 console.log(`✓ ${output}`);

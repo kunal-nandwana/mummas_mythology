@@ -29,6 +29,8 @@ Second engine3 video and first 9:16 Short on it: `indra-ahilya-short-form/` (Ind
 
 `node tools/voice-polish.js raw.mp3` turns a raw voice recording into a clean, warm, calm narration track (`raw-polished.wav`, 48 kHz mono, -16 LUFS). It removes background noise with the RNNoise neural denoiser (`tools/models/`, BSD licence), and shortens long pauses to `--max-pause` seconds. Presets: `--preset calm` (default), `story` (slightly deeper and slower), `deep` (lower, more mature), `natural` (lightest). Tweak with `--denoise 0..1`, `--deeper <semitones>`, `--tempo 0.85..1.15`, `--max-pause <s>`, `--no-trim`. Run with no arguments for help. Needs ffmpeg only.
 
+Offline AI voice (richer, studio-like): double-click `setup-voice.command` once. It installs [Resemble Enhance](https://github.com/resemble-ai/resemble-enhance) (MIT) into `tools/voice-ai/.venv` (~2 GB) and downloads the model once. After that `voice-polish.js` runs the AI step automatically, with no internet. `--ai clean` removes noise only, `--ai off` skips AI, `--ai-steps 64` gives higher quality but is slower.
+
 ## Viewing
 
 - Open any `index.html` in Chrome. Add `?shot=N` to jump to one shot, `?notext=1` to hide captions, or `?clean=1` to hide the controls.
