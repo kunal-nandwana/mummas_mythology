@@ -17,6 +17,10 @@ import types
 
 os.environ.setdefault("MPLBACKEND", "Agg")                 # matplotlib is imported but never draws
 os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")  # Apple GPU: unsupported ops fall back to CPU
+# Model download on office/VPN networks: trust the Mac's certificates (exported by setup-voice.command).
+_certs = os.path.join(os.path.dirname(os.path.abspath(__file__)), "macos-certs.pem")
+if os.path.isfile(_certs) and os.path.getsize(_certs) > 0:
+    os.environ.setdefault("SSL_CERT_FILE", _certs)
 
 
 def stub_training_only_modules():
