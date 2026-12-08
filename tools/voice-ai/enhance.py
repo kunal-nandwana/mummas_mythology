@@ -74,6 +74,10 @@ def main():
         sys.exit("--strength must be between 0 and 1")
 
     stub_training_only_modules()
+    src = os.path.join(os.path.dirname(os.path.abspath(__file__)), "resemble-enhance")  # cloned by setup-voice.command
+    if not os.path.isdir(os.path.join(src, "resemble_enhance")):
+        sys.exit("✗ tools/voice-ai/resemble-enhance is missing. Double-click setup-voice.command again.")
+    sys.path.insert(0, src)
     import numpy as np
     import soundfile as sf
     import torch
