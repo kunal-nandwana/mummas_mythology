@@ -33,6 +33,8 @@ if [ "$v" = "r" ] || [ "$v" = "R" ]; then
     read -p "Press Enter, then start reading after the beep... " _
     echo "3..."; sleep 1; echo "2..."; sleep 1; echo "1..."; sleep 1; printf '\a'; echo "● RECORDING (10 seconds), read now!"
     ffmpeg -y -hide_banner -loglevel error -f avfoundation -i ":$m" -t 10 -ac 1 -ar 48000 "$v" || { echo "✗ Could not record. Allow the microphone for Terminal: System Settings > Privacy & Security > Microphone."; read -n 1 -s; exit 1; }
+    peak=$(ffmpeg -hide_banner -nostats -i "$v" -af volumedetect -f null - 2>&1 | sed -n 's/.*max_volume: \(-*[0-9.]*\) dB.*/\1/p')
+    if [ -z "$peak" ] || [ "$(echo "$peak < -40" | bc -l)" = "1" ]; then echo "⚠ That recording is silent (loudest point: ${peak:-none} dB). Wrong microphone? Try another number."; fi
     echo "Playing it back..."; afplay "$v"
     read -p "Sounds good? Enter = yes, r = record again: " again
     [ "$again" = "r" ] || break
