@@ -9,6 +9,7 @@ omegaconf
 rich
 matplotlib
 pandas
+tabulate>=0.9
 tqdm
 librosa
 praat-parselmouth

@@ -98,7 +98,7 @@ def main():
     try:
         hwav, out_sr = run(device)
     except Exception as e:  # Apple GPU path can fail on some torch builds: retry on CPU
-        if device == "cpu":
+        if device == "cpu" or isinstance(e, ImportError):  # a missing package fails on CPU too: show it
             raise
         print(f"  {device} failed ({type(e).__name__}: {str(e)[:120]}), retrying on cpu...", flush=True)
         hwav, out_sr = run("cpu")
