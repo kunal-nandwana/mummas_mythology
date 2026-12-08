@@ -32,7 +32,14 @@ trap '[ -f "$READY" ] || { echo ""; echo "✗ Setup did not finish. Copy the err
 echo "1/3 Creating Python 3.12 environment in $VENV ..."
 [ -x "$PY" ] || uv venv $UV_TLS --seed --python 3.12 "$VENV"
 echo "2/3 Installing Qwen3-TTS (a few minutes)..."
-uv pip install $UV_TLS --python "$PY" qwen-tts soundfile librosa numpy
+# torch is a ~100 MB+ download: wait up to 15 minutes per file (uv's default is 30 s) and retry, so slow office networks work
+export UV_HTTP_TIMEOUT=900 UV_HTTP_RETRIES=5
+ok=0
+for try in 1 2 3; do
+  uv pip install $UV_TLS --python "$PY" qwen-tts soundfile librosa numpy && { ok=1; break; }
+  echo "  download failed (try $try of 3), trying again; files already downloaded are kept..."
+done
+[ "$ok" = 1 ] || exit 1
 
 echo "3/3 Downloading the voice model and testing English once (several minutes, ~4-5 GB)..."
 "$PY" tools/voice-ai/voiceover.py --selftest
