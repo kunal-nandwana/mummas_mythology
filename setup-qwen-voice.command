@@ -1,7 +1,7 @@
 #!/bin/bash
-# One-time setup for the Qwen3-TTS voice-clone engine (English; used with: node tools/voiceover.js --engine qwen ...). Double-click this file.
+# One-time setup for the Qwen3-TTS voice-clone engine (English voiceover in your own voice). Double-click this file.
 # Installs the qwen-tts package (Alibaba Qwen, Apache-2.0) into tools/voice-ai/.venv-qwen and downloads Qwen3-TTS-12Hz-1.7B-Base (~4-5 GB).
-# Separate from the Chatterbox setup because the two need different library versions. After this, voiceovers are made fully offline.
+# After this, English voiceovers are made fully offline (make-voiceover.command).
 cd "$(dirname "$0")"
 set -e
 echo "=== Mumma's Mythology: Qwen3-TTS English voice setup ==="
@@ -35,10 +35,10 @@ echo "2/3 Installing Qwen3-TTS (a few minutes)..."
 uv pip install $UV_TLS --python "$PY" qwen-tts soundfile librosa numpy
 
 echo "3/3 Downloading the voice model and testing English once (several minutes, ~4-5 GB)..."
-"$PY" tools/voice-ai/voiceover.py --engine qwen --selftest
+"$PY" tools/voice-ai/voiceover.py --selftest
 touch "$READY"
 echo ""
 echo "✓ Voiceover tool ready. Now run, for example:"
-echo "  node tools/voiceover.js --engine qwen --voice my-voice.mp3 --ref-text \"the words you say in the first 10 seconds\" --script <topic>/my-script.md"
+echo "  node tools/voiceover.js --voice my-voice.mp3 --ref-text \"the words you say in the first 10 seconds\" --script <topic>/my-script.md"
 echo "  (8 GB Mac and it runs out of memory? add: --qwen-model Qwen/Qwen3-TTS-12Hz-0.6B-Base)"
 read -n 1 -s -r -p "Press any key to close."

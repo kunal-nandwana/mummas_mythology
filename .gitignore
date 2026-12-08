@@ -13,5 +13,6 @@ __pycache__/
 tools/voice-ai/macos-certs.pem
 tools/voice-ai/resemble-enhance/
 tools/voice-ai/.venv-tts/
+tools/voice-ai/.venv-qwen/
 *-takes/
 *-voiceover-parts/
