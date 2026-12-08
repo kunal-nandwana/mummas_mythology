@@ -35,6 +35,9 @@ function usage(msg) {
   --text-<style> "words"  the exact words in that clip, e.g. --text-sad "..."  Lines with that tag copy its delivery
                         (the model has no emotion switch: emotion comes from your clips)
   --retake 4,9          re-generate those line numbers differently (see <output>-parts/lines.txt)
+  --gap <s>             silence after every sentence (default 0.3-0.55 by style). Short videos: 0.2
+  --para <s>            silence at a blank line (default 0.9). Short videos: 0.45
+  --temperature <x>     livelier, more varied delivery: try 1.0 to 1.2 (needs a qwen-tts version that supports it)
   --seed <n>            a different seed gives a different take of every line (default 7)
   --ref-clean light|ai|none  how the voice clips are cleaned (default light: keeps your natural tone)
   --preset <name>       final polish preset from voice-polish.js (default voiceover: keeps dynamics)
@@ -133,6 +136,7 @@ console.log('  step 2: speaking the script in your voice (changed lines only)...
 const raw = path.join(tmp, 'raw.wav');
 const pyArgs = [path.join(AI_DIR, 'voiceover.py'), '--ref', ref, '--ref-text', refText, '--script', script, '--out', raw, '--work', work,
   '--seed', opt.seed || '7', '--device', opt.device || 'auto'];
+for (const k of ['gap', 'para', 'temperature']) if (opt[k] !== undefined) { if (!(Number(opt[k]) >= 0)) usage(`--${k} must be a number`); pyArgs.push('--' + k, opt[k]); }
 if (opt.model) pyArgs.push('--model', opt.model);
 for (const [style, file] of styleRefs) pyArgs.push('--ref-style', `${style}=${file}`);
 for (const [style, words] of Object.entries(styleTexts)) pyArgs.push('--ref-text-style', `${style}=${words}`);

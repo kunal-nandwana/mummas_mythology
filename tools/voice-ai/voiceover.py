@@ -45,7 +45,7 @@ def parse_script(text):
         line = raw.strip()
         if not line:
             if items and items[-1]["kind"] != "pause":
-                items.append({"kind": "pause", "sec": PARAGRAPH_PAUSE})
+                items.append({"kind": "pause", "sec": PARAGRAPH_PAUSE, "para": True})
             continue
         if line.startswith("#") or line.startswith("|"):
             continue
@@ -113,8 +113,9 @@ class QwenVoice:
     """Qwen3-TTS voice clone (Base model). refs: {'default': wav, 'sad': wav, ...}; texts: the exact words spoken in each clip.
     Without a transcript a clip is used in timbre-only mode (x-vector), which sounds less like you."""
 
-    def __init__(self, device, refs, texts, model_id, language):
+    def __init__(self, device, refs, texts, model_id, language, temperature=None):
         self.device, self.refs, self.texts, self.model_id, self.language = device, refs, texts, model_id, language
+        self.temperature = temperature
         self.model, self.prompts = None, {}
 
     def load(self):
@@ -140,10 +141,23 @@ class QwenVoice:
         import torch
         torch.manual_seed(seed)
         p = self.prompt_for(style)
+        kw = {"text": text, "language": self.language}
         if isinstance(p, tuple):
-            wavs, sr = self.model.generate_voice_clone(text=text, language=self.language, ref_audio=p[0], ref_text=p[1])
+            kw.update(ref_audio=p[0], ref_text=p[1])
         else:
-            wavs, sr = self.model.generate_voice_clone(text=text, language=self.language, voice_clone_prompt=p)
+            kw["voice_clone_prompt"] = p
+        if self.temperature:
+            kw.update(do_sample=True, temperature=self.temperature)
+        try:
+            wavs, sr = self.model.generate_voice_clone(**kw)
+        except TypeError:   # this qwen-tts version does not take sampling settings: continue without
+            if not self.temperature:
+                raise
+            print("  note: this qwen-tts version ignores --temperature", flush=True)
+            self.temperature = None
+            kw.pop("do_sample", None)
+            kw.pop("temperature", None)
+            wavs, sr = self.model.generate_voice_clone(**kw)
         wav = wavs[0] if isinstance(wavs, (list, tuple)) else wavs
         if hasattr(wav, "detach"):
             wav = wav.detach().float().cpu().numpy()
@@ -222,6 +236,9 @@ def main():
     ap.add_argument("--language", default="English", help="Qwen3-TTS language name (default English; Hindi is not supported)")
     ap.add_argument("--model", default=MODEL_DEFAULT)
     ap.add_argument("--seed", type=int, default=7)
+    ap.add_argument("--gap", type=float, default=None, help="seconds of silence after every sentence (default: per style, 0.3-0.55)")
+    ap.add_argument("--para", type=float, default=None, help="seconds of silence at a blank line (default 0.9)")
+    ap.add_argument("--temperature", type=float, default=None, help="higher = more varied, livelier delivery (try 1.0-1.2)")
     ap.add_argument("--retake", default="", help="comma list of line numbers to re-generate differently")
     ap.add_argument("--device", default="auto")
     ap.add_argument("--selftest", action="store_true")
@@ -260,13 +277,14 @@ def main():
     state_path = os.path.join(a.work, "retakes.json")
     retake_count = json.load(open(state_path)) if os.path.exists(state_path) else {}
 
-    voice = QwenVoice(pick_device(a.device), refs, texts, a.model, a.language)
+    voice = QwenVoice(pick_device(a.device), refs, texts, a.model, a.language, a.temperature)
     sr = 24000
     pieces, report, t_cursor, n, t0 = [], [], 0.0, 0, time.time()
     for it in items:
         if it["kind"] == "pause":
-            pieces.append(np.zeros(int(it["sec"] * sr), dtype="float32"))
-            t_cursor += it["sec"]
+            sec = a.para if (it.get("para") and a.para is not None) else it["sec"]
+            pieces.append(np.zeros(int(sec * sr), dtype="float32"))
+            t_cursor += sec
             continue
         n += 1
         line, style = it["text"], it["style"]
@@ -274,7 +292,7 @@ def main():
             retake_count[str(n)] = retake_count.get(str(n), 0) + 1
         takes = retake_count.get(str(n), 0)
         used_ref = ref_hash.get(style, ref_hash["default"])
-        key = hashlib.sha1(json.dumps([CODE_VERSION, line, a.language, a.model, used_ref, a.seed, takes]).encode()).hexdigest()[:16]
+        key = hashlib.sha1(json.dumps([CODE_VERSION, line, a.language, a.model, used_ref, a.seed, takes, a.temperature]).encode()).hexdigest()[:16]
         path = os.path.join(a.work, f"{n:03d}-{key}.wav")
         if os.path.exists(path):
             wav, sr = sf.read(path, dtype="float32")
@@ -290,7 +308,7 @@ def main():
                 print(f"    length looked wrong ({len(wav) / sr:.1f} s), trying again...", flush=True)
             sf.write(path, wav, sr, subtype="PCM_24")
             status = "new"
-        pause = STYLES[style] + (0.12 if line.endswith("?") else 0.0)
+        pause = (a.gap if a.gap is not None else STYLES[style]) + (0.12 if line.endswith("?") else 0.0)
         if n == len(says):
             pause = 0.0
         pieces.append(wav)
