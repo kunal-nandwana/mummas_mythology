@@ -5,9 +5,9 @@
 //   node tools/voiceover.js --voice my-voice.mp3 --script valmiki-ratnakar-short-form/my-script.md
 //   node tools/voiceover.js --voice my-voice.mp3 --script story.txt out.wav --retake 4,9
 //
-// Steps: cut a 12 s clean reference from --voice -> clean it (AI enhancer if installed) ->
-//        generate each sentence in your voice with the style tags -> join with natural pauses ->
-//        polish (EQ, compression, -16 LUFS) with tools/voice-polish.js.
+// Steps: voice clip(s) from --voice (and optional --voice-<style>) with light cleaning ->
+//        speak the script in your voice, style tags -> emotion settings, sentences of one style together ->
+//        join with natural pauses -> gentle polish (keeps dynamics, -16 LUFS) with tools/voice-polish.js.
 const { spawnSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
@@ -30,7 +30,11 @@ function usage(msg) {
   --lang auto|hi|en     language (default auto: Devanagari = Hindi, else English)
   --retake 4,9          re-generate those line numbers differently (see <output>-parts/lines.txt)
   --seed <n>            a different seed gives a different take of every line (default 7)
-  --preset <name>       final polish preset from voice-polish.js (default natural)
+  --emotion <x>         scale all emotion: 1.3 = stronger ups and downs, 0.8 = softer (default 1.0)
+  --voice-<style> <file>  optional clip of you speaking IN that emotion, e.g. --voice-sad sad.m4a
+                        --voice-dramatic drama.m4a. Lines with that tag copy its delivery (biggest emotion boost)
+  --ref-clean light|ai|none  how the voice clips are cleaned (default light: keeps your natural tone)
+  --preset <name>       final polish preset from voice-polish.js (default voiceover: keeps dynamics)
   --device auto|cpu|mps`);
   process.exit(1);
 }
@@ -53,6 +57,17 @@ if (opt.lang && !['auto', 'hi', 'en'].includes(opt.lang)) usage('--lang must be 
 if (opt.retake && !/^\d+(,\d+)*$/.test(opt.retake)) usage('--retake must look like 4,9');
 if (opt.seed && !/^\d+$/.test(opt.seed)) usage('--seed must be a whole number');
 if (opt.device && !['auto', 'cpu', 'mps'].includes(opt.device)) usage('--device must be auto, cpu or mps');
+if (opt.emotion !== undefined && !(Number(opt.emotion) >= 0.3 && Number(opt.emotion) <= 2)) usage('--emotion must be between 0.3 and 2');
+const refClean = opt['ref-clean'] || 'light';
+if (!['light', 'ai', 'none'].includes(refClean)) usage('--ref-clean must be light, ai or none');
+const STYLE_NAMES = ['narrate', 'calm', 'warm', 'sad', 'mystery', 'dramatic', 'excited', 'angry'];
+const styleVoices = {};
+for (const k of Object.keys(opt).filter(k => k.startsWith('voice-'))) {
+  const style = k.slice(6);
+  if (!STYLE_NAMES.includes(style)) usage(`--${k}: unknown style. Use --voice-<${STYLE_NAMES.join('|')}>`);
+  styleVoices[style] = path.resolve(opt[k]);
+  if (!fs.existsSync(styleVoices[style])) usage(`voice file not found: ${styleVoices[style]}`);
+}
 const sp = path.parse(script);
 const output = path.resolve(pos[0] || path.join(sp.dir, sp.name + '-voiceover.wav'));
 const op = path.parse(output);
@@ -76,30 +91,38 @@ process.on('exit', () => fs.rmSync(tmp, { recursive: true, force: true }));
 
 console.log(`Voiceover: ${path.basename(script)} in the voice of ${path.basename(voice)}`);
 
-// 1. reference clip: 12 s from --voice, cleaned. Kept in the parts folder so re-runs reuse it.
-const ref = path.join(work, 'reference.wav');
-const refKey = path.join(work, 'reference.key');
-const key = JSON.stringify([voice, fs.statSync(voice).mtimeMs, refStart, fs.existsSync(ENHANCER_READY)]);
-if (!fs.existsSync(ref) || !fs.existsSync(refKey) || fs.readFileSync(refKey, 'utf8') !== key) {
-  console.log(`  step 1: preparing your voice reference (12 s from ${refStart} s)...`);
-  const cut = path.join(tmp, 'cut.wav');
-  run('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', '-ss', String(refStart), '-t', '12', '-i', voice, '-vn', '-ac', '1', '-ar', '44100', cut], 'cutting the reference');
-  run('node', [path.join(__dirname, 'voice-polish.js'), cut, ref, '--preset', 'natural', '--no-trim',
-    '--ai', fs.existsSync(ENHANCER_READY) ? 'full' : 'off'], 'cleaning the reference');
-  fs.writeFileSync(refKey, key);
-} else console.log('  step 1: voice reference ready (cached)');
+// 1. reference clips. The model only listens to the first ~10 s, so long gaps are squeezed out to fill
+//    those seconds with speech. Cleaning is light by default: heavy processing makes the clone sound flat/robotic.
+if (refClean === 'ai' && !fs.existsSync(ENHANCER_READY)) usage('--ref-clean ai needs setup-voice.command first');
+function prepareRef(name, src, start) {
+  const out = path.join(work, `reference-${name}.wav`), keyFile = out + '.key';
+  const key = JSON.stringify([2, src, fs.statSync(src).mtimeMs, start, refClean]);
+  if (fs.existsSync(out) && fs.existsSync(keyFile) && fs.readFileSync(keyFile, 'utf8') === key) return out;
+  console.log(`  step 1: preparing voice clip "${name}" from ${path.basename(src)} (${start} s on, cleaning: ${refClean})...`);
+  const cut = path.join(tmp, `cut-${name}.wav`);
+  run('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', '-ss', String(start), '-t', '20', '-i', src, '-vn', '-ac', '1', '-ar', '44100', cut], 'cutting the voice clip');
+  const clean = { light: ['--ai', 'off', '--denoise', '0.5'], ai: ['--ai', 'clean'], none: ['--ai', 'off', '--denoise', '0'] }[refClean];
+  run('node', [path.join(__dirname, 'voice-polish.js'), cut, out, '--preset', 'voiceover', '--max-pause', '0.4', ...clean], 'cleaning the voice clip');
+  fs.writeFileSync(keyFile, key);
+  return out;
+}
+const ref = prepareRef('default', voice, refStart);
+const styleRefs = Object.entries(styleVoices).map(([style, file]) => [style, prepareRef(style, file, 0)]);
+console.log(`  step 1: voice clips ready (${['default', ...styleRefs.map(s => s[0])].join(', ')}). Check: ${ref}`);
 
 // 2. generate the voice line by line
 console.log('  step 2: speaking the script in your voice (changed lines only)...');
 const raw = path.join(tmp, 'raw.wav');
 const pyArgs = [path.join(AI_DIR, 'voiceover.py'), '--ref', ref, '--script', script, '--out', raw, '--work', work,
-  '--lang', opt.lang || 'auto', '--seed', opt.seed || '7', '--device', opt.device || 'auto'];
+  '--lang', opt.lang || 'auto', '--seed', opt.seed || '7', '--device', opt.device || 'auto', '--emotion', opt.emotion || '1'];
+for (const [style, file] of styleRefs) pyArgs.push('--ref-style', `${style}=${file}`);
 if (opt.retake) pyArgs.push('--retake', opt.retake);
 run(PY, pyArgs, 'voice generation');
 
-// 3. final polish: tone, compression, loudness. No pause trimming: pauses are set by the script.
+// 3. final polish: light EQ and compression, wide loudness range so the ups and downs survive.
+//    No pause trimming: pauses come from the script.
 console.log('  step 3: final polish...');
-run('node', [path.join(__dirname, 'voice-polish.js'), raw, output, '--preset', opt.preset || 'natural',
+run('node', [path.join(__dirname, 'voice-polish.js'), raw, output, '--preset', opt.preset || 'voiceover',
   '--ai', 'off', '--denoise', '0', '--no-trim', '--deeper', '0'], 'final polish');
 console.log(`✓ ${output}`);
 console.log(`  line list with start times: ${path.join(work, 'lines.txt')}`);
