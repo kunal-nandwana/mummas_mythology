@@ -10,3 +10,4 @@ music/*
 music/scene-library/*.wav
 tools/voice-ai/.venv/
 __pycache__/
+tools/voice-ai/macos-certs.pem
