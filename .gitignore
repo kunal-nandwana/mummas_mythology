@@ -12,3 +12,4 @@ tools/voice-ai/.venv/
 __pycache__/
 tools/voice-ai/macos-certs.pem
 tools/voice-ai/resemble-enhance/
+tools/voice-ai/.venv-tts/

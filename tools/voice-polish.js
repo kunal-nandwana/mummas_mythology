@@ -151,7 +151,7 @@ const duration = (file) => {
 const mmss = (s) => s == null ? '?' : `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 
 console.log(`Voice polish (${presetName}): ${path.basename(input)}`);
-console.log(`  AI ${aiMode}${aiMode !== 'off' ? ` (${aiSteps} steps)` : aiInstalled ? '' : fs.existsSync(AI_PY) ? ' (AI setup did not finish: double-click setup-voice.command again)' : ' (not installed: double-click setup-voice.command for the AI voice)'}, filter denoise ${p.denoise}, deeper ${p.deeper} st, tempo ${p.tempo}, ${trim ? 'pauses max ' + p.maxPause + ' s' : 'pauses kept'}`);
+console.log(`  AI ${aiMode}${aiMode !== 'off' ? ` (${aiSteps} steps)` : (aiInstalled || opt.ai) ? '' : fs.existsSync(AI_PY) ? ' (AI setup did not finish: double-click setup-voice.command again)' : ' (not installed: double-click setup-voice.command for the AI voice)'}, filter denoise ${p.denoise}, deeper ${p.deeper} st, tempo ${p.tempo}, ${trim ? 'pauses max ' + p.maxPause + ' s' : 'pauses kept'}`);
 
 let source = input, tmp = null;
 const cleanup = () => { if (tmp) fs.rmSync(tmp, { recursive: true, force: true }); };
