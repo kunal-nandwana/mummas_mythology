@@ -89,13 +89,15 @@ const trim = !opt['no-trim'];
 // ---- AI step: on by default when setup-voice.command has been run
 const AI_DIR = path.join(__dirname, 'voice-ai');
 const AI_PY = path.join(AI_DIR, '.venv', 'bin', 'python');
-const aiInstalled = fs.existsSync(AI_PY);
+const aiInstalled = fs.existsSync(AI_PY) && fs.existsSync(path.join(AI_DIR, '.venv', '.ready')); // .ready = setup self-test passed
 let aiMode = opt.ai || (aiInstalled ? 'full' : 'off');
 if (!['full', 'clean', 'off'].includes(aiMode)) usage('--ai must be full, clean or off');
 let aiSteps = 32;
 if (opt['ai-steps'] !== undefined) { aiSteps = Number(opt['ai-steps']); if (!Number.isInteger(aiSteps) || aiSteps < 8 || aiSteps > 128) usage('--ai-steps must be a whole number between 8 and 128'); }
 if (aiMode !== 'off' && !aiInstalled && !opt['dry-run']) {
-  console.error('✗ AI voice enhancer is not installed. Double-click setup-voice.command once, or use --ai off.');
+  console.error(fs.existsSync(AI_PY)
+    ? '✗ AI voice setup did not finish. Double-click setup-voice.command again (send me any error it shows), or use --ai off.'
+    : '✗ AI voice enhancer is not installed. Double-click setup-voice.command once, or use --ai off.');
   process.exit(1);
 }
 if (aiMode !== 'off' && opt.denoise === undefined) p.denoise = 0;   // the AI already removed the noise
@@ -149,7 +151,7 @@ const duration = (file) => {
 const mmss = (s) => s == null ? '?' : `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 
 console.log(`Voice polish (${presetName}): ${path.basename(input)}`);
-console.log(`  AI ${aiMode}${aiMode !== 'off' ? ` (${aiSteps} steps)` : aiInstalled ? '' : ' (not installed: double-click setup-voice.command for the AI voice)'}, filter denoise ${p.denoise}, deeper ${p.deeper} st, tempo ${p.tempo}, ${trim ? 'pauses max ' + p.maxPause + ' s' : 'pauses kept'}`);
+console.log(`  AI ${aiMode}${aiMode !== 'off' ? ` (${aiSteps} steps)` : aiInstalled ? '' : fs.existsSync(AI_PY) ? ' (AI setup did not finish: double-click setup-voice.command again)' : ' (not installed: double-click setup-voice.command for the AI voice)'}, filter denoise ${p.denoise}, deeper ${p.deeper} st, tempo ${p.tempo}, ${trim ? 'pauses max ' + p.maxPause + ' s' : 'pauses kept'}`);
 
 let source = input, tmp = null;
 const cleanup = () => { if (tmp) fs.rmSync(tmp, { recursive: true, force: true }); };
