@@ -64,6 +64,8 @@ const SCRIPT = path.resolve(scriptArg), SP = path.parse(SCRIPT);
 const TAKES = path.join(SP.dir, SP.name + '-takes');
 const OUT = path.join(SP.dir, SP.name + '-recorded.wav');
 const LINES = path.join(SP.dir, SP.name + '-recorded-lines.txt');
+const SRT = path.join(SP.dir, SP.name + '-recorded.srt'), MP3 = path.join(SP.dir, SP.name + '-recorded.mp3');
+const srtTime = (s) => { const ms = Math.round(s * 1000), p = (n, w = 2) => String(n).padStart(w, '0'); return `${p(Math.floor(ms / 3600000))}:${p(Math.floor(ms / 60000) % 60)}:${p(Math.floor(ms / 1000) % 60)},${p(ms % 1000, 3)}`; };
 fs.mkdirSync(TAKES, { recursive: true });
 const AI_READY = fs.existsSync(path.join(__dirname, 'voice-ai', '.venv', '.ready'));
 const units = () => parseScript(fs.readFileSync(SCRIPT, 'utf8'));   // re-read: edits to the script show up on reload
@@ -95,7 +97,8 @@ function saveTake(id, body) {
 }
 
 // join takes with the script's pauses, then polish
-function build(preset, ai) {
+function build(preset, ai, opt = {}) {
+  const gapS = opt.gap ?? SENTENCE_GAP, gapQ = Math.max(gapS, opt.gap === undefined ? QUESTION_GAP : gapS + .1), para = opt.para ?? PARAGRAPH_PAUSE;
   const list = units(), missing = list.filter(u => !fs.existsSync(takeWav(u.id)));
   if (missing.length) return { ok: false, error: `Lines not recorded yet: ${missing.map(u => u.n).join(', ')}` };
   const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'rec-'));
@@ -107,10 +110,10 @@ function build(preset, ai) {
     };
     const files = [], report = []; let t = 0;
     list.forEach((u, i) => {
-      if (u.pauseBefore > 0) { files.push(silence(u.pauseBefore)); t += u.pauseBefore; }
-      report.push({ n: u.n, t, text: `[${u.style}] ${u.text}` });
+      if (u.pauseBefore > 0) { const pb = u.pauseBefore === PARAGRAPH_PAUSE ? para : u.pauseBefore; files.push(silence(pb)); t += pb; }
+      report.push({ n: u.n, t, text: `[${u.style}] ${u.text}`, plain: u.text, dur: (meta(u.id) || {}).dur || probeDur(takeWav(u.id)) });
       files.push(takeWav(u.id)); t += (meta(u.id) || {}).dur || probeDur(takeWav(u.id));
-      if (i < list.length - 1) { const g = /[?？]$/.test(u.text) ? QUESTION_GAP : SENTENCE_GAP; files.push(silence(g)); t += g; }
+      if (i < list.length - 1) { const g = /[?？]$/.test(u.text) ? gapQ : gapS; files.push(silence(g)); t += g; }
     });
     const listFile = path.join(tmp, 'list.txt');
     fs.writeFileSync(listFile, files.map(f => `file '${f.replace(/'/g, "'\\''")}'`).join('\n'));
@@ -123,7 +126,11 @@ function build(preset, ai) {
     const tempo = { story: 0.96 }[preset] || 1;   // presets that change speed shift the start times
     fs.writeFileSync(LINES, `line  start  text   (${path.basename(OUT)})\n` +
       report.map(r => `${String(r.n).padStart(3)}  ${(r.t / tempo).toFixed(1).padStart(6)}s  ${r.text}`).join('\n') + '\n');
-    return { ok: true, output: OUT, lines: LINES, seconds: Math.round(t / tempo), log };
+    /* subtitles for editors (CapCut, Premiere, DaVinci...): one cue per line, times follow the polished audio */
+    fs.writeFileSync(SRT, report.map((r, k) => `${k + 1}\n${srtTime(r.t / tempo)} --> ${srtTime((r.t + r.dur) / tempo)}\n${r.plain}\n`).join('\n'));
+    let mp3 = null;
+    if (opt.mp3) { const m = ff(['-y', '-loglevel', 'error', '-i', OUT, '-codec:a', 'libmp3lame', '-q:a', '2', MP3]); mp3 = m.status === 0 ? MP3 : null; }
+    return { ok: true, output: OUT, lines: LINES, srt: SRT, mp3, seconds: Math.round(t / tempo), log };
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 }
 
@@ -149,6 +156,8 @@ button.rec.on{background:#e74c3c;animation:p 1s infinite}@keyframes p{50%{opacit
 <div class="top">Mic <select id="mic"></select>
   <span style="flex:1"></span>Polish <select id="preset"><option>voiceover</option><option>natural</option><option>calm</option><option>story</option><option>deep</option></select>
   AI <select id="ai"><option value="off">off</option><option value="clean" ${AI_READY ? '' : 'disabled'}>clean</option><option value="full" ${AI_READY ? '' : 'disabled'}>full</option></select>
+  Gap <input id="gap" type="number" step="0.05" min="0.1" max="1.5" value="0.35" style="width:60px" title="seconds of silence between lines"> Paragraph <input id="para" type="number" step="0.1" min="0.2" max="3" value="0.8" style="width:60px" title="seconds at a blank line">
+  <label><input type="checkbox" id="mp3"> MP3</label>
   <button id="build">Build voiceover</button></div>
 <div class="dots" id="dots"></div>
 <div class="prev" id="prev"></div>
@@ -197,9 +206,9 @@ async function upload(){ $('rec').classList.remove('on'); $('rec').textContent='
   if(good&&$('auto').checked&&i<U.length-1){ i++; show(); status(msg+'Next line.','ok'); } else { show(); status(msg,cls); } }
 function play(){ const u=U[i]; if(!u||!u.take) return; if(audio) audio.pause(); audio=new Audio('/api/take/'+u.id+'?t='+Date.now()); audio.play(); }
 async function buildIt(){ status('Building the voiceover... (with AI this takes a few minutes)'); $('log').textContent='';
-  const r=await fetch('/api/build',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({preset:$('preset').value,ai:$('ai').value})});
+  const r=await fetch('/api/build',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({preset:$('preset').value,ai:$('ai').value,gap:+$('gap').value,para:+$('para').value,mp3:$('mp3').checked})});
   const j=await r.json(); if(!j.ok){ status('✗ '+j.error,'err'); return; }
-  status('✓ Done: '+j.output+' ('+j.seconds+' s). Line start times: '+j.lines,'ok'); $('log').textContent=j.log||''; }
+  status('✓ Done: '+j.output+' ('+j.seconds+' s). Line start times: '+j.lines+'. Subtitles: '+j.srt+(j.mp3?'. MP3: '+j.mp3:''),'ok'); $('log').textContent=j.log||''; }
 document.addEventListener('keydown',e=>{ if(e.target.tagName==='SELECT') return;
   if(e.code==='Space'){ e.preventDefault(); toggle(); } else if(e.key==='p'||e.key==='P') play();
   else if(e.key==='ArrowRight'&&i<U.length-1&&!(rec&&rec.state==='recording')){ i++; show(); }
@@ -245,7 +254,8 @@ const srv = http.createServer((req, res) => {
         const preset = ['voiceover', 'natural', 'calm', 'story', 'deep'].includes(o.preset) ? o.preset : 'voiceover';
         const ai = ['off', 'clean', 'full'].includes(o.ai) && (o.ai === 'off' || AI_READY) ? o.ai : 'off';
         console.log(`Building (${preset}, AI ${ai})...`);
-        const r = build(preset, ai); console.log(r.ok ? `✓ ${r.output}` : `✗ ${r.error}`); json(res, r);
+        const num = (v, lo, hi) => Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : undefined;
+        const r = build(preset, ai, { gap: num(o.gap, .1, 1.5), para: num(o.para, .2, 3), mp3: !!o.mp3 }); console.log(r.ok ? `✓ ${r.output}` : `✗ ${r.error}`); json(res, r);
       });
     }
     send(res, 404, 'text/plain', 'not found');
