@@ -50,7 +50,8 @@ else
     read -r words; printf '%s\n' "$words" > "$rt"
   fi
 fi
-node tools/voiceover.js --voice "$v" --ref-text-file "$rt" --script "$s" "$t/voiceover.wav"
+extra=""; case "$t" in *short-form*) extra="--gap 0.2 --para 0.45";; esac   # Shorts: tighter pauses
+node tools/voiceover.js --voice "$v" --ref-text-file "$rt" --script "$s" "$t/voiceover.wav" $extra
 echo ""
 echo "Output: $t/voiceover.wav   (line start times: $t/voiceover-parts/lines.txt)"
 read -n 1 -s -r -p "Press any key to close."
