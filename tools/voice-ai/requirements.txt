@@ -1,0 +1,17 @@
+# Offline AI voice enhancer for tools/voice-polish.js. Installed by setup-voice.command into tools/voice-ai/.venv
+# torch is pinned to 2.5.1: torch 2.6+ changed torch.load defaults and cannot load the Resemble checkpoint as-is.
+torch==2.5.1
+torchaudio==2.5.1
+numpy<2
+scipy
+soundfile
+omegaconf
+rich
+matplotlib
+pandas
+tqdm
+librosa
+praat-parselmouth
+celluloid
+ptflops
+# resemble-enhance itself is installed with --no-deps (it would pull deepspeed, which does not build on macOS)

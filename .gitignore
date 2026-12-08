@@ -8,3 +8,5 @@ music/*
 !music/README.md
 !music/scene-library/
 music/scene-library/*.wav
+tools/voice-ai/.venv/
+__pycache__/
