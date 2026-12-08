@@ -14,6 +14,10 @@ import os
 import sys
 import time
 import types
+import warnings
+
+# torch 2.5 warns on every torch.load without weights_only; the checkpoint is the pinned official one.
+warnings.filterwarnings("ignore", message=".*weights_only=False.*", category=FutureWarning)
 
 os.environ.setdefault("MPLBACKEND", "Agg")                 # matplotlib is imported but never draws
 os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")  # Apple GPU: unsupported ops fall back to CPU
@@ -54,8 +58,7 @@ def pick_device(want):
         return want
     if torch.cuda.is_available():
         return "cuda"
-    if getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
-        return "mps"
+    # Not "mps": the enhancer has a conv with > 65536 output channels, which Apple GPUs reject.
     return "cpu"
 
 
