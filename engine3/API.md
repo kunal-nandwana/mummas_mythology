@@ -49,6 +49,9 @@ Shot: `{line, tone, mood, energy, buzz, cues, tr, layers:()=>[...], cast:[...], 
 - **No curtain close / outro**: deliberately not added (owner: no intro, outro or end card).
 - `build3.js` now also rejects unknown `tr` names and `cam` strings other than `'auto'`.
 
+## English videos (`VIDEO3({lang:'en'})`)
+`lang:'en'` plans shot lengths for English reading speed (16 characters/s instead of 13 for Hindi; `pace:N` still overrides). Captions use the same Tiro font (it has Latin letters). Lines in story.js must still match `my-script.md` word for word. Scenes with Devanagari text (palm-leaf shlokas, `lab(...)` labels) stay Hindi unless you write English text in the story. For a recording, tap-sync still sets the real cuts.
+
 ## Free checks (no render; run after `build3.js`, which also prints their warnings)
 ```
 node tools/pacing-audit.js <topic> [--strict]   # visual changes/min, longest gap, shot lengths, still-camera shots, cut/transition mix, words/min

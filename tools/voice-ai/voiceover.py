@@ -1,6 +1,7 @@
 """Offline voice-clone voiceover: your voice + a Hindi/English script -> narration with emotion.
 
-Uses Chatterbox Multilingual V3 (Resemble AI, MIT licence, https://github.com/resemble-ai/chatterbox).
+Engines: Chatterbox Multilingual V3 (Resemble AI, MIT, Hindi + English, default) or Qwen3-TTS 12Hz 1.7B Base
+(Alibaba Qwen, Apache-2.0, English and 9 other languages, NOT Hindi) with --engine qwen.
 Called by tools/voiceover.js; you normally do not run this directly.
 
     python voiceover.py --ref ref.wav --script script.txt --out raw.wav --work parts/ [--retake 3,7]
@@ -186,6 +187,56 @@ class Voice:
             self.load()
 
 
+QWEN_DEFAULT = "Qwen/Qwen3-TTS-12Hz-1.7B-Base"
+
+
+class QwenVoice:
+    """Qwen3-TTS voice clone (Base model). Same interface as Voice. A clone needs the clip AND the exact words spoken in it
+    (texts[style]); without them it falls back to speaker-timbre only (x-vector mode), which sounds less like you.
+    The Base model has no emotion switch: delivery is copied from the clip, so give sad/dramatic lines their own clip + text."""
+
+    def __init__(self, device, refs, emotion=1.0, model_id=QWEN_DEFAULT, texts=None):
+        self.device, self.refs, self.emotion, self.model_id = device, refs, emotion, model_id
+        self.texts, self.model, self.prompts = texts or {}, None, {}
+
+    def load(self):
+        import torch
+        from qwen_tts import Qwen3TTSModel
+        dtype = torch.float16 if self.device == "mps" else torch.bfloat16
+        print(f"  loading {self.model_id} on {self.device} (first run downloads it once)...", flush=True)
+        self.model = Qwen3TTSModel.from_pretrained(self.model_id, device_map=self.device, dtype=dtype)
+        self.prompts = {}
+
+    def prompt_for(self, style):
+        key = style if style in self.refs else "default"
+        if key not in self.prompts:
+            ref, text = self.refs[key], self.texts.get(key)
+            if not text:
+                print(f"  note: no transcript for the '{key}' clip, using voice timbre only (less like you). Give --ref-text.", flush=True)
+            make = getattr(self.model, "create_voice_clone_prompt", None)
+            self.prompts[key] = make(ref_audio=ref, ref_text=text, x_vector_only_mode=not text) if make else (ref, text)
+        return self.prompts[key]
+
+    def say(self, text, lang, style, seed):
+        import numpy as np
+        import torch
+        if lang != "en":
+            raise ValueError("Qwen3-TTS does not support Hindi. Use --engine chatterbox for Hindi lines.")
+        torch.manual_seed(seed)
+        p = self.prompt_for(style)
+        if isinstance(p, tuple):
+            wavs, sr = self.model.generate_voice_clone(text=text, language="English", ref_audio=p[0], ref_text=p[1])
+        else:
+            wavs, sr = self.model.generate_voice_clone(text=text, language="English", voice_clone_prompt=p)
+        wav = wavs[0] if isinstance(wavs, (list, tuple)) else wavs
+        if hasattr(wav, "detach"):
+            wav = wav.detach().float().cpu().numpy()
+        return np.asarray(wav, dtype="float32").squeeze(), sr
+
+    say_safe = Voice.say_safe
+    load_with_fallback = Voice.load_with_fallback
+
+
 def trim_silence(wav, sr):
     import librosa
     import numpy as np
@@ -207,13 +258,23 @@ def plausible(seconds, text):
     return 0.35 * expected <= seconds <= 2.6 * expected + 1.0
 
 
-def selftest(device):
+def selftest(device, engine="chatterbox", model_id=QWEN_DEFAULT):
     import soundfile as sf
     import tempfile
-    v = Voice(device, {})
+    tests = (("नमस्ते, यह एक छोटी सी जाँच है।", "hi"), ("Hello, this is a short test.", "en"))
+    if engine == "qwen":
+        # no reference clip needed to test loading: use a 2 s synthetic tone as "voice" in timbre-only mode
+        import numpy as np
+        ref = os.path.join(tempfile.mkdtemp(), "ref.wav")
+        t = np.linspace(0, 2, 32000, endpoint=False)
+        sf.write(ref, (0.1 * np.sin(2 * np.pi * 180 * t)).astype("float32"), 16000)
+        v = QwenVoice(device, {"default": ref}, 1.0, model_id)
+        tests = tests[1:]
+    else:
+        v = Voice(device, {})
     v.load_with_fallback()
     out = os.path.join(tempfile.mkdtemp(), "t.wav")
-    for text, lang in (("नमस्ते, यह एक छोटी सी जाँच है।", "hi"), ("Hello, this is a short test.", "en")):
+    for text, lang in tests:
         w, sr = v.say_safe(text, lang, "narrate", 7)
         sf.write(out, w, sr)
         print(f"  {lang}: {len(w) / sr:.1f} s ok", flush=True)
@@ -231,13 +292,17 @@ def main():
     ap.add_argument("--device", default="auto")
     ap.add_argument("--ref-style", action="append", default=[], help="style=clip.wav, a clip of you speaking in that emotion")
     ap.add_argument("--emotion", type=float, default=1.0, help="scale all emotion, e.g. 1.3 = stronger, 0.8 = softer")
+    ap.add_argument("--engine", default="chatterbox", choices=["chatterbox", "qwen"])
+    ap.add_argument("--qwen-model", default=QWEN_DEFAULT, help="Hugging Face id, e.g. Qwen/Qwen3-TTS-12Hz-0.6B-Base for a lighter model")
+    ap.add_argument("--ref-text", default="", help="(qwen) the exact words spoken in the --ref clip")
+    ap.add_argument("--ref-text-style", action="append", default=[], help="(qwen) style=words spoken in that style's clip")
     ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
     if not 0.3 <= a.emotion <= 2.0:
         sys.exit("✗ --emotion must be between 0.3 and 2.0")
 
     if a.selftest:
-        return selftest(pick_device(a.device))
+        return selftest(pick_device(a.device), a.engine, a.qwen_model)
     for k in ("ref", "script", "out", "work"):
         if not getattr(a, k):
             sys.exit(f"✗ --{k} is required")
@@ -261,7 +326,18 @@ def main():
     state_path = os.path.join(a.work, "retakes.json")
     retake_count = json.load(open(state_path)) if os.path.exists(state_path) else {}
 
-    voice = Voice(pick_device(a.device), refs, a.emotion)
+    if a.engine == "qwen":
+        texts = {"default": a.ref_text.strip()}
+        for spec in a.ref_text_style:
+            style, _, words = spec.partition("=")
+            texts[style] = words.strip()
+        if any(lang_of(it["text"], a.lang) == "hi" for it in says):
+            sys.exit("✗ Qwen3-TTS does not speak Hindi. Use --engine chatterbox for Hindi, or --lang en for an English script.")
+        voice = QwenVoice(pick_device(a.device), refs, a.emotion, a.qwen_model, texts)
+        engine_key = [a.engine, a.qwen_model, texts]
+    else:
+        voice = Voice(pick_device(a.device), refs, a.emotion)
+        engine_key = None
     sr = 24000
     pieces, report, t_cursor, n, t0 = [], [], 0.0, 0, time.time()
     for it in items:
@@ -276,7 +352,7 @@ def main():
             retake_count[str(n)] = retake_count.get(str(n), 0) + 1
         takes = retake_count.get(str(n), 0)
         used_ref = ref_hash.get(style, ref_hash["default"])
-        key = hashlib.sha1(json.dumps([CODE_VERSION, text, lang, style_params(style, a.emotion), used_ref, a.seed, takes]).encode()).hexdigest()[:16]
+        key = hashlib.sha1(json.dumps([CODE_VERSION, text, lang, style_params(style, a.emotion), used_ref, a.seed, takes] + ([engine_key] if engine_key else [])).encode()).hexdigest()[:16]
         path = os.path.join(a.work, f"{n:03d}-{key}.wav")
         if os.path.exists(path):
             wav, sr = sf.read(path, dtype="float32")

@@ -14,8 +14,8 @@ const os = require('os');
 const path = require('path');
 
 const AI_DIR = path.join(__dirname, 'voice-ai');
-const PY = path.join(AI_DIR, '.venv-tts', 'bin', 'python');
-const READY = path.join(AI_DIR, '.venv-tts', '.ready');
+
+const ENGINE_DIRS = { chatterbox: '.venv-tts', qwen: '.venv-qwen' };
 const ENHANCER_READY = path.join(AI_DIR, '.venv', '.ready');
 
 function usage(msg) {
@@ -35,7 +35,12 @@ function usage(msg) {
                         --voice-dramatic drama.m4a. Lines with that tag copy its delivery (biggest emotion boost)
   --ref-clean light|ai|none  how the voice clips are cleaned (default light: keeps your natural tone)
   --preset <name>       final polish preset from voice-polish.js (default voiceover: keeps dynamics)
-  --device auto|cpu|mps`);
+  --device auto|cpu|mps
+  --engine chatterbox|qwen  voice model (default chatterbox: Hindi + English). qwen = Qwen3-TTS 1.7B Base,
+                        English (and 9 other languages, NOT Hindi). One-time setup: setup-qwen-voice.command
+  --ref-text "words"    (qwen) the exact words you say in the first 10 s of --voice (from --ref-start). Needed for a good clone.
+  --text-<style> "words"  (qwen) the exact words in that style's clip, e.g. --voice-sad sad.m4a --text-sad "..."
+  --qwen-model <id>     (qwen) default Qwen/Qwen3-TTS-12Hz-1.7B-Base; on an 8 GB Mac use Qwen/Qwen3-TTS-12Hz-0.6B-Base if 1.7B runs out of memory`);
   process.exit(1);
 }
 
@@ -48,6 +53,13 @@ for (let i = 0; i < args.length; i++) {
   else pos.push(a);
 }
 if (!opt.voice || !opt.script) usage('--voice and --script are required');
+const engine = opt.engine || 'chatterbox';
+if (!ENGINE_DIRS[engine]) usage('--engine must be chatterbox or qwen');
+const PY = path.join(AI_DIR, ENGINE_DIRS[engine], 'bin', 'python');
+const READY = path.join(AI_DIR, ENGINE_DIRS[engine], '.ready');
+const styleTexts = {};
+for (const k of Object.keys(opt).filter(k => k.startsWith('text-'))) styleTexts[k.slice(5)] = opt[k];
+if (engine === 'qwen' && !opt['ref-text']) console.log('⚠ No --ref-text: Qwen will copy only the timbre of your voice (sounds less like you). Add --ref-text "the words you say in the first 10 s of the clip".');
 const voice = path.resolve(opt.voice), script = path.resolve(opt.script);
 if (!fs.existsSync(voice)) usage(`voice file not found: ${voice}`);
 if (!fs.existsSync(script)) usage(`script not found: ${script}`);
@@ -62,7 +74,7 @@ const refClean = opt['ref-clean'] || 'light';
 if (!['light', 'ai', 'none'].includes(refClean)) usage('--ref-clean must be light, ai or none');
 const STYLE_NAMES = ['narrate', 'calm', 'warm', 'sad', 'mystery', 'dramatic', 'excited', 'angry'];
 const styleVoices = {};
-for (const k of Object.keys(opt).filter(k => k.startsWith('voice-'))) {
+for (const k of Object.keys(opt).filter(k => k.startsWith('voice-') && k !== 'voice-text')) {
   const style = k.slice(6);
   if (!STYLE_NAMES.includes(style)) usage(`--${k}: unknown style. Use --voice-<${STYLE_NAMES.join('|')}>`);
   styleVoices[style] = path.resolve(opt[k]);
@@ -75,8 +87,8 @@ const work = path.join(op.dir, op.name + '-parts');
 
 if (!fs.existsSync(READY)) {
   console.error(fs.existsSync(PY)
-    ? '✗ Voiceover setup did not finish. Double-click setup-voiceover.command again (send me any error it shows).'
-    : '✗ Voiceover tool is not installed. Double-click setup-voiceover.command once.');
+    ? `✗ Voiceover setup did not finish. Double-click ${engine === 'qwen' ? 'setup-qwen-voice.command' : 'setup-voiceover.command'} again (send me any error it shows).`
+    : `✗ This voice engine is not installed. Double-click ${engine === 'qwen' ? 'setup-qwen-voice.command' : 'setup-voiceover.command'} once.`);
   process.exit(1);
 }
 if (spawnSync('ffmpeg', ['-version']).status !== 0) { console.error('✗ ffmpeg missing. Run: brew install ffmpeg'); process.exit(1); }
@@ -96,11 +108,12 @@ console.log(`Voiceover: ${path.basename(script)} in the voice of ${path.basename
 if (refClean === 'ai' && !fs.existsSync(ENHANCER_READY)) usage('--ref-clean ai needs setup-voice.command first');
 function prepareRef(name, src, start) {
   const out = path.join(work, `reference-${name}.wav`), keyFile = out + '.key';
-  const key = JSON.stringify([2, src, fs.statSync(src).mtimeMs, start, refClean]);
+  const refSec = engine === 'qwen' ? 10 : 20;   // qwen: the transcript must match the clip, so it is cut to 10 s
+  const key = JSON.stringify([2, src, fs.statSync(src).mtimeMs, start, refClean, refSec]);
   if (fs.existsSync(out) && fs.existsSync(keyFile) && fs.readFileSync(keyFile, 'utf8') === key) return out;
   console.log(`  step 1: preparing voice clip "${name}" from ${path.basename(src)} (${start} s on, cleaning: ${refClean})...`);
   const cut = path.join(tmp, `cut-${name}.wav`);
-  run('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', '-ss', String(start), '-t', '20', '-i', src, '-vn', '-ac', '1', '-ar', '44100', cut], 'cutting the voice clip');
+  run('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', '-ss', String(start), '-t', String(refSec), '-i', src, '-vn', '-ac', '1', '-ar', '44100', cut], 'cutting the voice clip');
   const clean = { light: ['--ai', 'off', '--denoise', '0.5'], ai: ['--ai', 'clean'], none: ['--ai', 'off', '--denoise', '0'] }[refClean];
   run('node', [path.join(__dirname, 'voice-polish.js'), cut, out, '--preset', 'voiceover', '--max-pause', '0.4', ...clean], 'cleaning the voice clip');
   fs.writeFileSync(keyFile, key);
@@ -117,6 +130,11 @@ const pyArgs = [path.join(AI_DIR, 'voiceover.py'), '--ref', ref, '--script', scr
   '--lang', opt.lang || 'auto', '--seed', opt.seed || '7', '--device', opt.device || 'auto', '--emotion', opt.emotion || '1'];
 for (const [style, file] of styleRefs) pyArgs.push('--ref-style', `${style}=${file}`);
 if (opt.retake) pyArgs.push('--retake', opt.retake);
+if (engine === 'qwen') {
+  pyArgs.push('--engine', 'qwen', '--ref-text', opt['ref-text'] || '');
+  if (opt['qwen-model']) pyArgs.push('--qwen-model', opt['qwen-model']);
+  for (const [style, words] of Object.entries(styleTexts)) pyArgs.push('--ref-text-style', `${style}=${words}`);
+}
 run(PY, pyArgs, 'voice generation');
 
 // 3. final polish: light EQ and compression, wide loudness range so the ups and downs survive.

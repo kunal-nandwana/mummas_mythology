@@ -13,7 +13,7 @@ function tStrip(s) { return s.replace(/[.,!?'"‘’“”—\-–…:;।()]/g,
 function tWords(line) { return (line || '').split(/\s+/).filter(w => w && !/^[—\-–…]+$/.test(w)); }
 
 function planTiming(cfg) {
-  const PACE = cfg.pace || 13, minShot = cfg.minShot || 2.2;
+  const PACE = cfg.pace || (cfg.lang === 'en' ? 16 : 13), minShot = cfg.minShot || 2.2;
   const P = cfg.shots.map(s => { const w = tWords(s.line), wt = w.map(x => tStrip(x).length + 2), raw = w.length ? wt.reduce((a, b) => a + b, 0) / PACE + .5 : 2.2; return { w, wt, raw, fixed: s.dur || null }; });
   if (cfg.anchors) { /* {shotIndex:startTime, end:totalTime}: tap-synced cuts; shots between two anchors share the time by text length */
     const A = cfg.anchors, idx = Object.keys(A).map(k => k === 'end' ? P.length : +k).sort((a, b) => a - b), at = i => A[i] !== undefined ? A[i] : A.end;

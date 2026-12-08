@@ -31,6 +31,13 @@ Second engine3 video and first 9:16 Short on it: `indra-ahilya-short-form/` (Ind
 
 Offline AI voice (richer, studio-like): double-click `setup-voice.command` once. It installs [Resemble Enhance](https://github.com/resemble-ai/resemble-enhance) (MIT) into `tools/voice-ai/.venv` (~2 GB) and downloads the model once. After that `voice-polish.js` runs the AI step automatically, with no internet. `--ai clean` removes noise only, `--ai off` skips AI, `--ai-steps 64` gives higher quality but is slower.
 
+## English videos and the Qwen3-TTS voice (optional)
+
+- In `story.js` write `VIDEO3({lang:'en', ...})` so shot lengths fit English reading speed (details in `engine3/API.md`). Your recording and tap-sync decide the real cuts.
+- **Clone voice for English:** double-click `setup-qwen-voice.command` once (~5 GB), then
+  `node tools/voiceover.js --engine qwen --voice my-voice.mp3 --ref-text "the exact words you say in the first 10 seconds of the clip" --script <topic>/my-script.md`.
+  It uses Qwen3-TTS-12Hz-1.7B-Base (Apache-2.0). It does NOT speak Hindi: Hindi stays on the default Chatterbox engine. Without `--ref-text` it copies only the timbre of your voice. The Base model has no emotion switch, so emotion comes from the clip: give sad or dramatic lines their own clip and words, e.g. `--voice-sad sad.m4a --text-sad "words said in sad.m4a"`. If 1.7B runs out of memory on an 8 GB Mac add `--qwen-model Qwen/Qwen3-TTS-12Hz-0.6B-Base`.
+
 ## Record your voiceover (real voice)
 
 Double-click `record-voice.command` and pick the video, or run `node tools/record-script.js <topic>/voice-script.txt`. Chrome shows the script one line at a time, with a delivery hint from the emotion tags (`[calm]`, `[sad]`, `[dramatic]` ...). SPACE records or stops, P plays the take, and the left/right arrows move between lines. The mic is recorded raw, with Chrome's echo, noise and auto-gain processing off. Takes save at once in `<script>-takes/`, so you can redo any line and continue another day. **Build** joins the takes with the script's pauses and polishes them with `voice-polish.js` (preset and AI selectable) into `<script>-recorded.wav`, plus `<script>-recorded-lines.txt` with line start times.
