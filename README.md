@@ -27,7 +27,7 @@ Second engine3 video and first 9:16 Short on it: `indra-ahilya-short-form/` (Ind
 
 ## Voice polish
 
-`node tools/voice-polish.js raw.m4a` turns a raw voice recording into a clean, warm, calm narration track (`raw-polished.wav`, 48 kHz, -16 LUFS). Presets: `--preset calm` (default), `deep` (lower, more mature), `natural` (lightest). Tweak with `--denoise 0..1` and `--deeper <semitones>`. Needs ffmpeg only.
+`node tools/voice-polish.js raw.mp3` turns a raw voice recording into a clean, warm, calm narration track (`raw-polished.wav`, 48 kHz mono, -16 LUFS). It removes background noise with the RNNoise neural denoiser (`tools/models/`, BSD licence), and shortens long pauses to `--max-pause` seconds. Presets: `--preset calm` (default), `story` (slightly deeper and slower), `deep` (lower, more mature), `natural` (lightest). Tweak with `--denoise 0..1`, `--deeper <semitones>`, `--tempo 0.85..1.15`, `--max-pause <s>`, `--no-trim`. Run with no arguments for help. Needs ffmpeg only.
 
 ## Viewing
 
