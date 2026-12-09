@@ -99,9 +99,10 @@ const mod = (x, y, s, t, pose, extra) => fig(Object.assign({ x, y, s, kind: 'mod
 scene('calm', ['If you stepped away from the noise and rush of your day to pause on this video...', 'trust me, it is not a coincidence.'], {
   fadeIn: true, zoom: [1, 1.1, 960, 560],
   draw(lt, sc) {
-    sun(1450, 330, 170, .08); hills(690, .9); ground(lt, GY, E.out(seg(lt, 0, 1.8)));
+    sun(1450, 330, 170, .08); clouds(lt, 210, .14, 5, 70, 10); birds(lt, 260, 3, 71, 46); hills(690, .9); ground(lt, GY, E.out(seg(lt, 0, 1.8)));
     diya(1300, GY - 6, lt, 1.2, 1); goldMotes(lt, .6, 1300, GY - 90, 40, 20, 26, 90, 3.4, 81, sc.dur);
-    mod(840, GY, 1, lt, { tilt: -2, smile: .8, footF: [22, 0], footB: [-20, 0] });
+    const ph = lt * 1.3;
+    mod(840, GY, 1, lt, { tilt: -2 + Math.sin(ph) * 1.4, smile: .8, footF: [22 + Math.sin(ph * .7) * 3, 0], footB: [-20 - Math.sin(ph * .7) * 3, 0], handF: [66 + Math.sin(ph * .9) * 6, -214], handB: [-66 - Math.sin(ph * .9) * 6, -214] });
   }
 });
 
@@ -123,7 +124,7 @@ scene('storm', ['All of us go through phases where everything on the outside loo
 scene('chosen', ["It is said that millions of people hear Lord Krishna's teachings,", 'yet only a rare few truly understand them and weave them into their daily lives —', 'the ones Krishna chooses Himself.', 'Perhaps this message reached you today for one simple reason:', 'to bring stillness to the noise inside your head.'], {
   zoom: [1, 1.08, 960, 560],
   draw(lt, sc) {
-    const u = U(lt, sc); hills(700, .8); ground(lt, GY);
+    const u = U(lt, sc); clouds(lt, 180, .1, 4, 72, 8); hills(700, .8); ground(lt, GY);
     for (let i = 0; i < 110; i++) { const gold = i % 17 === 3, x = 40 + hn(7, i) * 1840, y = 40 + hn(8, i) * 440 * (.5 + .5 * hn(9, i)); circ(x, y, 3 + 4 * hn(10, i), gold ? PAL.gold : PAL.ink, (gold ? .45 : .14 + .1 * hn(11, i)) * (.8 + .2 * Math.sin(lt * 2 + i)), gold ? 12 : 0); }
     const sx = 1240, sy = 210, pul = 1 + .15 * Math.sin(lt * 3);
     glowAt(sx, sy, 150 * seg(u, .2, .4) + 40, '255,209,106', .6); circ(sx, sy, 15 * pul, PAL.goldHi, 1, 30);
@@ -164,20 +165,32 @@ scene('armies', ['Yet its opening chapter is not about an external battle at all
   }
 });
 
-/* 6. Gandiva slips */
-scene('slip', ['Think about it for a second. Arjuna was no ordinary person.', 'He was the greatest archer of his era, a warrior who had defeated invincible rivals.', 'Still, standing right in the center of Kurukshetra, a moment arrived when the sheer weight of his own thoughts grew so heavy', 'that the Gandiva bow began slipping from his hands.', 'Emotions overwhelmed him, fear of the future clouded his vision,', 'and his mind came to a complete standstill.'], {
-  zoom: [1, 1.12, 860, 560],
+/* 6a. the greatest archer */
+scene('warrior', ['Think about it for a second. Arjuna was no ordinary person.', 'He was the greatest archer of his era, a warrior who had defeated invincible rivals.'], {
+  zoom: [1, 1.1, 860, 540],
+  draw(lt, sc) {
+    const u = U(lt, sc); clouds(lt, 160, .12, 4, 86, 9); hills(690, .9); ground(lt, GY);
+    const a = fig({ x: 860, y: GY, s: 1.14, kind: 'arjuna', t: lt, pose: { handF: [112, -336], handB: [-50, -260], lean: -2, tilt: -3, smile: .5, footF: [30, 0], footB: [-26, 0] } });
+    bow(a.handF[0] + 6, a.handF[1] + 4, .06, 480);
+    const trophies = [[-700, -40, .25], [-520, 60, .32], [-340, -10, .28]];
+    trophies.forEach(([dx, dy, p0], i) => { const al = E.out(seg(u, p0, p0 + .22)); if (al <= 0) return; glowAt(a.head[0] + dx, a.head[1] + dy, 60 * al, '255,209,106', .3 * al); circ(a.head[0] + dx, a.head[1] + dy, 10 * al, PAL.gold, .8 * al, 10); });
+  }
+});
+
+/* 6b. Gandiva slips */
+scene('slip', ['Still, standing right in the center of Kurukshetra, a moment arrived when the sheer weight of his own thoughts grew so heavy', 'that the Gandiva bow began slipping from his hands.', 'Emotions overwhelmed him, fear of the future clouded his vision,', 'and his mind came to a complete standstill.'], {
+  zoom: [1, 1.14, 860, 560],
   dark: (lt, sc) => E.in(seg(lt / sc.dur, .55, 1)) * .75,
   hud(lt, sc) { vignetteDark(900, 520, E.in(seg(lt / sc.dur, .5, 1)) * .8); },
   draw(lt, sc) {
-    const u = U(lt, sc), fu = seg(u, .38, .6); hills(690, .9); ground(lt, GY);
-    glowAt(860, 560, 520 * (1 - seg(u, .3, .6)), '255,209,106', .22);
+    const u = U(lt, sc), fu = seg(u, .25, .55); hills(690, .9); ground(lt, GY);
+    glowAt(860, 560, 520 * (1 - seg(u, .15, .5)), '255,209,106', .22);
     const hold = [112, -336], drop = [80, -190];
     const hf = [lerp(hold[0], drop[0], E.io(fu)), lerp(hold[1], drop[1], E.io(fu))];
-    const a = fig({ x: 860, y: GY, s: 1.12, kind: 'arjuna', t: lt, pose: { handF: hf, shDrop: 14 * E.io(seg(u, .4, .7)), lean: 8 * E.io(seg(u, .45, .8)), tilt: 10 * seg(u, .45, .8), eyes: fu > .5 ? 'down' : 'open', footF: [30, 0], footB: [-26, 0] } });
+    const a = fig({ x: 860, y: GY, s: 1.12, kind: 'arjuna', t: lt, pose: { handF: hf, shDrop: 14 * E.io(seg(u, .3, .65)), lean: 8 * E.io(seg(u, .35, .75)), tilt: 10 * seg(u, .35, .75), eyes: fu > .5 ? 'down' : 'open', footF: [30, 0], footB: [-26, 0] } });
     const by = fu < .01 ? a.handF[1] : lerp(a.handF[1], GY - 16, fu * fu), bx = lerp(a.handF[0], a.handF[0] + 120, fu);
     bow(bx, by, fu * 1.5, 480);
-    scribbles(lt, a.head[0], a.head[1] - 10, E.out(seg(u, .25, .95)), seg(u, .2, .4), 1.1, 9, 54, .8);
+    scribbles(lt, a.head[0], a.head[1] - 10, E.out(seg(u, .1, .9)), seg(u, .05, .3), 1.1, 9, 54, .8);
   }
 });
 
@@ -186,8 +199,8 @@ scene('clarity', ['Now look closely at what Lord Krishna did in that exact momen
   zoom: [1, 1.12, 960, 570],
   draw(lt, sc) {
     const u = U(lt, sc); hills(690, .9); ground(lt, GY); bow(1030, GY - 10, 1.55, 470);
-    const ar = fig({ x: 1280, y: GY, s: 1.05, dir: -1, kind: 'arjuna', t: lt, pose: { lean: 10, shDrop: 14, eyes: u > .75 ? 'open' : 'down', handF: [40, -190], handB: [-50, -200], tilt: 6 * (1 - seg(u, .7, 1)), footF: [20, 0], footB: [-22, 0] } });
-    const kr = fig({ x: 640, y: GY, s: 1.05, kind: 'krishna', t: lt, pose: { lean: -3, shift: 8, tilt: 7, handF: [108, -380], handB: [-40, -250], footF: [8, 0], footB: [-34, 0], smile: 2 } });
+    const ar = fig({ x: 1280, y: GY, s: 1.05, dir: -1, kind: 'arjuna', t: lt, pose: { lean: 10, shDrop: 14, eyes: u > .75 ? 'open' : 'down', handF: [40 + Math.sin(lt * .8) * 4, -190], handB: [-50, -200], tilt: 6 * (1 - seg(u, .7, 1)), footF: [20, 0], footB: [-22, 0] } });
+    const kr = fig({ x: 640, y: GY, s: 1.05, kind: 'krishna', t: lt, pose: { lean: -3, shift: 8, tilt: 7 + Math.sin(lt * .6) * 1.5, handF: [108 + Math.sin(lt * .7) * 5, -380], handB: [-40, -250], footF: [8, 0], footB: [-34, 0], smile: 2 } });
     halo(kr.head[0] + 6, kr.head[1] - 4, 100, E.out(seg(u, .1, .4)), E.out(seg(u, .1, .4)));
     const ra = .3 * E.out(seg(u, .55, .85)); if (ra > 0) rays(kr.handF[0], kr.handF[1], lt, ra, 16, 1000);
     glowAt(kr.handF[0], kr.handF[1], 150 * E.out(seg(u, .5, .85)), '255,209,106', .7);
@@ -235,7 +248,7 @@ scene('verse', ['Right there, Krishna gave humanity its timeless anchor:', { t: 
 
 /* 10. worth measured by metrics (puppet strings) / 11. the break */
 function metrics(lt, sc, mode) {
-  const u = U(lt, sc); hills(700, .8); ground(lt, GY);
+  const u = U(lt, sc); clouds(lt, 160, mode ? .06 : .12, 4, 73, 7); hills(700, .8); ground(lt, GY);
   const labels = ['Salary', 'Promotion', 'Grades', 'What people say'], pos = [[470, 290], [760, 190], [1160, 190], [1450, 290]];
   const broke = mode === 1;
   const a = mod(960, GY, 1.05, lt, { tilt: broke ? 10 : -2, shDrop: broke ? 12 * E.io(seg(u, .25, .5)) : 0, eyes: broke && u > .3 ? 'down' : 'open', lean: broke ? 6 * seg(u, .3, .6) : 0, footF: [20, 0], footB: [-20, 0], handF: [66, -214] });
@@ -268,7 +281,7 @@ scene('break', ['When we pour everything into our efforts and the result still f
 scene('weight', ['Yet the Bhagavad Gita reveals a completely different truth.', 'Your value is never defined by your results; it is defined by your sincerity and your effort.', 'The real secret is this: people do not grow exhausted from working hard —', 'they grow exhausted from carrying the weight of their expectations.'], {
   zoom: [1, 1.08, 900, 560],
   draw(lt, sc) {
-    const u = U(lt, sc); hills(700, .8); ground(lt, GY);
+    const u = U(lt, sc); clouds(lt, 170, .12, 4, 74, 9); hills(700, .8); ground(lt, GY);
     const fx = lerp(560, 1280, E.io(u)), ph = lt * 3.2, sk = E.out(seg(u, .5, .62)), load = seg(u, .55, .7);
     const sy = GY - 360 - 700 * (1 - sk), sxx = fx - 82;
     if (u > .48) {
@@ -287,7 +300,7 @@ scene('weight', ['Yet the Bhagavad Gita reveals a completely different truth.', 
 scene('exam', ['The moment we tie a rigid expectation to every task we perform,', 'daily life stops being lived and turns into an endless exam.', 'We forget how to stay present.', 'We stop enjoying the blessings already sitting right in front of us', 'because our minds are permanently hostage to tomorrow.'], {
   zoom: [1, 1.1, 960, 560],
   draw(lt, sc) {
-    const u = U(lt, sc); hills(560, .5);
+    const u = U(lt, sc); clouds(lt, 140, .08, 3, 85, 5); hills(560, .5);
     for (let i = -5; i <= 5; i++) S([[960 + i * 40, 520], [960 + i * 260, GY + 30], [960 + i * 440, 1200]], { w: 3, alpha: .22, seed: 30 + i, dry: 0, taper: .05 }, 6);
     for (let i = 6; i >= 1; i--) {
       const k = 1 / (1 + i * .55), y = 520 + (GY - 520) * k, dx = 480 * k;
@@ -321,11 +334,26 @@ scene('mist', ['Ask yourself honestly for one moment — can you decide what wil
   }
 });
 
-/* 15. equilibrium */
-scene('scale', ['There is only one way to break free from overthinking, and that is equilibrium.', 'Picture the entire design of life like this: on one side stands human effort, and on the other stands the Divine.', 'As human beings, we hold authority over only one thing — action.', 'Our dedication, our attitude, and how we respond to life belong to us.', 'Meanwhile, the outcome rests entirely in God\'s hands.'], {
+/* 15a. one way to break free */
+scene('equilibrium', ['There is only one way to break free from overthinking, and that is equilibrium.', 'Picture the entire design of life like this: on one side stands human effort, and on the other stands the Divine.'], {
+  zoom: [1, 1.08, 960, 540],
+  draw(lt, sc) {
+    const u = U(lt, sc); clouds(lt, 160, .1, 4, 87, 7); hills(700, .75); ground(lt, GY);
+    const lx = 620, rx = 1300, y0 = 420, ph = lt * 1.1;
+    const al = E.out(seg(u, .2, .55));
+    mod(lx, GY, 1.0, lt, { tilt: -4, smile: .8, footF: [20, 0], footB: [-20, 0] });
+    glowAt(rx, y0, 220 * al, '255,209,106', .45 * al); circ(rx, y0 + Math.sin(ph) * 8, 46 * al, PAL.gold, al, 26);
+    goldLine([[lx + 60, y0 + 40], [960, y0 - 30], [rx - 60, y0]], E.io(seg(u, .35, .6)), 6);
+    txt('EFFORT', lx, 300, 36, PAL.bronze, { alpha: E.out(seg(u, .1, .3)), weight: 700 });
+    txt('THE DIVINE', rx, 300, 36, PAL.gold, { alpha: E.out(seg(u, .3, .5)), weight: 700 });
+  }
+});
+
+/* 15b. the scale itself */
+scene('scale', ["As human beings, we hold authority over only one thing — action.", 'Our dedication, our attitude, and how we respond to life belong to us.', 'Meanwhile, the outcome rests entirely in God\'s hands.'], {
   zoom: [1, 1.06, 960, 560],
   draw(lt, sc) {
-    const u = U(lt, sc); hills(700, .7); ground(lt, GY);
+    const u = U(lt, sc); clouds(lt, 150, .1, 4, 75, 8); hills(700, .7); ground(lt, GY);
     const ang = lerp(-.2, 0, E.out(seg(u, .12, .5))) + Math.sin(lt * 2.2) * .02 * (1 - seg(u, .12, .6)), cx = 960, cy = 330, L = 340;
     S([[cx, cy], [cx, GY]], { w: 20, seed: 50, taper: .02 }, 4); poly([[cx - 90, GY + 4], [cx + 90, GY + 4], [cx + 50, GY - 24], [cx - 50, GY - 24]], PAL.ink, { n: 2, sharp: true });
     const le = [cx - Math.cos(ang) * L, cy - Math.sin(ang) * L], re = [cx + Math.cos(ang) * L, cy + Math.sin(ang) * L];
@@ -374,7 +402,7 @@ scene('farmer', ['Think of a farmer who prepares the soil with care, sows the se
 scene('sixty', ['So the next time your mind begins spiraling into needless worry', 'and that familiar loop of overthinking starts up again,', 'pause for just sixty seconds and walk through this simple reset:'], {
   zoom: [1, 1.08, 960, 560],
   draw(lt, sc) {
-    const u = U(lt, sc); hills(700, .8); ground(lt, GY);
+    const u = U(lt, sc); clouds(lt, 160, .1, 4, 76, 8); hills(700, .8); ground(lt, GY);
     const a = mod(620, GY, 1.05, lt, { tilt: 8, handF: [20, -440], eyes: 'down', footF: [22, 0], footB: [-20, 0] });
     const sc2 = 1 - seg(u, .45, .9);
     scribbles(lt, a.head[0], a.head[1] - 10, sc2, 1, 1.0, 21, 50, .75);
@@ -388,7 +416,7 @@ scene('sixty', ['So the next time your mind begins spiraling into needless worry
 scene('step1', ['Step one: Close your eyes gently and place your right hand over your heart.'], {
   fadeIn: true, pad: 3.6, zoom: [1, 1.16, 800, 520],
   draw(lt, sc) {
-    const u = U(lt, sc); sun(1450, 400, 260, .06, PAL.gold); hills(720, .7); ground(lt, GY);
+    const u = U(lt, sc); sun(1450, 400, 260, .06, PAL.gold); clouds(lt, 200, .08, 3, 77, 6); hills(720, .7, 1); ground(lt, GY);
     txt('1', 1420, 600, 400, PAL.gold, { alpha: .95 * E.out(seg(u, .05, .3)), glow: 36, glowColor: PAL.goldHi, weight: 700, italic: false }); txt('Hand on heart', 1420, 690, 44, PAL.bronze, { alpha: E.out(seg(u, .25, .5)) });
     const a = mod(800, GY, 1.22, lt, { handF: [18, -340], eyes: 'closed', tilt: 7, smile: 1.5, footF: [22, 0], footB: [-20, 0] });
     const r = E.out(seg(u, .25, .8)); glowAt(a.chest[0] + 8, a.chest[1], 60 + 230 * r, '255,209,106', .6 * r);
@@ -399,7 +427,7 @@ scene('step1', ['Step one: Close your eyes gently and place your right hand over
 scene('step2', ['Step two: Take three slow, deep breaths.', { t: 'Breathe in slowly...', d: 4.2 }, { t: 'and let every bit of tension leave with your exhale.', d: 4.8 }], {
   pad: 3.2, zoom: [1, 1.08, 960, 540],
   draw(lt, sc) {
-    const u = U(lt, sc); hills(720, .7); ground(lt, GY);
+    const u = U(lt, sc); clouds(lt, 200, .08, 3, 78, 6); hills(720, .7, 2); ground(lt, GY);
     const ph = clamp((lt - 1.2) / 13) * 3, f = ph % 1, br = ph >= 3 ? 0 : (1 - Math.cos(f * 6.283)) / 2, r = lerp(95, 185, br);
     const a = mod(600, GY, 1.1, lt, { handF: [18, -340], eyes: 'closed', shDrop: -6 * br, tilt: 4, smile: 1.5, footF: [22, 0], footB: [-20, 0] });
     mandala(1280, 480, r, lt, E.out(seg(u, .02, .12)));
@@ -412,7 +440,7 @@ scene('step2', ['Step two: Take three slow, deep breaths.', { t: 'Breathe in slo
 scene('step3', ['Step three: Speak quietly to yourself within:', '"These are only my thoughts, and they hold no power over me.', 'My only responsibility is my action, and I will give it my sincerest effort.', 'Everything else I surrender to God — I trust Him completely to take care of me."'], {
   zoom: [1, 1.12, 900, 520],
   draw(lt, sc) {
-    const u = U(lt, sc); sun(1500, 380, 240, .07, PAL.gold); hills(720, .7); ground(lt, GY);
+    const u = U(lt, sc); sun(1500, 380, 240, .07, PAL.gold); clouds(lt, 200, .08, 3, 79, 6); hills(720, .7, 3); ground(lt, GY);
     const a = mod(900, GY, 1.15, lt, { handF: [18, -340], eyes: 'closed', tilt: 6, smile: 2, footF: [22, 0], footB: [-20, 0] });
     window.SCRCOL = PAL.ink; scribbles(lt, a.head[0], a.head[1] - 10, 1 - E.io(seg(u, .08, .6)), 1 - seg(u, .5, .7), 1.0, 31, 40, .6);
     const r = E.out(seg(u, .2, .9)); glowAt(a.chest[0] + 8, a.chest[1], 100 + 260 * r, '255,209,106', .6 * r); halo(a.head[0], a.head[1], 110, E.out(seg(u, .4, .8)), E.out(seg(u, .4, .8)));
@@ -425,7 +453,7 @@ scene('exhale', [{ t: 'Take one final deep breath...', d: 4 }, { t: 'and let you
   fadeIn: true, pad: 1, zoom: [1, 1.1, 960, 560],
   draw(lt, sc) {
     const u = U(lt, sc); const rise = E.io(seg(u, 0, 1)); blob(960, lerp(980, 560, rise), 250, 250, 3, PAL.gold, .35); glowAt(960, lerp(980, 560, rise), 700, '255,209,106', .3 * rise); rays(960, lerp(980, 560, rise), lt, .18 * rise, 20, 1500);
-    hills(720, .9); ground(lt, GY);
+    clouds(lt, 190, .07, 3, 80, 5); hills(720, .9, 4); ground(lt, GY);
     const inh = Math.sin(Math.PI * seg(u, .05, .45)), dn = E.io(seg(u, .45, .8));
     mod(960, GY, 1.15, lt, { handF: [66, -214], eyes: u < .7 ? 'closed' : 'open', shDrop: -8 * inh + 14 * dn, tilt: 3, smile: 1 + 2 * seg(u, .7, 1), footF: [22, 0], footB: [-20, 0] });
     goldMotes(lt, 0, 960, 700, 500, 120, 50, 40, 4, 92, sc.dur);
@@ -436,7 +464,7 @@ scene('exhale', [{ t: 'Take one final deep breath...', d: 4 }, { t: 'and let you
 scene('reins', ['On the battlefield of Kurukshetra, Arjuna placed the reins of his chariot into Lord Krishna\'s hands —', 'and the world knows what followed.'], {
   zoom: [1, 1.2, 860, 560, 100], pad: 2.2,
   draw(lt, sc) {
-    const u = U(lt, sc), go = E.io(seg(u, .6, .9)); hills(690, .9); ground(lt, GY);
+    const u = U(lt, sc), go = E.io(seg(u, .6, .9)); clouds(lt, 180, .1, 4, 81, 10); hills(690, .9); ground(lt, GY);
     const roll = lt * 4 * go;
     const ch = chariot(620, GY, .95, lt, { run: go, roll }), dk = ch.deck;
     const give = E.io(seg(u, .35, .55)), back = E.io(seg(u, .55, .75));
@@ -454,7 +482,7 @@ scene('reins', ['On the battlefield of Kurukshetra, Arjuna placed the reins of h
 scene('handover', ['In that exact same spirit, hand over the reins of your worries and your tomorrow to Him today.', 'Trust that whenever you call upon Him with a sincere heart, whenever you genuinely need direction,', 'help will find its way to you in one form or another.', 'Your only job is to stay anchored in today and focus on your action.'], {
   zoom: [1, 1.1, 960, 560],
   draw(lt, sc) {
-    const u = U(lt, sc); const rise = E.out(seg(u, .0, .5)); glowAt(1560, lerp(800, 420, rise), 800, '255,209,106', .3 * rise); hills(700, .8); ground(lt, GY);
+    const u = U(lt, sc); const rise = E.out(seg(u, .0, .5)); glowAt(1560, lerp(800, 420, rise), 800, '255,209,106', .3 * rise); clouds(lt, 170, .1, 4, 82, 8); hills(700, .8); ground(lt, GY);
     const kr = fig({ x: 1480, y: GY, s: 1.08, dir: -1, kind: 'krishna', t: lt, pose: { lean: -2, shift: 6, tilt: 6, handF: [108, -370], handB: [-40, -230], footF: [8, 0], footB: [-34, 0], smile: 2 } });
     halo(kr.head[0] + 4, kr.head[1], 100, E.out(seg(u, .0, .25)), E.out(seg(u, .0, .25)));
     const hold = 1 - seg(u, .0, .12), give = E.io(seg(u, .12, .42));
@@ -489,8 +517,9 @@ scene('cta', ['If this message brought even a moment of peace to your mind today
 scene('signoff', [{ t: 'Take care of yourself,', d: 3 }, { t: 'and I will see you in the next story.', d: 4 }], {
   pad: 2.2, fadeIn: true, zoom: [1, 1.12, 960, 700],
   draw(lt, sc) {
-    const u = U(lt, sc); hills(720, .8); ground(lt, GY);
+    const u = U(lt, sc); clouds(lt, 210, .08, 3, 83, 5); hills(720, .8, 5); ground(lt, GY);
     diya(960, GY - 6, lt, 1.8, E.out(seg(u, .05, .3))); goldMotes(lt, .5, 960, GY - 120, 60, 30, 36, 120, 4, 95, sc.dur);
+    birds(lt, 240, 2, 84, 40);
     txt('', 960, 400, 10, PAL.ink);
   }
 });
