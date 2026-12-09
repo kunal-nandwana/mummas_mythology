@@ -1,0 +1,20 @@
+<!doctype html>
+<meta charset="utf-8"><title>Arjuna and the overthinking mind - Ink and Gold</title>
+<style>
+  @font-face{font-family:'Tiro';src:url('../engine/fonts/TiroDevanagariHindi-Regular.ttf')}
+  html,body{margin:0;background:#0b0a09;height:100%;overflow:hidden}
+  canvas{display:block;width:100vw;height:100vh;object-fit:contain}
+</style>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script src="ink.js"></script>
+<script src="chars.js"></script>
+<script src="story.js"></script>
+<script>
+/* ?t=SECONDS shows one frame. No query: plays in real time. window.renderAt(T) and window.VIDEO are for the renderer. */
+document.fonts.load("20px Tiro").then(() => {
+  const q = new URLSearchParams(location.search).get('t');
+  if (q !== null) { window.renderAt(+q); return; }
+  const t0 = performance.now(); (function loop() { const T = ((performance.now() - t0) / 1000) % VIDEO.duration; window.renderAt(T); requestAnimationFrame(loop); })();
+});
+window.fontsReady = document.fonts.load("20px Tiro");
+</script>

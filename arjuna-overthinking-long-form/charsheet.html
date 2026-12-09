@@ -1,0 +1,28 @@
+<!doctype html>
+<meta charset="utf-8"><title>Character sheet</title>
+<style>
+  @font-face{font-family:'Tiro';src:url('../engine/fonts/TiroDevanagariHindi-Regular.ttf')}
+  html,body{margin:0;background:#0b0a09;height:100%;overflow:hidden}
+  canvas{display:block;width:100vw;height:100vh;object-fit:contain}
+</style>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script src="ink.js"></script>
+<script src="chars.js"></script>
+<script>
+function draw(t) {
+  g = gMain; g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(paper, 0, 0);
+  const base = 900, s = .98;
+  S([[-40, base + 4], [900, base - 2], [1980, base + 2]], { w: 14, seed: 3, alpha: .8, dry: .8, taper: .05 }, 10);
+  // Arjuna holding the bow, standing
+  const a = fig({ x: 250, y: base, s, kind: 'arjuna', t, pose: { handF: [150, -350], handB: [-66, -214], footF: [30, 0], footB: [-26, 0], smile: 0 } });
+  S([[a.handF[0] - 14, a.handF[1] - 235], [a.handF[0] - 6, a.handF[1] - 120], [a.handF[0] - 2, a.handF[1]], [a.handF[0] - 6, a.handF[1] + 120], [a.handF[0] - 14, a.handF[1] + 235]], { w: 13, seed: 11, taper: .12 });
+  // Krishna tribhanga, palm raised
+  fig({ x: 760, y: base, s, kind: 'krishna', t, pose: { lean: -3, shift: 10, tilt: 7, handF: [108, -380], handB: [-40, -300], footF: [8, 0], footB: [-34, 0], smile: 2 } });
+  // Modern person standing, hand on heart
+  fig({ x: 1290, y: base, s, kind: 'modern', t, pose: { handF: [18, -340], handB: [-66, -214], eyes: 'closed', tilt: 8, footF: [20, 0], footB: [-20, 0] } });
+  // Farmer walking with a hoe-ish reach
+  fig({ x: 1700, y: base, s, kind: 'farmer', t, pose: { lean: 16, ...walkPose(.9, 50), handF: [120, -240], handB: [60, -250] } });
+}
+window.renderAt = draw; draw(+new URLSearchParams(location.search).get('t') || 0);
+document.fonts.load("20px Tiro");
+</script>
