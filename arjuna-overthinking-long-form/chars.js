@@ -33,7 +33,12 @@ function fig(o) {
   const dyH = P.hipY, la = P.lean * Math.PI / 180, cs = Math.cos(la), sn = Math.sin(la);
   const up = (px, py) => { const rx = px, ry = py + 250; return [rx * cs - ry * sn + P.shift, rx * sn + ry * cs + dyH]; };
   const sw = (Math.sin(t * 1.6 + 1) * 3 + Math.sin(t * 2.7) * 2) * P.sway, br = Math.sin(t * 1.9) * 1.6;
-  const dropY = P.shDrop;
+  // idle breathing: a slow chest rise/fall so held poses never go fully static
+  const breathe = Math.sin(t * .95 + (x || 0) * .01) * 2.4;
+  const dropY = P.shDrop - breathe;
+  // blink: closes briefly every few seconds unless the pose forces eyes open/closed/down
+  const blinkCycle = (t + (x || 0) * .013) % 3.4;
+  const blinking = P.eyes === 'open' && blinkCycle > 3.18;
   const shF = up(56, -392 + dropY), shB = up(-56, -392 + dropY);
   const aF = arm2(shF[0], shF[1], P.handF[0], P.handF[1], 1), aB = arm2(shB[0], shB[1], P.handB[0], P.handB[1], -1);
   const hipF = [12, dyH], hipB = [-12, dyH];
@@ -108,14 +113,15 @@ function fig(o) {
   if (kind === 'farmer') limb([up(-50, -398), up(0, -380), up(44, -330), up(40, -270)], [12, 11, 11, 8], PAL.cloth, { taper: .1 });
   /* --- neck and head --- */
   limb([up(2, -396), [neck[0] + 2, neck[1] - 6], [hc0[0] - 2, hc0[1] + 28]], [34, 28, 26], sk, { taper: .08, bris: false });
-  g.save(); g.translate(hc0[0], hc0[1]); g.rotate((P.tilt + P.lean * .35) * Math.PI / 180);
+  const idleTilt = Math.sin(t * .7 + (x || 0) * .02) * 1.1; // slow head wobble so held poses keep breathing
+  g.save(); g.translate(hc0[0], hc0[1]); g.rotate((P.tilt + P.lean * .35 + idleTilt) * Math.PI / 180);
   const hairCol = kind === 'krishna' ? '#0e1226' : PAL.ink;
   // hair behind
   if (kind === 'arjuna') { limb([[-20, -32], [-44, 0], [-50, 46], [-40, 80]], [32, 28, 22, 8], hairCol, { taper: .1, bris: false }); blob(-20, -50, 18, 17, 55, hairCol); }
   if (kind === 'krishna') { limb([[-20, -30], [-42, 6], [-42, 50]], [28, 24, 8], hairCol, { taper: .1, bris: false }); }
   poly(FACE, sk, { n: 5 });
   // face details
-  const closed = P.eyes === 'closed', down = P.eyes === 'down';
+  const closed = P.eyes === 'closed' || blinking, down = P.eyes === 'down';
   if (closed || down) S([[14, -7 + (down ? 2 : 0)], [21, -4 + (down ? 2 : 0)], [29, -7 + (down ? 2 : 0)]], { w: 3, seed: 61, color: '#0b0907', dry: 0, taper: .3, alpha: .95 }, 4);
   else { poly([[13, -6], [21, -10], [30, -7], [21, -3]], '#f3e8cf', { n: 4 }); circ(22, -6.5, 2.8, '#0b0907'); }
   S([[10, -17], [21, -20], [32, -15]], { w: 3.4, seed: 62, color: '#0b0907', dry: 0, taper: .3, alpha: .9 }, 4);

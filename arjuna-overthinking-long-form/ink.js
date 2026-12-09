@@ -178,18 +178,39 @@ function ground(t, y = 830, p = 1, alpha = .88) {
   S([[100, y + 30], [900, y + 27], [1700, y + 32]], { w: 9, seed: 4, p, alpha: .5, dry: .8, taper: .2 }, 10);
   for (let i = 0; i < 38; i++) { const x = 20 + i * 52 + hn(9, i) * 30, h = 14 + hn(2, i) * 22; S([[x, y + 3], [x + (hn(3, i) - .5) * 12, y + 3 - h]], { w: 3, seed: 40 + i, alpha: .55, p: seg(p, i * .02, .6 + i * .02), dry: 0, taper: .3 }, 3); }
 }
-function hills(y0 = 650, a = 1) {
+function hills(y0 = 650, a = 1, seed = 0) {
   g.save(); g.globalAlpha = a;
   for (let i = 0; i < 3; i++) {
     const gr = g.createLinearGradient(0, y0 - 90 + i * 40, 0, y0 + 200); gr.addColorStop(0, 'rgba(23,19,15,0)'); gr.addColorStop(1, `rgba(23,19,15,${.07 + i * .03})`);
     g.fillStyle = gr; g.beginPath(); g.moveTo(-100, y0 + 200);
-    for (let x = -100; x <= 2020; x += 60) g.lineTo(x, y0 + i * 40 - 60 * Math.sin(x / 330 + i * 2) - 30 * Math.sin(x / 120 + i));
+    const ph = seed * 1.7;
+    for (let x = -100; x <= 2020; x += 60) g.lineTo(x, y0 + i * 40 - 60 * Math.sin(x / 330 + i * 2 + ph) - 30 * Math.sin(x / 120 + i + ph));
     g.lineTo(2020, y0 + 200); g.fill();
+  }
+  g.restore();
+}
+// drifting cloud bank: soft ink washes crossing the sky, parallax by depth layer (0 = far/slow, 1 = near/fast)
+function clouds(t, y0 = 220, a = .18, n = 6, seed = 20, speed = 2.2) {
+  g.save(); g.globalAlpha = a;
+  for (let i = 0; i < n; i++) {
+    const depth = .4 + .6 * hn(seed + 4, i), spd = speed * depth;
+    const x = (((hn(seed, i) * (W + 900) - 450) + t * spd) % (W + 900)) - 450;
+    const y = y0 + hn(seed + 1, i) * 180 * (1 - depth * .4), rx = 140 + hn(seed + 2, i) * 180, ry = rx * .32;
+    blob(x, y, rx, ry, seed + 10 + i, PAL.ink, .5 + .5 * depth);
+    blob(x + rx * .55, y - ry * .3, rx * .55, ry * .7, seed + 40 + i, PAL.ink, .4 + .4 * depth);
   }
   g.restore();
 }
 function sun(x, y, r, a = .07, color = PAL.ink) { blob(x, y, r, r, 5, color, a); }
 function stars(t, n = 90, seed = 5, a = 1) { for (let i = 0; i < n; i++) { const x = hn(seed, i) * W, y = hn(seed + 1, i) * H * .62, tw = .5 + .5 * Math.sin(t * (1 + hn(seed + 2, i) * 2) + i); circ(x, y, 1 + 2 * hn(seed + 3, i), '#f6e7b8', (.35 + .5 * tw) * a); } }
+// birds: a few far-off v-strokes drifting across, for scenes that want a touch of life in the sky
+function birds(t, y0 = 260, n = 3, seed = 31, speed = 60) {
+  for (let i = 0; i < n; i++) {
+    const x = ((hn(seed, i) * (W + 400) - 200 + t * speed * (.7 + .3 * hn(seed + 1, i))) % (W + 400)) - 200;
+    const y = y0 + hn(seed + 2, i) * 60, flap = Math.sin(t * 6 + i * 2) * 7;
+    S([[x - 16, y + flap], [x, y - 4], [x + 16, y + flap]], { w: 2.4, seed: seed + 50 + i, alpha: .4, dry: 0, taper: .15 }, 3);
+  }
+}
 function night(a) { if (a <= 0) return; g.save(); g.globalAlpha = a; const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#0e1328'); gr.addColorStop(1, '#1b2038'); g.fillStyle = gr; g.fillRect(0, 0, W, H); g.restore(); }
 function rays(cx, cy, t, a = .25, n = 22, len = 1400, color = '255,209,106') {
   g.save(); g.translate(cx, cy);
