@@ -86,8 +86,14 @@ function saveTake(id, body) {
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
   const raw = path.join(TAKES, `${id}-${stamp}.webm`);
   fs.writeFileSync(raw, body);
-  const trim = 'silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.12';
-  const r = ff(['-y', '-loglevel', 'error', '-i', raw, '-af', `highpass=f=60,${trim},areverse,${trim.replace('0.12', '0.2')},areverse`, '-ac', '1', '-ar', '48000', '-c:a', 'pcm_s16le', takeWav(id)]);
+  /* Trim the silence before and after the speech. The threshold follows this take's own loudness (35 dB under
+     the peak, kept between -50 and -32 dB). A fixed -50 dB never trimmed anything on a mic with room noise or hiss,
+     so the wait before speaking and after finishing stayed in every take and made the gaps between lines too long. */
+  const pk = ff(['-i', raw, '-af', 'highpass=f=80,volumedetect', '-f', 'null', '-']).stderr || '';
+  const rawPeak = Number((pk.match(/max_volume:\s*(-?[\d.]+)/) || [])[1]);
+  const th = Math.round(Math.min(-32, Math.max(-50, (Number.isFinite(rawPeak) ? rawPeak : -10) - 35)));
+  const trim = (pad) => `silenceremove=start_periods=1:start_threshold=${th}dB:start_silence=${pad}:detection=rms`;
+  const r = ff(['-y', '-loglevel', 'error', '-i', raw, '-af', `highpass=f=80,${trim(0.08)},areverse,${trim(0.12)},areverse`, '-ac', '1', '-ar', '48000', '-c:a', 'pcm_s16le', takeWav(id)]);
   if (r.status !== 0) throw new Error('could not convert the take: ' + (r.stderr || '').slice(-300));
   const v = ff(['-i', takeWav(id), '-af', 'volumedetect', '-f', 'null', '-']);
   const peak = Number(((v.stderr || '').match(/max_volume:\s*(-?[\d.]+)/) || [])[1]);
@@ -154,9 +160,9 @@ button.rec.on{background:#e74c3c;animation:p 1s infinite}@keyframes p{50%{opacit
 .tips{background:#1c1f28;border-radius:10px;padding:10px 14px;color:#aab;font-size:14px;margin-top:16px}
 </style></head><body><div class="wrap">
 <div class="top">Mic <select id="mic"></select>
-  <span style="flex:1"></span>Polish <select id="preset"><option>voiceover</option><option>natural</option><option>calm</option><option>story</option><option>deep</option></select>
+  <span style="flex:1"></span>Polish <select id="preset"><option>natural</option><option>calm</option><option>story</option><option>deep</option><option>voiceover</option></select>
   AI <select id="ai"><option value="off">off</option><option value="clean" ${AI_READY ? '' : 'disabled'}>clean</option><option value="full" ${AI_READY ? '' : 'disabled'}>full</option></select>
-  Gap <input id="gap" type="number" step="0.05" min="0.1" max="1.5" value="0.35" style="width:60px" title="seconds of silence between lines"> Paragraph <input id="para" type="number" step="0.1" min="0.2" max="3" value="0.8" style="width:60px" title="seconds at a blank line">
+  Gap <input id="gap" type="number" step="0.05" min="0.1" max="1.5" value="0.25" style="width:60px" title="seconds of silence between lines"> Paragraph <input id="para" type="number" step="0.1" min="0.2" max="3" value="0.8" style="width:60px" title="seconds at a blank line">
   <label><input type="checkbox" id="mp3"> MP3</label>
   <button id="build">Build voiceover</button></div>
 <div class="dots" id="dots"></div>
@@ -251,7 +257,7 @@ const srv = http.createServer((req, res) => {
     if (req.method === 'POST' && url.pathname === '/api/build') {
       return readBody(req, 1 << 16, (err, body) => {
         let o = {}; try { o = JSON.parse(body || '{}'); } catch (e) {}
-        const preset = ['voiceover', 'natural', 'calm', 'story', 'deep'].includes(o.preset) ? o.preset : 'voiceover';
+        const preset = ['voiceover', 'natural', 'calm', 'story', 'deep'].includes(o.preset) ? o.preset : 'natural';
         const ai = ['off', 'clean', 'full'].includes(o.ai) && (o.ai === 'off' || AI_READY) ? o.ai : 'off';
         console.log(`Building (${preset}, AI ${ai})...`);
         const num = (v, lo, hi) => Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : undefined;
