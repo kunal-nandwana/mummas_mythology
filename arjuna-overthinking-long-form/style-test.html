@@ -1,0 +1,326 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Ink and Gold - style test (Arjuna, overthinking)</title>
+<style>
+  html,body{margin:0;background:#0b0a09;height:100%;overflow:hidden}
+  canvas{display:block;width:100vw;height:100vh;object-fit:contain}
+</style>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+/* Ink and Gold style test. Every frame is a pure function of t (seconds).
+   ?t=5.2 shows one frame. No query: plays in a loop. */
+const W = 1920, H = 1080, DUR = 21;
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+const INK = '#17130f', GOLD = '#e0a93a', GOLD_HI = '#ffd16a', PAPER_TXT = '#f0e4c8';
+
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const E = {
+  io: x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2,
+  out: x => 1 - Math.pow(1 - x, 3),
+  smooth: x => x * x * (3 - 2 * x),
+};
+// deterministic hash noise in 0..1 (no state, so frames never depend on each other)
+const hn = (s, i) => { const v = Math.sin(s * 12.9898 + i * 78.233) * 43758.5453; return v - Math.floor(v); };
+function rng(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* ---------- paper (built once) ---------- */
+const paper = document.createElement('canvas'); paper.width = W; paper.height = H;
+(function () {
+  const p = paper.getContext('2d'), R = rng(7);
+  p.fillStyle = '#eadfc3'; p.fillRect(0, 0, W, H);
+  for (let i = 0; i < 40; i++) {
+    const x = R() * W, y = R() * H, r = 150 + R() * 350, a = .05 + R() * .06;
+    const gr = p.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, `rgba(150,115,60,${a})`); gr.addColorStop(1, 'rgba(150,115,60,0)');
+    p.fillStyle = gr; p.fillRect(x - r, y - r, 2 * r, 2 * r);
+  }
+  for (let i = 0; i < 14000; i++) {
+    p.fillStyle = `rgba(${R() < .5 ? '90,70,40' : '255,250,235'},${R() * .08})`;
+    p.fillRect(R() * W, R() * H, 1 + R() * 2, 1 + R() * 2);
+  }
+  for (let i = 0; i < 900; i++) {
+    const x = R() * W, y = R() * H, l = 8 + R() * 30, a = R() * 6.28;
+    p.strokeStyle = `rgba(120,95,55,${.04 + R() * .06})`; p.lineWidth = .6;
+    p.beginPath(); p.moveTo(x, y); p.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); p.stroke();
+  }
+  const v = p.createRadialGradient(W / 2, H / 2, H * .45, W / 2, H / 2, H * 1.0);
+  v.addColorStop(0, 'rgba(120,80,30,0)'); v.addColorStop(1, 'rgba(120,80,30,.35)');
+  p.fillStyle = v; p.fillRect(0, 0, W, H);
+})();
+
+/* ---------- brush ---------- */
+function cr(pts, n = 8) { // Catmull-Rom to a dense polyline
+  const out = [], P = [pts[0], ...pts, pts[pts.length - 1]];
+  for (let i = 1; i < P.length - 2; i++) {
+    const [p0, p1, p2, p3] = [P[i - 1], P[i], P[i + 1], P[i + 2]];
+    for (let k = 0; k < n; k++) {
+      const t = k / n, t2 = t * t, t3 = t2 * t, f = (a, b, c, d) => .5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
+      out.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])]);
+    }
+  }
+  out.push(pts[pts.length - 1]); return out;
+}
+// d = dense polyline, p = how much is drawn (0..1). One filled ribbon per stroke (no joints), tapered ends, dry bristles on thick strokes.
+const vn = (s, i) => { const k = Math.floor(i / 6), f = E.smooth(i / 6 - k); return lerp(hn(s, k), hn(s, k + 1), f) * 2 - 1; };
+function brush(d, o) {
+  const { w = 10, p = 1, color = INK, alpha = 1, seed = 1, taper = .2, dry = .5, glow = 0, glowColor } = o;
+  const N = d.length; if (p <= 0 || N < 2) return;
+  const last = Math.max(1, Math.floor((N - 1) * p)), Lf = [], Rt = [], nrm = [], wds = [];
+  for (let i = 0; i <= last; i++) {
+    const a = d[Math.max(0, i - 1)], b = d[Math.min(N - 1, i + 1)];
+    let nx = -(b[1] - a[1]), ny = b[0] - a[0]; const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l;
+    const u = i / (N - 1), pr = Math.min(1, u / taper, (1 - u) / taper);
+    const wd = .5 * w * (.3 + .7 * E.smooth(clamp(pr))) * (1 + .1 * vn(seed, i));
+    Lf.push([d[i][0] + nx * wd, d[i][1] + ny * wd]); Rt.push([d[i][0] - nx * wd, d[i][1] - ny * wd]); nrm.push([nx, ny]); wds.push(wd);
+  }
+  g.save(); g.fillStyle = color; g.globalAlpha = alpha;
+  if (glow) { g.shadowColor = glowColor || color; g.shadowBlur = glow; }
+  g.beginPath(); g.moveTo(Lf[0][0], Lf[0][1]);
+  for (let i = 1; i <= last; i++) g.lineTo(Lf[i][0], Lf[i][1]);
+  for (let i = last; i >= 0; i--) g.lineTo(Rt[i][0], Rt[i][1]);
+  g.closePath(); g.fill();
+  g.beginPath(); g.arc(d[last][0], d[last][1], wds[last], 0, 7); g.arc(d[0][0], d[0][1], wds[0], 0, 7); g.fill();
+  g.shadowBlur = 0;
+  const nb = w >= 8 ? Math.round(3 * dry + 1) : 0;
+  g.strokeStyle = color; g.lineCap = 'round';
+  for (let k = 0; k < nb; k++) {
+    const off = (hn(seed + k, 99) - .5) * w * .8;
+    g.globalAlpha = alpha * (.25 + .3 * hn(seed + k, 98)); g.lineWidth = Math.max(.8, w * .06 * (.5 + hn(seed + k, 97)));
+    g.beginPath(); let pen = false;
+    for (let i = 0; i <= last; i++) {
+      const u = i / (N - 1), pr = Math.min(1, u / taper, (1 - u) / taper), o2 = off * E.smooth(clamp(pr));
+      if (hn(seed + k * 3.1, i) < .03 * dry + .01) pen = false;
+      const x = d[i][0] + nrm[i][0] * o2, y = d[i][1] + nrm[i][1] * o2;
+      if (!pen) { g.moveTo(x, y); pen = true; } else g.lineTo(x, y);
+    }
+    g.stroke();
+  }
+  g.restore();
+}
+const S = (pts, o, n = 8) => brush(cr(pts, n), o);
+function blob(x, y, rx, ry, seed, color = INK, alpha = 1) { // irregular filled ink shape
+  g.save(); g.fillStyle = color; g.globalAlpha = alpha; g.beginPath();
+  for (let i = 0; i <= 64; i++) {
+    const a = i / 64 * Math.PI * 2, k = 1 + vn(seed, (i % 64) * 1.2) * .035;
+    const px = x + Math.cos(a) * rx * k, py = y + Math.sin(a) * ry * k;
+    i ? g.lineTo(px, py) : g.moveTo(px, py);
+  }
+  g.fill(); g.restore();
+}
+function txt(s, x, y, size, color, o = {}) {
+  g.save(); g.font = `${o.weight || 400} ${o.italic === false ? '' : 'italic '}${size}px Georgia, 'Times New Roman', serif`;
+  g.textAlign = o.align || 'center'; g.globalAlpha = o.alpha ?? 1;
+  if (o.rot) { g.translate(x, y); g.rotate(o.rot); x = 0; y = 0; }
+  if (o.halo) { g.lineWidth = 9; g.lineJoin = 'round'; g.strokeStyle = o.halo; g.strokeText(s, x, y); }
+  if (o.glow) { g.shadowColor = o.glowColor || color; g.shadowBlur = o.glow; }
+  g.fillStyle = color; g.fillText(s, x, y); g.restore();
+}
+
+/* ---------- world ---------- */
+const OX = 760, OY = 830; // Arjuna's feet
+const HEAD = [OX + 8, OY - 430];
+
+function farField(t) { // pale wash: hills, banners, spears. Quiet and low contrast.
+  g.save();
+  for (let i = 0; i < 3; i++) {
+    const gr = g.createLinearGradient(0, 560 + i * 40, 0, 840);
+    gr.addColorStop(0, 'rgba(23,19,15,0)'); gr.addColorStop(1, `rgba(23,19,15,${.07 + i * .03})`);
+    g.fillStyle = gr; g.beginPath(); g.moveTo(-100, 840);
+    for (let x = -100; x <= 2020; x += 60) g.lineTo(x, 650 + i * 40 - 60 * Math.sin(x / 330 + i * 2) - 30 * Math.sin(x / 120 + i));
+    g.lineTo(2020, 840); g.fill();
+  }
+  blob(1560, 330, 120, 120, 5, INK, .07);
+  const A = seg(t, .2, 2.4);
+  for (let i = 0; i < 46; i++) {
+    const x = 1050 + i * 21 + hn(3, i) * 14, h = 120 + hn(4, i) * 150, y0 = 835 - hn(8, i) * 10;
+    S([[x, y0], [x + (hn(5, i) - .5) * 14, y0 - h]], { w: 3 + hn(6, i) * 3, seed: 20 + i, alpha: .13, p: E.out(clamp(A * 1.3 - i / 90)), dry: .2, taper: .3 }, 3);
+    if (i % 5 === 0) { // little banners
+      const by = y0 - h; brush([[x, by], [x + 26 + 6 * Math.sin(t * 2 + i), by + 8], [x + 4, by + 22]], { w: 4, seed: 70 + i, alpha: .13, dry: 0, taper: .1, p: A });
+    }
+  }
+  g.restore();
+}
+function ground(t) {
+  const p = E.out(seg(t, 0, 1.4));
+  S([[-60, 836], [500, 830], [1200, 834], [1980, 829]], { w: 15, seed: 3, p, alpha: .88, dry: .9, taper: .08 }, 10);
+  S([[100, 860], [900, 857], [1700, 862]], { w: 9, seed: 4, p, alpha: .55, dry: .8, taper: .2 }, 10);
+  for (let i = 0; i < 38; i++) {
+    const x = 20 + i * 52 + hn(9, i) * 30, h = 14 + hn(2, i) * 22;
+    S([[x, 833], [x + (hn(3, i) - .5) * 12, 833 - h]], { w: 3, seed: 40 + i, alpha: .6, p: seg(t, .3 + i * .02, 1.6), dry: 0, taper: .3 }, 3);
+  }
+}
+
+function trem(t, amp) { return [Math.sin(t * 37) * amp, Math.cos(t * 29) * amp * .7]; }
+const HAND_UP = [OX + 120, OY - 340], HAND_DN = [OX + 52, OY - 195];
+const ELB_UP = [OX + 76, OY - 332], ELB_DN = [OX + 46, OY - 268];
+function bowState(t) { // returns {x,y,rot,held}
+  const tr = trem(t, seg(t, 2.2, 3.9) * 5);
+  const heldAt = [HAND_UP[0] + tr[0], HAND_UP[1] + tr[1]];
+  if (t < 3.9) return { x: heldAt[0], y: heldAt[1], rot: 0 };
+  const tau = t - 3.9, FALL = .6, landY = OY - 20, landX = OX + 215;
+  let x, y, rot;
+  if (tau < FALL) {
+    const f = tau / FALL;
+    x = lerp(HAND_UP[0], landX, E.smooth(f)); y = HAND_UP[1] + (landY - HAND_UP[1]) * f * f; rot = -Math.PI / 2 * E.io(f);
+  } else {
+    const t2 = tau - FALL;
+    x = landX; y = landY - 16 * Math.abs(Math.sin(t2 * 9)) * Math.exp(-t2 * 5); rot = -Math.PI / 2 + .05 * Math.sin(t2 * 11) * Math.exp(-t2 * 4);
+  }
+  const u = E.io(seg(t, 17, 19.2));
+  if (u > 0) { x = lerp(x, HAND_UP[0], u); y = lerp(y, HAND_UP[1], u); rot = lerp(rot, 0, u); }
+  return { x, y, rot };
+}
+function bow(t) {
+  const b = bowState(t), A = E.out(seg(t, 1.6, 2.4)); if (A <= 0) return;
+  g.save(); g.translate(b.x, b.y); g.rotate(b.rot);
+  const glow = E.smooth(seg(t, 18.4, 19.8));
+  S([[-18, -235], [22, -130], [34, 0], [22, 130], [-18, 235]], { w: 14, seed: 11, p: A, dry: .6, taper: .12, ...(glow ? { glow: 26 * glow, glowColor: GOLD_HI } : {}) });
+  brush([[-18, -235], [-18, 235]], { w: 2.2, seed: 12, p: A, alpha: .75, dry: 0, taper: .05 });
+  S([[0, -22], [4, 0], [0, 22]], { w: 16, seed: 13, p: A, dry: .2, taper: .3 }, 4);
+  if (glow > 0) { g.globalAlpha = glow; for (const y of [-235, 235]) { g.fillStyle = GOLD_HI; g.shadowColor = GOLD_HI; g.shadowBlur = 24; g.beginPath(); g.arc(-18, y, 7, 0, 7); g.fill(); } }
+  g.restore();
+}
+function arjuna(t) {
+  const P = (a, b) => E.out(seg(t, a, b)), tremB = trem(t + 3, seg(t, 2.2, 3.9) * 2.2);
+  const a = E.smooth(seg(t, 3.9, 4.7)) - E.smooth(seg(t, 17, 18.8)); // arm dropped amount
+  const hand = [lerp(HAND_UP[0], HAND_DN[0], a), lerp(HAND_UP[1], HAND_DN[1], a)];
+  const elb = [lerp(ELB_UP[0], ELB_DN[0], a), lerp(ELB_UP[1], ELB_DN[1], a)];
+  const sag = a * 14 + E.smooth(seg(t, 6, 13)) * 10 * (1 - E.smooth(seg(t, 15.5, 17.5))); // shoulders sink while thinking
+  g.save(); g.translate(tremB[0], tremB[1] + sag * .5);
+  // long shadow
+  const d = E.smooth(seg(t, 6, 13.5)) * (1 - E.smooth(seg(t, 15.3, 18.3)));
+  S([[OX - 20, OY + 6], [OX + 200 + 500 * d, OY + 22], [OX + 300 + 900 * d, OY + 30]], { w: 40 + 140 * d, seed: 50, alpha: .16 + .34 * d, p: P(.2, 1), dry: .3, taper: .35 });
+  // legs and dhoti
+  S([[OX - 22, OY], [OX - 32, OY - 120], [OX - 24, OY - 240]], { w: 34, seed: 21, p: P(.1, .7), taper: .15 });
+  S([[OX + 24, OY], [OX + 36, OY - 120], [OX + 20, OY - 240]], { w: 34, seed: 22, p: P(.15, .75), taper: .15 });
+  S([[OX, OY - 268], [OX + 4, OY - 190], [OX - 2, OY - 138]], { w: 100, seed: 23, p: P(.4, 1), dry: .8, taper: .22 });
+  // torso
+  S([[OX, OY - 222], [OX + 2, OY - 310], [OX + 6 + sag * .2, OY - 385]], { w: 84, seed: 24, p: P(.5, 1.1), dry: .5, taper: .12 });
+  // back arm hangs
+  S([[OX - 26, OY - 372], [OX - 52, OY - 300 + sag], [OX - 46, OY - 232 + sag]], { w: 26, seed: 25, p: P(1, 1.6), taper: .2 });
+  // shoulders, neck, head in profile (facing right), crown
+  const hx = HEAD[0] + sag * .15, hy = HEAD[1] + 8 + sag * .6, ha = E.out(seg(t, .9, 1.4));
+  S([[OX - 40, OY - 372 + sag * .4], [OX + 6, OY - 384 + sag * .4], [OX + 50, OY - 370 + sag * .4]], { w: 40, seed: 28, p: P(.9, 1.4), taper: .25, dry: .2 }, 5);
+  S([[OX + 6, OY - 380 + sag * .4], [hx - 2, hy + 30]], { w: 32, seed: 29, p: P(1, 1.4), taper: .1, dry: 0 }, 3);
+  blob(hx, hy, 36, 42, 31, INK, ha);
+  blob(hx + 33, hy + 6, 10, 9, 33, INK, ha);          // nose
+  blob(hx + 24, hy + 34, 14, 10, 34, INK, ha);        // chin
+  S([[hx - 36, hy - 12], [hx - 30, hy - 48], [hx + 4, hy - 66], [hx + 34, hy - 44], [hx + 40, hy - 16]], { w: 12, seed: 26, p: P(1.2, 1.7), taper: .12, dry: .2 }, 5);
+  S([[hx - 12, hy - 62], [hx - 6, hy - 92], [hx + 4, hy - 64]], { w: 9, seed: 35, p: P(1.5, 1.9), taper: .3, dry: 0 }, 4);  // crown tip
+  // front arm
+  const tr = trem(t, seg(t, 2.2, 3.9) * 4 * (1 - a));
+  S([[OX + 26, OY - 372], [elb[0] + tr[0] * .5, elb[1] + tr[1] * .5], [hand[0] + tr[0], hand[1] + tr[1]]], { w: 26, seed: 27, p: P(1.1, 1.8), taper: .15 });
+  g.restore();
+  g.save(); g.translate(tremB[0] * .5, tremB[1] * .5); bow(t); g.restore();
+}
+function splash(t) { // ink splash when the bow lands (t = 4.5)
+  const s = t - 4.5; if (s < 0 || s > 3) return;
+  const y = OY + 8;
+  g.save(); g.lineCap = 'round';
+  for (let r = 0; r < 3; r++) {
+    const k = clamp(s * 1.6 - r * .18); if (k <= 0 || k >= 1) continue;
+    g.globalAlpha = (1 - k) * .55; g.strokeStyle = INK; g.lineWidth = 3 + 6 * (1 - k);
+    g.beginPath(); g.ellipse(OX + 215, y, 40 + 260 * E.out(k), 8 + 34 * E.out(k), 0, 0, 7); g.stroke();
+  }
+  for (let i = 0; i < 26; i++) {
+    const a = -Math.PI * (.1 + .8 * hn(60, i)), v = 160 + 330 * hn(61, i), x = OX + 215 + Math.cos(a) * v * s * 1.4, yy = y + Math.sin(a) * v * s - 0 + 520 * s * s;
+    if (yy > y + 12) continue;
+    g.globalAlpha = clamp(1 - s / 1.6) * .85; blob(x, yy, 2 + 5 * hn(62, i), 2 + 5 * hn(62, i), 70 + i);
+  }
+  g.restore();
+}
+
+const PHRASES = ['what if I fail?', 'what will they say?', 'what if it was all for nothing?', 'I cannot do this', 'what if I lose them?', 'am I even enough?'];
+function thoughts(t) {
+  const d = E.smooth(seg(t, 6, 13.5)) * (1 - E.smooth(seg(t, 15, 17.5))); if (d <= 0) return 0;
+  const N = 46, build = E.smooth(seg(t, 6, 13.5)), fade = 1 - E.smooth(seg(t, 15, 17.5));
+  for (let i = 0; i < N; i++) {
+    const a = clamp(build * N - i) * fade; if (a <= 0) continue;
+    const sA = i * 13.7, om = (.8 + hn(sA, 1) * 1.6) * (hn(sA, 2) < .5 ? -1 : 1), ph = hn(sA, 3) * 6.28, r0 = 130 + hn(sA, 4) * 250, ell = .6 + .4 * hn(sA, 5);
+    const sq = 1 - .5 * build, pts = [];
+    for (let k = 0; k <= 36; k++) {
+      const tt = t - 1.3 + k * (1.3 / 36);
+      pts.push([HEAD[0] + Math.cos(om * tt + ph) * r0 * sq + 30 * Math.sin(tt * 3.1 + i), HEAD[1] + 10 + Math.sin(om * tt + ph) * r0 * sq * ell + 24 * Math.cos(tt * 2.3 + i * 2)]);
+    }
+    brush(pts, { w: 3 + 4 * hn(sA, 6), seed: 200 + i, alpha: .7 * a, taper: .5, dry: 0 });
+  }
+  for (let i = 0; i < PHRASES.length; i++) {
+    const th = i * Math.PI / 3 + t * .1 + .4, cx = OX + 50, cy = 560;
+    const al = fade * clamp(build * 6 - i * .8) * (.55 + .35 * Math.sin(t * 2 + i));
+    txt(PHRASES[i], cx + Math.cos(th) * 370, cy + Math.sin(th) * 240, 34, INK, { alpha: clamp(al, 0, .9), rot: Math.sin(t + i) * .05 });
+  }
+  return d;
+}
+function darkness(t, cam) { // ink floods in from the edges, screen space
+  const d = E.smooth(seg(t, 6.5, 12)) * (1 - E.smooth(seg(t, 15.3, 18.3))); if (d <= 0) return 0;
+  const cx = (HEAD[0] - cam.c[0]) * cam.s + W / 2, cy = (HEAD[1] - cam.c[1]) * cam.s + H / 2;
+  const gr = g.createRadialGradient(cx, cy, lerp(900, 250, d), cx, cy, lerp(1900, 1000, d));
+  gr.addColorStop(0, 'rgba(14,11,9,0)'); gr.addColorStop(1, `rgba(14,11,9,${.96 * d})`);
+  g.fillStyle = gr; g.fillRect(0, 0, W, H); return d;
+}
+function gold(t) { // Krishna's clarity: one continuous gold line, a halo, rising motes
+  const line = [[2100, 230], [1700, 150], [1420, 330], [1180, 250], [1000, 420], [900, 330], [HEAD[0] + 70, HEAD[1] - 40], [HEAD[0] + 60, HEAD[1] + 70]];
+  const p = E.io(seg(t, 14.2, 16.6));
+  const fadeOut = 1 - E.smooth(seg(t, 19.5, 20.6)) * .5;
+  S(line, { w: 10, seed: 301, p, color: GOLD, glow: 24, glowColor: GOLD_HI, alpha: fadeOut, taper: .08, dry: .1 }, 12);
+  const hp = E.out(seg(t, 16.4, 17.9)), ring = [];
+  for (let i = 0; i <= 48; i++) { const a = -1.2 + i / 48 * 6.28; ring.push([HEAD[0] + 4 + Math.cos(a) * 100, HEAD[1] - 14 + Math.sin(a) * 100]); }
+  brush(ring, { w: 6, seed: 302, p: hp, color: GOLD, glow: 20, glowColor: GOLD_HI, taper: .05, dry: 0 });
+  g.save();
+  for (let i = 0; i < 80; i++) {
+    const st = 15.3 + hn(80, i) * 1.4, age = t - st, life = 3.6; if (age < 0 || age > life) continue;
+    const a0 = hn(81, i) * 6.28, r = 90 + hn(82, i) * 430;
+    const x = HEAD[0] + Math.cos(a0) * r + Math.sin(age * 1.8 + i) * 18, y = HEAD[1] + 20 + Math.sin(a0) * r * .6 - 110 * age;
+    const al = Math.sin(Math.PI * age / life) * .9, rad = 2.5 + 4 * hn(83, i);
+    g.globalAlpha = al * .25; g.fillStyle = GOLD_HI; g.beginPath(); g.arc(x, y, rad * 3, 0, 7); g.fill();
+    g.globalAlpha = al; g.fillStyle = GOLD; g.beginPath(); g.arc(x, y, rad, 0, 7); g.fill();
+  }
+  g.restore();
+}
+
+/* ---------- camera and captions ---------- */
+function K(t, k) { // keyed values with ease between keys, k = [[t, v...], ...]
+  if (t <= k[0][0]) return k[0].slice(1);
+  for (let i = 1; i < k.length; i++) if (t <= k[i][0]) { const u = E.io(seg(t, k[i - 1][0], k[i][0])); return k[i].slice(1).map((v, j) => lerp(k[i - 1][j + 1], v, u)); }
+  return k[k.length - 1].slice(1);
+}
+function camAt(t) {
+  const [s, x, y] = K(t, [[0, 1, 960, 540], [3.6, 1, 960, 540], [5, 1.12, OX + 160, 600], [6.2, 1.12, OX + 160, 600], [13.5, 1.5, OX + 60, 560], [14.6, 1.5, OX + 60, 560], [18.5, 1.08, 960, 560], [21, 1.04, 960, 545]]);
+  return { s: s + .004 * Math.sin(t * .7), c: [x + 4 * Math.sin(t * .5), y + 3 * Math.cos(t * .6)] };
+}
+const CAPS = [[.7, 3.7, 'Arjuna had the best bow in the world.'], [4.3, 6.4, 'And he could not hold it.'], [7, 10.3, 'What if I lose?'], [10.5, 13.8, 'What if I win... and lose everyone I love?']];
+function captions(t, dark) {
+  for (const [a, b, s] of CAPS) {
+    const al = Math.min(seg(t, a, a + .35), 1 - seg(t, b - .35, b)); if (al <= 0) continue;
+    const light = dark > .45;
+    txt(s, W / 2, 1000, 46, light ? PAPER_TXT : INK, { alpha: al, halo: light ? 'rgba(14,11,9,.85)' : 'rgba(238,226,196,.85)' });
+  }
+}
+function lesson(t) {
+  const a = seg(t, 18.2, 20), line = 'Do your part. Leave the rest.';
+  if (a <= 0) return;
+  g.save(); g.beginPath(); g.rect(0, 860, W * E.io(a), 220); g.clip();
+  txt(line, W / 2, 960, 78, GOLD, { weight: 600, glow: 22, glowColor: GOLD_HI });
+  g.restore();
+}
+
+window.VIDEO = { width: W, height: H, duration: DUR };
+window.renderAt = function (t) {
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.drawImage(paper, 0, 0);
+  const cam = camAt(t);
+  g.save(); g.translate(W / 2, H / 2); g.scale(cam.s, cam.s); g.translate(-cam.c[0], -cam.c[1]);
+  farField(t); ground(t); arjuna(t); splash(t); thoughts(t); gold(t);
+  g.restore();
+  const dk = darkness(t, cam);
+  captions(t, dk); lesson(t);
+  const f = Math.max(1 - seg(t, 0, .7), seg(t, DUR - .6, DUR));
+  if (f > 0) { g.fillStyle = `rgba(11,10,9,${f})`; g.fillRect(0, 0, W, H); }
+};
+window.__ready = true;
+
+const q = new URLSearchParams(location.search);
+if (q.has('t')) renderAt(+q.get('t'));
+else { const t0 = performance.now(); (function loop(now) { renderAt(((now - t0) / 1000) % (DUR + 1)); requestAnimationFrame(loop); })(t0); }
+</script>
