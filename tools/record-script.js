@@ -130,7 +130,13 @@ function build(preset, ai, opt = {}) {
       if (u.pauseBefore > 0) { const pb = u.pauseBefore === PARAGRAPH_PAUSE ? para : u.pauseBefore; files.push(silence(pb)); t += pb; }
       report.push({ n: u.n, t, text: `[${u.style}] ${u.text}`, plain: u.text, dur: probeDur(tw[u.id]) });
       files.push(tw[u.id]); t += probeDur(tw[u.id]);
-      if (i < list.length - 1) { const g = /[?？]$/.test(u.text) ? gapQ : gapS; files.push(silence(g)); t += g; }
+      if (i < list.length - 1) {
+        /* Gap = the silence you actually hear between two lines. Each trimmed take already keeps ~0.2 s of padding
+           (0.12 s after this line, 0.08 s before the next), so only add what is missing. Gap 0 = lines almost back to back. */
+        const g = /[?？]$/.test(u.text) ? gapQ : gapS, add = Math.max(0, g - 0.2);
+        if (add >= 0.01) files.push(silence(add));
+        t += add;
+      }
     });
     const listFile = path.join(tmp, 'list.txt');
     fs.writeFileSync(listFile, files.map(f => `file '${f.replace(/'/g, "'\\''")}'`).join('\n'));
@@ -173,7 +179,7 @@ button.rec.on{background:#e74c3c;animation:p 1s infinite}@keyframes p{50%{opacit
 <div class="top">Mic <select id="mic"></select>
   <span style="flex:1"></span>Polish <select id="preset"><option>natural</option><option>calm</option><option>story</option><option>deep</option><option>voiceover</option></select>
   AI <select id="ai"><option value="off">off</option><option value="clean" ${AI_READY ? '' : 'disabled'}>clean</option><option value="full" ${AI_READY ? '' : 'disabled'}>full</option></select>
-  Gap <input id="gap" type="number" step="0.05" min="0.1" max="1.5" value="0.25" style="width:60px" title="seconds of silence between lines"> Paragraph <input id="para" type="number" step="0.1" min="0.2" max="3" value="0.8" style="width:60px" title="seconds at a blank line">
+  Gap <input id="gap" type="number" step="0.05" min="0" max="1.5" value="0.25" style="width:60px" title="seconds of silence between lines"> Paragraph <input id="para" type="number" step="0.1" min="0.2" max="3" value="0.8" style="width:60px" title="seconds at a blank line">
   <label><input type="checkbox" id="mp3"> MP3</label>
   <button id="build">Build voiceover</button></div>
 <div class="dots" id="dots"></div>
@@ -272,7 +278,7 @@ const srv = http.createServer((req, res) => {
         const ai = ['off', 'clean', 'full'].includes(o.ai) && (o.ai === 'off' || AI_READY) ? o.ai : 'off';
         console.log(`Building (${preset}, AI ${ai})...`);
         const num = (v, lo, hi) => Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : undefined;
-        const r = build(preset, ai, { gap: num(o.gap, .1, 1.5), para: num(o.para, .2, 3), mp3: !!o.mp3 }); console.log(r.ok ? `✓ ${r.output}` : `✗ ${r.error}`); json(res, r);
+        const r = build(preset, ai, { gap: num(o.gap, 0, 1.5), para: num(o.para, .2, 3), mp3: !!o.mp3 }); console.log(r.ok ? `✓ ${r.output}` : `✗ ${r.error}`); json(res, r);
       });
     }
     send(res, 404, 'text/plain', 'not found');
