@@ -81,19 +81,23 @@ function probeDur(file) {
   return Number((r.stdout || '').trim()) || 0;
 }
 
+/* Trim the silence before and after the speech. The threshold follows the file's own loudness (35 dB under the
+   peak, kept between -50 and -32 dB). A fixed -50 dB never trimmed anything on a mic with room noise or hiss,
+   so the wait before speaking and after finishing stayed in every take and made the gaps between lines too long. */
+function trimFilter(file) {
+  const pk = ff(['-i', file, '-af', 'highpass=f=80,volumedetect', '-f', 'null', '-']).stderr || '';
+  const peak = Number((pk.match(/max_volume:\s*(-?[\d.]+)/) || [])[1]);
+  const th = Math.round(Math.min(-32, Math.max(-50, (Number.isFinite(peak) ? peak : -10) - 35)));
+  const t = (pad) => `silenceremove=start_periods=1:start_threshold=${th}dB:start_silence=${pad}:detection=rms`;
+  return `highpass=f=80,${t(0.08)},areverse,${t(0.12)},areverse`;
+}
+
 // a new take: browser webm -> trimmed 48 kHz mono wav (+ level check). Older takes are kept as backups.
 function saveTake(id, body) {
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
   const raw = path.join(TAKES, `${id}-${stamp}.webm`);
   fs.writeFileSync(raw, body);
-  /* Trim the silence before and after the speech. The threshold follows this take's own loudness (35 dB under
-     the peak, kept between -50 and -32 dB). A fixed -50 dB never trimmed anything on a mic with room noise or hiss,
-     so the wait before speaking and after finishing stayed in every take and made the gaps between lines too long. */
-  const pk = ff(['-i', raw, '-af', 'highpass=f=80,volumedetect', '-f', 'null', '-']).stderr || '';
-  const rawPeak = Number((pk.match(/max_volume:\s*(-?[\d.]+)/) || [])[1]);
-  const th = Math.round(Math.min(-32, Math.max(-50, (Number.isFinite(rawPeak) ? rawPeak : -10) - 35)));
-  const trim = (pad) => `silenceremove=start_periods=1:start_threshold=${th}dB:start_silence=${pad}:detection=rms`;
-  const r = ff(['-y', '-loglevel', 'error', '-i', raw, '-af', `highpass=f=80,${trim(0.08)},areverse,${trim(0.12)},areverse`, '-ac', '1', '-ar', '48000', '-c:a', 'pcm_s16le', takeWav(id)]);
+  const r = ff(['-y', '-loglevel', 'error', '-i', raw, '-af', trimFilter(raw), '-ac', '1', '-ar', '48000', '-c:a', 'pcm_s16le', takeWav(id)]);
   if (r.status !== 0) throw new Error('could not convert the take: ' + (r.stderr || '').slice(-300));
   const v = ff(['-i', takeWav(id), '-af', 'volumedetect', '-f', 'null', '-']);
   const peak = Number(((v.stderr || '').match(/max_volume:\s*(-?[\d.]+)/) || [])[1]);
@@ -114,11 +118,18 @@ function build(preset, ai, opt = {}) {
       if (!fs.existsSync(f)) ff(['-y', '-loglevel', 'error', '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=mono', '-t', sec.toFixed(3), '-c:a', 'pcm_s16le', f]);
       return f;
     };
+    /* re-trim every saved take at build time, so takes recorded before the trim fix get short gaps too (originals untouched) */
+    const tw = {};
+    for (const u of list) {
+      const f = path.join(tmp, `take-${u.id}.wav`);
+      const r = ff(['-y', '-loglevel', 'error', '-i', takeWav(u.id), '-af', trimFilter(takeWav(u.id)), '-c:a', 'pcm_s16le', f]);
+      tw[u.id] = r.status === 0 && probeDur(f) > 0.2 ? f : takeWav(u.id);
+    }
     const files = [], report = []; let t = 0;
     list.forEach((u, i) => {
       if (u.pauseBefore > 0) { const pb = u.pauseBefore === PARAGRAPH_PAUSE ? para : u.pauseBefore; files.push(silence(pb)); t += pb; }
-      report.push({ n: u.n, t, text: `[${u.style}] ${u.text}`, plain: u.text, dur: (meta(u.id) || {}).dur || probeDur(takeWav(u.id)) });
-      files.push(takeWav(u.id)); t += (meta(u.id) || {}).dur || probeDur(takeWav(u.id));
+      report.push({ n: u.n, t, text: `[${u.style}] ${u.text}`, plain: u.text, dur: probeDur(tw[u.id]) });
+      files.push(tw[u.id]); t += probeDur(tw[u.id]);
       if (i < list.length - 1) { const g = /[?？]$/.test(u.text) ? gapQ : gapS; files.push(silence(g)); t += g; }
     });
     const listFile = path.join(tmp, 'list.txt');
