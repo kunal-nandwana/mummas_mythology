@@ -5,29 +5,30 @@ const L = (d, draw, extra) => Object.assign({ d, draw }, extra || {});
 const GOLDC = '#f0cf7a';
 
 /* ---------- backgrounds (each returns an array of layers) ---------- */
-const homeNight = (o = {}) => [FX.homeRoom(o), FX.dust({ n: 22, color: '#ffd9a0', size: 5, d: .8 })];
-const homeDay = (o = {}) => [FX.homeRoom(Object.assign({ wall0: '#8a6a50', wall1: '#d6b88c', lamp: [[0, .12]], win: { sky: ['#8ac4ec', '#cfe8f6', '#f6f2de'], moon: false, frame: '#5a4030' }, clock: [4, 10] }, o)), FX.dust({ n: 24, color: '#fff2c8', size: 5, d: .8 })];
-const streetDusk = (o = {}) => [FX.sky('rose', { stars: 0, glow: { x: 1200, y: 560, r: 900, a: .35, color: '#ffb070' } }), FX.clouds({ y: 220, d: .08, n: 7, col: ['#d8a8b0', '#6a4a62'], a: .6, speed: 5 }), FX.street(Object.assign({ y: 900 }, o)), FX.motes({ n: 36, color: '#ffd9a0', size: 2.4, d: .66 })];
-const officeDay = (o = {}) => [FX.office(Object.assign({}, o)), FX.dust({ n: 22, color: '#fffbe8', size: 5, d: .8 })];
+const homeNight = (o = {}) => [FX.homeRoom(o), FX.homeExtras(o), FX.dust({ n: 22, color: '#ffd9a0', size: 5, d: .8 }), FX.fgPlants({ col: '#050a08' })];
+const homeDay = (o = {}) => [FX.homeRoom(Object.assign({ wall0: '#8a6a50', wall1: '#d6b88c', lamp: [[0, .12]], win: { sky: ['#8ac4ec', '#cfe8f6', '#f6f2de'], moon: false, frame: '#5a4030' }, clock: [4, 10] }, o)), FX.homeExtras(o), FX.dust({ n: 24, color: '#fff2c8', size: 5, d: .8 }), FX.fgPlants({ col: '#2a4a24' })];
+const streetDusk = (o = {}) => [FX.sky('rose', { stars: 0, glow: { x: 1200, y: 560, r: 900, a: .35, color: '#ffb070' } }), FX.clouds({ y: 220, d: .08, n: 7, col: ['#d8a8b0', '#6a4a62'], a: .6, speed: 5 }), FX.street(Object.assign({ y: 900 }, o)), FX.motes({ n: 36, color: '#ffd9a0', size: 2.4, d: .66 }), Object.assign(FX.bokeh({ n: 8, a: .18, d: .95, x0: -100, x1: 2000, y0: 700, y1: 1100, color: '#ffb868', seed: 3 }), { blur: 9 })];
+const officeDay = (o = {}) => [FX.office(Object.assign({}, o)), FX.officeExtras({ desks: o.late ? [1] : [0, 2] }), FX.dust({ n: 22, color: '#fffbe8', size: 5, d: .8 }), FX.fgPlants({ col: o.late ? '#08100c' : '#1c3a22', side: 'l' })];
 const dawnPath = (o = {}) => [FX.sky('dawn', { stars: 0, glow: { x: o.sunX ?? 1330, y: 470, r: 1000, a: .6, color: '#fff0c0' } }), FX.sun(o.sunX ?? 1330, 470, 78, .03, { color: '#fff4cf' }), FX.clouds({ y: 250, d: .08, n: 7, col: ['#f2ead2', '#a8a898'], a: .6, speed: 5 }),
   FX.ridge({ y: 760, amp: 150, c1: '#7a8a82', c2: '#4a5a58', d: .15, seed: 6, a: .9 }), FX.ridge({ y: 840, amp: 120, c1: '#4a5a4a', c2: '#2a3a2e', d: .26, seed: 9 }),
   FX.tree({ x: 220, y: 900, s: 1.3, color: '#1c2a1e', d: .36, seed: 3 }), FX.tree({ x: 1750, y: 900, s: 1.1, color: '#1c2a1e', d: .36, seed: 5, flip: true }),
-  FX.path({ y0: 800, y1: 1250, wTop: 260, wBot: 2000, cx: 960, c0: '#b8a888', c1: '#6a5a44', d: .45 }), FX.fog({ y: 820, a: .2, d: .5, color: '#fff0d0' }), FX.motes({ n: 40, color: '#fff2c8', size: 2.4, d: .66 }), FX.petals({ n: 14, d: .7, vx: 60, vy: 24 })];
+  FX.path({ y0: 800, y1: 1250, wTop: 260, wBot: 2000, cx: 960, c0: '#b8a888', c1: '#6a5a44', d: .45 }), FX.fog({ y: 820, a: .2, d: .5, color: '#fff0d0' }), FX.motes({ n: 40, color: '#fff2c8', size: 2.4, d: .66 }), FX.petals({ n: 14, d: .7, vx: 60, vy: 24 }), FX.butterflies({ x0: 300, x1: 1700, y0: 520, y1: 800, n: 3 }), FX.grass({ y: 1100, col: '#2a4a2a', h: 130 })];
 const drySet = (o = {}) => [FX.sky('amber', { stars: 0, glow: { x: 960, y: 260, r: 1100, a: .55, color: '#fff0b8' } }), FX.sun(960, 250, 110, .03, { color: '#fff6d8' }), FX.ridge({ y: 780, amp: 130, c1: '#b8946a', c2: '#7a5a3e', d: .18, seed: 4 }),
   FX.cracks({ y: 820, c1: '#a8845a', c2: '#4a3220', d: .42 }), FX.dust({ n: 40, color: '#f6e0b0', size: 6, d: .9, wind: 40 }), FX.fog({ y: 860, a: .16, d: .5, color: '#f6d8a0' })];
 const zenSet = (o = {}) => [FX.sky('dawn', { stars: 0, glow: { x: 1400, y: 420, r: 1000, a: .5, color: '#fff0c8' } }), FX.sun(1400, 400, 70, .03, { color: '#fff4d8' }),
   FX.peak({ x: 420, y: 250, w: 640, h: 760, color: '#6a7a7c', d: .08 }), FX.peak({ x: 1500, y: 340, w: 760, h: 700, color: '#58686a', d: .12 }), FX.fog({ y: 600, a: .45, d: .14, color: '#e8e4d0', h: 220 }),
   FX.hall2({ x: 1180, y: 760, s: .9, d: .22 }), FX.bamboo({ x0: -200, x1: 700, y: 830, n: 12, d: .3, seed: 3 }), FX.bamboo({ x0: 1600, x1: 2200, y: 830, n: 8, d: .3, seed: 5 }), FX.fog({ y: 800, a: .22, d: .34, color: '#f4efdc' }),
-  FX.sandGarden({ y: 800, stones: o.stones || [{ x: 1500, r: 60 }, { x: 330, r: 80 }], d: .42 }), FX.birds({ y: 200, n: 4, color: '#3a4a50', d: .1 }), FX.petals({ n: 10, d: .7, vx: 40, vy: 30, colors: ['#f6e8c0', '#e8d098'], seed: 4 })];
+  FX.sandGarden({ y: 800, stones: o.stones || [{ x: 1500, r: 60 }, { x: 330, r: 80 }], d: .42 }), FX.birds({ y: 200, n: 4, color: '#3a4a50', d: .1 }), FX.petals({ n: 10, d: .7, vx: 40, vy: 30, colors: ['#f6e8c0', '#e8d098'], seed: 4 }), FX.shaft({ x: 700, w0: 40, w1: 260, a: .16, skew: 200, d: .4 }), FX.grass({ y: 1100, col: '#3a5a3a', h: 120, seed: 9 }), FX.fgPlants({ col: '#16301c', side: 'r' })];
 const lakeDawn = (o = {}) => [FX.sky('sunrise', { stars: 0, glow: { x: 960, y: 520, r: 1100, a: .7, color: '#ffe6a0' } }), FX.sun(960, 500, 96, .03, { color: '#fff6d8' }), FX.clouds({ y: 260, d: .08, n: 8, col: ['#ffe6c8', '#c89aa0'], a: .65, speed: 5 }),
-  FX.ridge({ y: 700, amp: 110, c1: '#7a6a8a', c2: '#4a4060', d: .14, seed: 7 }), FX.water({ y: 760, c0: '#f0b090', c1: '#7a5a8a', sunX: 960, d: .3 }), FX.lotus({ x: o.lx ?? 1500, y: 900, s: .5, d: .5 }), FX.birds({ y: 260, n: 5, color: '#4a3a5a', d: .1 }), FX.motes({ n: 46, color: '#fff2c8', size: 2.6, d: .66 }), FX.petals({ n: 18, d: .7, vx: 50, vy: 22 })];
+  FX.ridge({ y: 700, amp: 110, c1: '#7a6a8a', c2: '#4a4060', d: .14, seed: 7 }), FX.water({ y: 760, c0: '#f0b090', c1: '#7a5a8a', sunX: 960, d: .3 }), FX.lotus({ x: o.lx ?? 1500, y: 900, s: .5, d: .5 }), FX.birds({ y: 260, n: 5, color: '#4a3a5a', d: .1 }), FX.motes({ n: 46, color: '#fff2c8', size: 2.6, d: .66 }), FX.petals({ n: 18, d: .7, vx: 50, vy: 22 }), FX.grass({ y: 1100, col: '#4a3a5a', col2: '#9a7aa0', h: 160, n: 40, seed: 3 })];
 const mindSpace = (o = {}) => [FX.sky('indigo', { stars: 150, glow: { x: o.gx ?? 960, y: o.gy ?? 520, r: 900, a: .35, color: o.gc || '#8a9aff' } }), FX.mandala({ x: o.gx ?? 960, y: o.gy ?? 520, r: 560, d: .2, a: .26, speed: .05, color: '#c8d0ff' }), FX.fog({ y: 940, a: .22, d: .5, color: '#6a7aa8' }), FX.motes({ n: 50, color: '#cfd8ff', size: 2.4, d: .66 })];
 const gnd = (y, c1, c2) => FX.ground({ y, c1, c2, d: .45 });
 
+const crowd = (seed = 1) => Array.from({ length: 5 }, (_, i) => { const dir = (i + seed) % 2 ? 1 : -1; return { c: [CAST.vilT1, CAST.womanT, CAST.vilT3, CAST.dost, CAST.didi][i % 5], x: [[0, dir > 0 ? -300 - i * 260 : 2200 + i * 260], [16, dir > 0 ? 2500 : -600]], y: 905 + (i % 2) * 8, s: .4, d: .4, flip: dir < 0, walk: 1, walkSpeed: 4.6 + i * .5, pose: 'idle', sil: { color: '#1a1424', a: .74 }, blur: 2.2, shadow: false, outline: 0 }; });
 const BUB = (text, x, y, at, extra) => Object.assign({ text, x, y, at }, extra || {});
 
-VIDEO3({
-  title: 'ना कहना सीखिए — पीपल प्लीज़िंग', ending: 3.4, fadeIn: 1.2, capCurrent: true,
+const STORY = {
+  title: 'ना कहना सीखिए — पीपल प्लीज़िंग', ending: 3.4, fadeIn: 1.2, capCurrent: true, outline: 4.5, handheld: 1,
   music: { root: 'D', bpm: 52, seed: 11, level: 1 },
   shots: [
     /* ───────── 1. HOOK: tired and kind ───────── */
@@ -52,7 +53,7 @@ VIDEO3({
       cues: [{ at: 1.6, snd: 'hit', v: .7 }],
       layers: () => [...homeNight({ lamp: [[0, .5]] }), FX.bigWord({ text: 'हाँ', x: 1380, y: 520, size: 300, at: 1.6, color: '#8ae0a0', rot: -.08, spin: .5 }), FX.bubbles({ items: [BUB('हाँ, ठीक है, मैं कर दूंगा', 1060, 250, .5, { kind: 'speech', side: -1, size: 40 })] })],
       cast: [{ c: CAST.aman, x: 760, y: 1080, s: 1.4, pose: 'calm', talk: [[.6, 4]], acts: [[2.4, 'smirk', 1]] }],
-      cam: { keys: [[0, 790, 560, 1.28, 'out'], [4.6, 800, 540, 1.46, 'io']] } },
+      cam: { keys: [[0, 790, 560, 1.28, 'out'], [1.5, 790, 560, 1.3, 'io'], [1.85, 800, 540, 1.46, 'spring'], [4.6, 800, 540, 1.5, 'io']] } },
 
     { line: 'और फिर थोड़ी देर बाद आप अकेले बैठकर खुद पर गुस्सा करते हैं कि मैंने हाँ क्यों कहा?', tone: 'night', mood: 'despair', energy: .4, tr: 'dip',
       cues: [{ at: .3, snd: 'riser', dur: 3, v: .5 }, { at: 4.8, snd: 'hit', v: .5 }],
@@ -67,7 +68,7 @@ VIDEO3({
       cast: [{ c: CAST.aman, x: 960, y: 1000, s: 1.08, pose: 'chest', acts: [[.6, 'calm', 1]], glow: { r: 520, color: '#ffe3a0', a: .22 } }],
       cam: { keys: [[0, 960, 580, 1, 'io'], [4, 960, 540, 1.14, 'io']] } },
 
-    { line: 'क्योंकि आज हम उस एक आदत के बारे में बात करेंगे, जो बाहर से तो आपको बहुत "अच्छा इंसान" दिखाती है,', tone: 'rose', mood: 'wonder', energy: .42, tr: 'wipe',
+    { crowd: 1, line: 'क्योंकि आज हम उस एक आदत के बारे में बात करेंगे, जो बाहर से तो आपको बहुत "अच्छा इंसान" दिखाती है,', tone: 'rose', mood: 'wonder', energy: .42, tr: 'wipe',
       layers: () => [...streetDusk({}), FX.label({ text: 'अच्छा इंसान', x: 1180, y: 330, size: 64, at: 1.4, color: '#ffe9a8', world: true, glow: 30 })],
       cast: [{ c: CAST.dost, x: 1500, y: 960, s: .9, flip: true, pose: 'bless', talk: [[.2, 3]] }, { c: CAST.aunty, x: 1780, y: 955, s: .86, flip: true, pose: 'namaste', d: .58 },
         { c: CAST.aman, x: [[0, 140], [6.8, 1100]], y: 990, s: 1.04, walk: 1, walkSpeed: 5.2, pose: 'calm', glow: { r: 460, color: '#ffe9a8', a: .26 } }],
@@ -81,16 +82,16 @@ VIDEO3({
       cam: { keys: [[0, 960, 560, 1, 'io'], [6.6, 960, 520, 1.18, 'io']] } },
 
     /* ───────── 3. who is the most tired? ───────── */
-    { line: 'कभी आपने सोचा है कि दुनिया में सबसे ज़्यादा दुखी और थके हुए कौन लोग रहते हैं?', tone: 'rose', mood: 'wonder', energy: .4, tr: 'fade',
+    { crowd: 1, line: 'कभी आपने सोचा है कि दुनिया में सबसे ज़्यादा दुखी और थके हुए कौन लोग रहते हैं?', tone: 'rose', mood: 'wonder', energy: .4, tr: 'fade',
       layers: () => [...streetDusk({ lamps: [200, 900, 1600] }), FX.bigWord({ text: '?', x: 1560, y: 520, size: 420, at: 1.2, color: 'rgba(255,233,168,.55)', world: true, glow: 40 })],
       cast: [{ c: CAST.dost, x: [[0, 2100], [8, -300]], y: 950, s: .8, d: .5, flip: true, walk: 1, walkSpeed: 4.4, pose: 'weary' }, { c: CAST.didi, x: [[0, -300], [8, 2100]], y: 960, s: .84, d: .5, walk: 1, walkSpeed: 4.8, pose: 'weary' },
         { c: CAST.boss, x: [[0, 2300], [8, -100]], y: 965, s: .88, d: .52, flip: true, walk: 1, walkSpeed: 3.8, pose: 'weary' }, { c: CAST.aunty, x: [[0, -500], [8, 1900]], y: 975, s: .84, d: .52, walk: 1, walkSpeed: 4.2, pose: 'weary' },
         { c: CAST.aman, x: 960, y: 1010, s: 1.1, pose: 'weary', acts: [[3, 'grief', 1.4]] }],
       cam: { keys: [[0, 960, 560, 1, 'io'], [8, 960, 540, 1.1, 'io']] } },
 
-    { line: 'बुरे लोग नहीं—बल्कि वो अच्छे लोग, जो हर किसी को खुश रखने की कोशिश करते हैं।', tone: 'rose', mood: 'scheme', energy: .45, tr: 'fade',
+    { crowd: 1, line: 'बुरे लोग नहीं—बल्कि वो अच्छे लोग, जो हर किसी को खुश रखने की कोशिश करते हैं।', tone: 'rose', mood: 'scheme', energy: .45, tr: 'fade',
       layers: () => [...streetDusk({ lamps: [400, 1200, 1900] }), FX.hearts({ x: 960, y: 520, n: 12, t0: 1.2, spread: 300, rise: 120 })],
-      cast: [{ c: CAST.dost, x: 560, y: 975, s: 1.0, pose: 'plead', alpha: [[0, 0], [.5, 1]] }, { c: CAST.didi, x: 270, y: 975, s: .96, pose: 'plead', alpha: [[0, 0], [1.2, 1]] }, { c: CAST.boss, x: 1370, y: 985, s: 1.0, flip: true, pose: 'point', alpha: [[0, 0], [1.9, 1]] }, { c: CAST.aunty, x: 1640, y: 985, s: .98, flip: true, pose: 'plead', alpha: [[0, 0], [2.6, 1]] },
+      cast: [{ c: CAST.dost, x: 560, y: 975, s: 1.0, pose: 'plead', pop: 0.2 }, { c: CAST.didi, x: 270, y: 975, s: .96, pose: 'plead', pop: 0.9 }, { c: CAST.boss, x: 1370, y: 985, s: 1.0, flip: true, pose: 'point', pop: 1.6 }, { c: CAST.aunty, x: 1640, y: 985, s: .98, flip: true, pose: 'plead', pop: 2.3 },
         { c: CAST.aman, x: 960, y: 1010, s: 1.08, pose: 'calm', talk: [[1, 5]], glow: { r: 460, color: '#ffe9a8', a: .26 } }],
       cam: { keys: [[0, 960, 580, 1, 'io'], [6.2, 960, 560, 1.12, 'io']] } },
 
@@ -108,7 +109,7 @@ VIDEO3({
 
     { line: 'जो हमेशा सबकी बात माने और किसी का दिल न दुखाए।', tone: 'dawn', mood: 'calm', energy: .3, tr: 'fade',
       layers: () => [...dawnPath({ sunX: 1500 }), FX.hearts({ x: 960, y: 700, n: 10, t0: .8, spread: 500, rise: 140 })],
-      cast: [{ c: CAST.chacha, x: 1380, y: 960, s: .94, flip: true, pose: 'bless', talk: true }, { c: CAST.villager2, x: 520, y: 960, s: .62, pose: 'plead' }, { c: CAST.bachcha, x: 900, y: 985, s: .78, pose: 'bless', acts: [[2, 'namaste', .8]] }],
+      cast: [{ c: CAST.chacha, x: 1380, y: 960, s: .94, flip: true, pose: 'bless', talk: true }, { c: CAST.vilT3, x: 520, y: 960, s: .62, pose: 'plead' }, { c: CAST.bachcha, x: 900, y: 985, s: .78, pose: 'bless', acts: [[2, 'namaste', .8]] }],
       cam: { keys: [[0, 900, 600, 1, 'io'], [4.4, 1000, 580, 1.1, 'io']] } },
 
     { line: 'धीरे-धीरे यह बात हमारे दिमाग में इतनी गहरी बैठ जाती है कि हमें \'ना\' (No) कहने से डर लगने लगता है।', tone: 'indigo', mood: 'dread', energy: .55, tr: 'dip',
@@ -120,7 +121,7 @@ VIDEO3({
     { line: 'हमें लगता है कि अगर मैंने मना कर दिया, तो सामने वाला नाराज़ हो जाएगा, या मुझे स्वार्थी समझेगा।', tone: 'storm', mood: 'dread', energy: .6, tr: 'fade',
       cues: [{ at: 1.2, snd: 'hit', v: .5 }, { at: 3.6, snd: 'hit', v: .5 }],
       layers: () => [...mindSpace({ gc: '#ff4a3a', gy: 460 }), FX.label({ text: 'नाराज़', x: 440, y: 230, size: 64, at: 1, color: '#ff8a7a', world: true, glow: 26 }), FX.label({ text: 'स्वार्थी', x: 1480, y: 230, size: 64, at: 3.4, color: '#ff8a7a', world: true, glow: 26 })],
-      cast: [{ c: CAST.dost, x: 440, y: 990, s: .94, pose: 'rage', sil: { color: '#3a0a10', a: .78 }, d: .5, alpha: [[0, 0], [1, 1]] }, { c: CAST.aunty, x: 1480, y: 990, s: .94, flip: true, pose: 'point', sil: { color: '#3a0a10', a: .78 }, d: .5, alpha: [[0, 0], [3.4, 1]] },
+      cast: [{ c: CAST.dost, x: 440, y: 990, s: .94, pose: 'rage', sil: { color: '#3a0a10', a: .78 }, d: .5, pop: 0.7 }, { c: CAST.aunty, x: 1480, y: 990, s: .94, flip: true, pose: 'point', sil: { color: '#3a0a10', a: .78 }, d: .5, pop: 3.1 },
         { c: CAST.aman, x: 960, y: 1020, s: 1.1, pose: 'cower', acts: [[2.5, 'plead', 1], [5, 'cower', 1]] }],
       cam: { keys: [[0, 960, 560, 1, 'io'], [8, 960, 540, 1.1, 'io']], shake: 1.2 } },
 
@@ -131,7 +132,7 @@ VIDEO3({
       cast: [{ c: CAST.aman, x: 960, y: 1020, s: 1.1, pose: 'think', glow: { r: 480, color: '#cfd8ff', a: .2 } }],
       cam: { keys: [[0, 960, 600, 1, 'io'], [3.6, 960, 500, 1.2, 'io']] } },
 
-    { line: 'जब आप हर किसी को \'हाँ\' कहते हैं, तो असल में आप किसको \'ना\' कह रहे होते हैं?', tone: 'rose', mood: 'scheme', energy: .45, tr: 'fade',
+    { crowd: 1, line: 'जब आप हर किसी को \'हाँ\' कहते हैं, तो असल में आप किसको \'ना\' कह रहे होते हैं?', tone: 'rose', mood: 'scheme', energy: .45, tr: 'fade',
       cues: [{ at: 5.6, snd: 'sting', v: .6 }],
       layers: () => [...streetDusk({ lamps: [300, 1100, 1800] }), FX.bubbles({ items: [BUB('हाँ!', 520, 330, .8, { kind: 'speech', col: '#d8f4dc', side: 1 }), BUB('हाँ!', 320, 500, 1.6, { kind: 'speech', col: '#d8f4dc', side: 1 }), BUB('हाँ!', 1400, 330, 2.4, { kind: 'speech', col: '#d8f4dc', side: -1 }), BUB('हाँ!', 1620, 500, 3.2, { kind: 'speech', col: '#d8f4dc', side: -1 })] }), FX.bigWord({ text: '?', x: 960, y: 340, size: 300, at: 5.2, color: '#ff8a7a' })],
       cast: [{ c: CAST.dost, x: 560, y: 985, s: .98, pose: 'listen' }, { c: CAST.didi, x: 290, y: 985, s: .94, pose: 'listen' }, { c: CAST.boss, x: 1370, y: 990, s: 1.0, flip: true, pose: 'crossed' }, { c: CAST.aunty, x: 1640, y: 990, s: .96, flip: true, pose: 'listen' },
@@ -142,7 +143,7 @@ VIDEO3({
       cues: [{ at: 1.1, snd: 'hit', v: .9 }],
       layers: () => [...homeNight({ lamp: [[0, .2]], wall0: '#080b14', wall1: '#161c2a' }), FX.bigWord({ text: 'ना', x: 960, y: 640, size: 380, at: 1.1, color: '#ff5a48', rot: -.08, spin: .6, world: true })],
       cast: [{ c: CAST.aman, x: 560, y: 1000, s: 1.0, pose: 'plead', sil: { color: '#0a1020', a: .88 }, alpha: .85, d: .5 }, { c: CAST.aman, x: 1340, y: 1010, s: 1.08, flip: true, pose: 'stern', acts: [[1, 'proud', .6]] }],
-      cam: { keys: [[0, 960, 580, 1.05, 'out'], [3.6, 960, 560, 1.0, 'io']] } },
+      cam: { keys: [[0, 960, 580, 1.05, 'out'], [1.0, 960, 580, 1.0, 'io'], [1.2, 960, 560, 1.14, 'snap'], [3.6, 960, 560, 1.02, 'io']] } },
 
     { line: 'आप अपनी नींद को, अपनी सेहत को, अपने सपनों को और अपनी मानसिक शांति को \'ना\' कह रहे होते हैं।', tone: 'indigo', mood: 'despair', energy: .6, tr: 'dip',
       cues: [{ at: 1.5, snd: 'hit', v: .5 }, { at: 3.1, snd: 'hit', v: .5 }, { at: 4.7, snd: 'hit', v: .5 }, { at: 6.3, snd: 'gong', v: .8 }],
@@ -165,8 +166,8 @@ VIDEO3({
     { line: 'आप रास्ते में चलते जा रहे हैं, और जो भी मिलता है, आपसे थोड़ा पानी मांगता है।', tone: 'dawn', mood: 'scheme', energy: .4, tr: 'fade',
       layers: () => [...dawnPath({ sunX: 1560 })],
       cast: [{ c: CAST.aman, x: [[0, 260], [7.4, 1000]], y: 1010, s: 1.06, walk: 1, walkSpeed: 5, pose: 'hold', props: { R: 'glassF' } },
-        { c: CAST.woman2, x: 1300, y: 985, s: .92, flip: true, pose: 'plead', props: { R: 'glassE' }, alpha: [[0, 0], [1.2, 0], [1.8, 1]], d: .56 }, { c: CAST.villager2, x: 1520, y: 985, s: .9, flip: true, pose: 'plead', props: { R: 'glassE' }, alpha: [[0, 0], [2.8, 0], [3.4, 1]], d: .56 },
-        { c: CAST.elder1, x: 1720, y: 985, s: .88, flip: true, pose: 'plead', props: { R: 'glassE' }, alpha: [[0, 0], [4.4, 0], [5, 1]], d: .56 }, { c: CAST.dost, x: 1860, y: 985, s: .9, flip: true, pose: 'plead', props: { R: 'glassE' }, alpha: [[0, 0], [5.8, 0], [6.4, 1]], d: .56 }],
+        { c: CAST.womanT, x: 1300, y: 985, s: .92, flip: true, pose: 'plead', props: { R: 'glassE' }, pop: 1.4, d: .56 }, { c: CAST.vilT3, x: 1520, y: 985, s: .9, flip: true, pose: 'plead', props: { R: 'glassE' }, pop: 3.0, d: .56 },
+        { c: CAST.elderT, x: 1720, y: 985, s: .88, flip: true, pose: 'plead', props: { R: 'glassE' }, pop: 4.6, d: .56 }, { c: CAST.dost, x: 1860, y: 985, s: .9, flip: true, pose: 'plead', props: { R: 'glassE' }, pop: 6.0, d: .56 }],
       cam: { keys: [[0, 700, 580, 1, 'io'], [7.8, 1150, 580, 1.05, 'io']] } },
 
     { line: 'आप सबको खुश रखने के लिए थोड़ा-थोड़ा पानी सबके गिलास में डालते जाते हैं।', tone: 'dawn', mood: 'scheme', energy: .45, tr: 'fade',
@@ -194,11 +195,11 @@ VIDEO3({
     { line: 'और जिन लोगों का गिलास आपने भरा था, वे अपने रास्ते आगे बढ़ चुके होते हैं।', tone: 'amber', mood: 'despair', energy: .55, tr: 'fade',
       layers: () => [...drySet({}), FX.path({ y0: 790, y1: 1250, wTop: 120, wBot: 1500, cx: 1300, c0: '#c8a878', c1: '#7a5a3a', d: .44 })],
       cast: [{ c: CAST.aman, x: 520, y: 1020, s: 1.12, pose: 'grief', props: { R: 'glassE' }, acts: [[3, 'weary', 1]] },
-        { c: CAST.woman2, x: [[0, 900], [9, 1900]], y: 900, s: .6, d: .46, walk: 1, walkSpeed: 3.4, pose: 'proud', props: { R: 'glassF' } }, { c: CAST.villager2, x: [[0, 1050], [9, 2050]], y: 905, s: .58, d: .46, walk: 1, walkSpeed: 3.8, pose: 'proud', props: { R: 'glassF' } },
-        { c: CAST.elder1, x: [[0, 1200], [9, 2250]], y: 900, s: .56, d: .46, walk: 1, walkSpeed: 3.2, pose: 'proud', props: { R: 'glassF' } }, { c: CAST.dost, x: [[0, 1360], [9, 2400]], y: 905, s: .58, d: .46, walk: 1, walkSpeed: 3.6, pose: 'proud', props: { R: 'glassF' } }],
+        { c: CAST.womanT, x: [[0, 900], [9, 1900]], y: 900, s: .6, d: .46, walk: 1, walkSpeed: 3.4, pose: 'proud', props: { R: 'glassF' } }, { c: CAST.vilT3, x: [[0, 1050], [9, 2050]], y: 905, s: .58, d: .46, walk: 1, walkSpeed: 3.8, pose: 'proud', props: { R: 'glassF' } },
+        { c: CAST.elderT, x: [[0, 1200], [9, 2250]], y: 900, s: .56, d: .46, walk: 1, walkSpeed: 3.2, pose: 'proud', props: { R: 'glassF' } }, { c: CAST.dost, x: [[0, 1360], [9, 2400]], y: 905, s: .58, d: .46, walk: 1, walkSpeed: 3.6, pose: 'proud', props: { R: 'glassF' } }],
       cam: { keys: [[0, 900, 600, 1, 'io'], [9, 1100, 600, 1.0, 'io']] } },
 
-    { line: 'यही हमारी ज़िंदगी में हो रहा है। हम खाली गिलास लेकर दूसरों की प्यास बुझाने की कोशिश कर रहे हैं।', tone: 'rose', mood: 'despair', energy: .5, tr: 'fade',
+    { crowd: 1, line: 'यही हमारी ज़िंदगी में हो रहा है। हम खाली गिलास लेकर दूसरों की प्यास बुझाने की कोशिश कर रहे हैं।', tone: 'rose', mood: 'despair', energy: .5, tr: 'fade',
       layers: () => [...streetDusk({ lamps: [300, 1100, 1800] }), FX.glasses({ list: [{ x: 1560, y: 1050, s: 1.2, level: [[0, 0]], shadow: false }], d: .8 })],
       cast: [{ c: CAST.dost, x: [[0, 2100], [10, -200]], y: 950, s: .8, d: .5, flip: true, walk: 1, walkSpeed: 4, pose: 'crossed' }, { c: CAST.didi, x: [[0, -300], [10, 2100]], y: 960, s: .84, d: .5, walk: 1, walkSpeed: 4.4, pose: 'crossed' },
         { c: CAST.aman, x: 820, y: 1010, s: 1.1, pose: 'plead', props: { R: 'glassE' }, acts: [[5, 'grief', 1.4]] }],
@@ -222,21 +223,21 @@ VIDEO3({
       cast: [{ c: CAST.aman, x: 560, y: 1000, s: 1.06, pose: 'bow', props: { R: 'files' }, acts: [[2.4, 'weary', 1]] }, { c: CAST.boss, x: 1400, y: 990, s: 1.04, flip: true, pose: 'point', hdx: .8 }],
       cam: { keys: [[0, 960, 580, 1, 'io'], [6.4, 960, 560, 1.08, 'io']] } },
 
-    { line: 'जिस दिन आप सौ बार \'हाँ\' कहने के बाद एक बार भी \'ना\' कह देंगे,', tone: 'rose', mood: 'scheme', energy: .55, tr: 'fade',
+    { crowd: 1, line: 'जिस दिन आप सौ बार \'हाँ\' कहने के बाद एक बार भी \'ना\' कह देंगे,', tone: 'rose', mood: 'scheme', energy: .55, tr: 'fade',
       cues: [{ at: 5.4, snd: 'hit', v: .7 }],
       layers: () => [...streetDusk({ lamps: [300, 1100, 1800] }), L(.95, (g, t) => { const n = Math.floor(clamp(t / 4.6) * 100); TXT(g, 'हाँ × ' + NUMD(Math.max(1, n)), 340, 150, 96, '#8ae0a0', { glow: 20 }); }, { screen: true }), FX.bubbles({ items: [BUB('ना', 1110, 300, 5.2, { kind: 'speech', side: -1, size: 60, w: 160 })] })],
       cast: [{ c: CAST.dost, x: 560, y: 985, s: .98, pose: 'bless' }, { c: CAST.didi, x: 290, y: 985, s: .94, pose: 'bless' }, { c: CAST.boss, x: 1400, y: 990, s: 1.0, flip: true, pose: 'bless' }, { c: CAST.aunty, x: 1660, y: 990, s: .96, flip: true, pose: 'bless' },
         { c: CAST.aman, x: 960, y: 1015, s: 1.08, pose: 'calm', talk: [[5, 6.2]], acts: [[5, 'hold', .5]] }],
       cam: { keys: [[0, 960, 580, 1, 'io'], [6.6, 960, 560, 1.08, 'io']] } },
 
-    { line: 'लोग आपके पिछले सारे एहसान भूलकर आपको बुरा बना देंगे।', tone: 'storm', mood: 'dread', energy: .72, tr: 'flash', grade: { color: '#ff2a1a', a: .16 },
+    { crowd: 1, line: 'लोग आपके पिछले सारे एहसान भूलकर आपको बुरा बना देंगे।', tone: 'storm', mood: 'dread', energy: .72, tr: 'flash', grade: { color: '#ff2a1a', a: .16 },
       cues: [{ at: .1, snd: 'boom', v: .8 }, { at: 2.2, snd: 'hit', v: .6 }],
       layers: () => [...streetDusk({ lamps: [300, 1100, 1800] }), FX.bubbles({ items: [BUB('स्वार्थी!', 480, 260, .6, { kind: 'speech', col: '#ffd0c8', side: 1, size: 44 }), BUB('तुम बदल गए हो!', 1400, 250, 1.4, { kind: 'speech', col: '#ffd0c8', side: -1, size: 44 }), BUB('बुरा इंसान!', 1640, 400, 2.4, { kind: 'speech', col: '#ffd0c8', side: -1, size: 44 })] })],
       cast: [{ c: CAST.dost, x: 560, y: 985, s: .98, pose: 'rage', talk: true }, { c: CAST.didi, x: 290, y: 985, s: .94, pose: 'point' }, { c: CAST.boss, x: 1400, y: 990, s: 1.0, flip: true, pose: 'rage', talk: true }, { c: CAST.aunty, x: 1660, y: 990, s: .96, flip: true, pose: 'point' },
         { c: CAST.aman, x: 960, y: 1015, s: 1.08, pose: 'cower', acts: [[3, 'grief', 1.2]] }],
       cam: { keys: [[0, 960, 580, 1.08, 'out'], [5.4, 960, 580, 1.0, 'io']], shake: 2 } },
 
-    { line: 'इतना ही नहीं, जब आप बिना मन के किसी के लिए कुछ करते हैं, तो आपके अंदर एक अनकहा गुस्सा जमा होने लगता है।', tone: 'rose', mood: 'dread', energy: .6, tr: 'dip',
+    { crowd: 1, line: 'इतना ही नहीं, जब आप बिना मन के किसी के लिए कुछ करते हैं, तो आपके अंदर एक अनकहा गुस्सा जमा होने लगता है।', tone: 'rose', mood: 'dread', energy: .6, tr: 'dip',
       cues: [{ at: .3, snd: 'riser', dur: 6, v: .6 }],
       layers: () => [...streetDusk({ lamps: [500, 1300, 1900] }), FX.anger({ x: 960, y: 590, r: 140, level: [[0, 0], [1, .12], [8, 1]], d: .7 })],
       cast: [{ c: CAST.dost, x: 420, y: 985, s: .98, pose: 'point', talk: true }, { c: CAST.aman, x: 960, y: 1015, s: 1.1, pose: 'calm', props: { R: 'files' }, acts: [[.4, 'hold', .8]] }],
@@ -293,13 +294,13 @@ VIDEO3({
     { line: 'जब कोई तुम्हारी तरफ अपनी उम्मीदों का बोझ बढ़ाए, और तुम उसे न उठाओ, तो वह बोझ उसी के पास रह जाता है।', tone: 'dawn', mood: 'reveal', energy: .55, tr: 'fade',
       cues: [{ at: 5, snd: 'hit', v: .6 }],
       layers: () => [...zenSet({ stones: [{ x: 960, r: 50 }] })],
-      cast: [{ c: CAST.villager4, x: 560, y: 990, s: 1.0, pose: 'plead', props: { R: 'stone' }, acts: [[.5, 'hold', .8], [5.2, 'cower', 1.4]] }, { c: CAST.zenShishya, x: 1340, y: 990, s: 1.0, flip: true, pose: 'calm', acts: [[2.2, 'point', .8], [5.4, 'calm', 1]] }, { c: CAST.zenGuru, x: 960, y: 940, s: .72, d: .5, pose: 'bless' }],
+      cast: [{ c: CAST.vilT1, x: 560, y: 990, s: 1.0, pose: 'plead', props: { R: 'stone' }, acts: [[.5, 'hold', .8], [5.2, 'cower', 1.4]] }, { c: CAST.zenShishya, x: 1340, y: 990, s: 1.0, flip: true, pose: 'calm', acts: [[2.2, 'point', .8], [5.4, 'calm', 1]] }, { c: CAST.zenGuru, x: 960, y: 940, s: .72, d: .5, pose: 'bless' }],
       cam: { keys: [[0, 960, 600, 1, 'io'], [8.2, 900, 620, 1.18, 'io']] } },
 
     { line: 'तुम बुरे नहीं बनते, तुम बस अपनी सीमा तय करते हो।', tone: 'divine', mood: 'hope', energy: .6, tr: 'fade',
       cues: [{ at: 1.2, snd: 'chime', v: .8 }],
       layers: () => [...zenSet({ stones: [{ x: 1700, r: 60 }] }), L(.5, (g, t) => { const k = EASE.out(clamp((t - .8) / 1.8)); if (k <= 0) return; g.save(); g.lineCap = 'round'; g.globalCompositeOperation = 'lighter'; g.strokeStyle = rgba('#ffd890', .5); g.lineWidth = 34; g.beginPath(); g.moveTo(960, 780); g.lineTo(960, 780 + 340 * k); g.stroke(); g.globalCompositeOperation = 'source-over'; g.strokeStyle = '#fff0c0'; g.lineWidth = 8; g.beginPath(); g.moveTo(960, 780); g.lineTo(960, 780 + 340 * k); g.stroke(); g.restore(); }), FX.label({ text: 'सीमा', x: 960, y: 420, size: 90, at: 2, color: '#ffe9a8', box: false, glow: 30, world: true })],
-      cast: [{ c: CAST.zenShishya, x: 640, y: 1000, s: 1.02, pose: 'calm', glow: { r: 380, color: '#ffe9a8', a: .18 } }, { c: CAST.zenGuru, x: 330, y: 960, s: .9, pose: 'bless', d: .55 }, { c: CAST.villager4, x: 1300, y: 1000, s: 1.0, flip: true, pose: 'plead' }, { c: CAST.villager5, x: 1560, y: 970, s: .92, flip: true, pose: 'plead', d: .56 }],
+      cast: [{ c: CAST.zenShishya, x: 640, y: 1000, s: 1.02, pose: 'calm', glow: { r: 380, color: '#ffe9a8', a: .18 } }, { c: CAST.zenGuru, x: 330, y: 960, s: .9, pose: 'bless', d: .55 }, { c: CAST.vilT1, x: 1300, y: 1000, s: 1.0, flip: true, pose: 'plead' }, { c: CAST.vilT2, x: 1560, y: 970, s: .92, flip: true, pose: 'plead', d: .56 }],
       cam: { keys: [[0, 960, 620, 1, 'io'], [5, 960, 640, 1.15, 'io']] } },
 
     /* ───────── 9. 'No' is not a crime ───────── */
@@ -328,18 +329,18 @@ VIDEO3({
       cam: { keys: [[0, 960, 540, 1.06, 'out'], [4.4, 960, 540, 1, 'io']] } },
 
     /* ───────── 11. rule one ───────── */
-    { line: 'पहला नियम—तुरंत जवाब न दें।', tone: 'rose', mood: 'reveal', energy: .5, tr: 'wipe',
+    { crowd: 1, line: 'पहला नियम—तुरंत जवाब न दें।', tone: 'rose', mood: 'reveal', energy: .5, tr: 'wipe',
       cues: [{ at: .2, snd: 'chime', v: .7 }],
       layers: () => [...streetDusk({ lamps: [200, 1000, 1700] }), FX.ruleCard({ n: '१', title: 'तुरंत जवाब न दें', sub: 'पहला नियम', at: .2 }), FX.bubbles({ items: [BUB('भाई, ये कर दोगे?', 520, 330, .6, { kind: 'speech', side: 1, size: 40 })] }), L(.9, (g, t) => { const k = EASE.back(clamp((t - 1.4) / .5)); if (k <= 0) return; g.save(); g.translate(1230, 300); g.scale(k, k); g.fillStyle = '#ffe9a8'; g.shadowColor = '#ffd890'; g.shadowBlur = 26; g.beginPath(); g.roundRect(-46, -56, 32, 112, 8); g.fill(); g.beginPath(); g.roundRect(14, -56, 32, 112, 8); g.fill(); g.restore(); })],
       cast: [{ c: CAST.dost, x: 440, y: 990, s: 1.0, pose: 'plead', talk: [[.4, 2.4]] }, { c: CAST.aman, x: 1230, y: 1010, s: 1.06, flip: true, pose: 'calm', acts: [[1.2, 'point', .7]] }],
       cam: { keys: [[0, 860, 580, 1, 'io'], [4.2, 900, 560, 1.1, 'io']] } },
 
-    { line: 'जब भी कोई आपसे कोई काम कहे, उसी सेकंड \'हाँ\' या \'ना\' मत बोलिए।', tone: 'rose', mood: 'scheme', energy: .45, tr: 'fade',
+    { crowd: 1, line: 'जब भी कोई आपसे कोई काम कहे, उसी सेकंड \'हाँ\' या \'ना\' मत बोलिए।', tone: 'rose', mood: 'scheme', energy: .45, tr: 'fade',
       layers: () => [...streetDusk({ lamps: [200, 1000, 1700] }), FX.bubbles({ items: [BUB('भाई, एक काम है...', 520, 330, .4, { kind: 'speech', side: 1, size: 40 }), BUB('हाँ', 1170, 240, 2, { kind: 'speech', col: '#d8f4dc', side: -1, size: 52, w: 150, strike: 3.4 }), BUB('ना', 1400, 340, 3, { kind: 'speech', col: '#ffd8d0', side: -1, size: 52, w: 150, strike: 4.4 })] })],
       cast: [{ c: CAST.dost, x: 440, y: 990, s: 1.0, pose: 'plead', talk: [[.4, 2]] }, { c: CAST.aman, x: 1230, y: 1010, s: 1.06, flip: true, pose: 'listen', acts: [[3.6, 'chest', 1]] }],
       cam: { keys: [[0, 860, 580, 1, 'io'], [6, 960, 560, 1.1, 'io']] } },
 
-    { line: 'बस इतना कहिए—"मैं थोड़ा देखकर या अपना शेड्यूल चेक करके आपको बताता हूँ।"', tone: 'rose', mood: 'hope', energy: .45, tr: 'fade',
+    { crowd: 1, line: 'बस इतना कहिए—"मैं थोड़ा देखकर या अपना शेड्यूल चेक करके आपको बताता हूँ।"', tone: 'rose', mood: 'hope', energy: .45, tr: 'fade',
       cues: [{ at: 3, snd: 'chime', v: .6 }],
       layers: () => [...streetDusk({ lamps: [200, 1000, 1700] }), FX.bubbles({ items: [BUB('मैं थोड़ा देखकर या अपना शेड्यूल', 1180, 250, .8, { kind: 'speech', side: -1, size: 40 }), BUB('चेक करके आपको बताता हूँ', 1200, 360, 2.2, { kind: 'speech', side: -1, size: 40 })] })],
       cast: [{ c: CAST.dost, x: 440, y: 990, s: 1.0, pose: 'listen', acts: [[3.6, 'bless', 1]] }, { c: CAST.aman, x: 1230, y: 1010, s: 1.06, flip: true, pose: 'hold', props: { R: 'phone' }, talk: [[.8, 5]] }],
@@ -364,7 +365,7 @@ VIDEO3({
       cast: [{ c: CAST.aman, x: 960, y: 1015, s: 1.1, pose: 'cower', acts: [[5.2, 'calm', 1.2]] }],
       cam: { keys: [[0, 960, 580, 1, 'io'], [8, 960, 560, 1.1, 'io']] } },
 
-    { line: 'शांत और विनम्र आवाज़ में सीधा जवाब दीजिए—जैसे, "अभी मेरे पास समय नहीं है, लेकिन अगली बार ज़रूर कोशिश करूंगा"', tone: 'rose', mood: 'hope', energy: .5, tr: 'glow',
+    { crowd: 1, line: 'शांत और विनम्र आवाज़ में सीधा जवाब दीजिए—जैसे, "अभी मेरे पास समय नहीं है, लेकिन अगली बार ज़रूर कोशिश करूंगा"', tone: 'rose', mood: 'hope', energy: .5, tr: 'glow',
       cues: [{ at: .3, snd: 'bell', n: 5, v: .6 }],
       layers: () => [...streetDusk({ lamps: [200, 1000, 1700] }), FX.mandala({ x: 1260, y: 520, r: 380, d: .5, a: .22, speed: .06, color: '#ffe9a8' }), FX.bubbles({ items: [BUB('अभी मेरे पास समय नहीं है,', 1180, 240, .8, { kind: 'speech', side: -1, size: 40 }), BUB('लेकिन अगली बार ज़रूर कोशिश करूंगा', 1200, 350, 2.8, { kind: 'speech', side: -1, size: 40 })] })],
       cast: [{ c: CAST.dost, x: 440, y: 990, s: 1.0, pose: 'listen', acts: [[5, 'namaste', 1]] }, { c: CAST.aman, x: 1260, y: 1010, s: 1.06, flip: true, pose: 'chest', talk: [[.8, 6]], glow: { r: 440, color: '#ffe9a8', a: .22 } }],
@@ -388,7 +389,7 @@ VIDEO3({
       cast: [{ c: CAST.dost, x: 480, y: 1000, s: .8, pose: 'crossed', d: .55 }, { c: CAST.aman, x: 1400, y: 1030, s: 1.0, flip: true, pose: 'grief' }],
       cam: { keys: [[0, 960, 560, 1, 'io'], [8, 960, 560, 1.06, 'io']] } },
 
-    { line: 'अगर आपके \'ना\' कहने से कोई पांच मिनट के लिए नाराज़ हो भी जाता है, तो होने दीजिए।', tone: 'rose', mood: 'calm', energy: .4, tr: 'fade',
+    { crowd: 1, line: 'अगर आपके \'ना\' कहने से कोई पांच मिनट के लिए नाराज़ हो भी जाता है, तो होने दीजिए।', tone: 'rose', mood: 'calm', energy: .4, tr: 'fade',
       cues: [{ at: 4.6, snd: 'chime', v: .7 }],
       layers: () => [...streetDusk({ lamps: [200, 1000, 1700] }), FX.anger({ x: 560, y: 330, r: 90, level: [[0, .9], [4.6, 0]], always: true, d: .7 }), FX.countdown({ x: 1560, y: 400, r: 120, t0: .2, from: 5, per: .9, color: '#8ae0a0' }), FX.label({ text: 'मिनट', x: 1560, y: 600, size: 44, at: .4, color: '#cfe8d0', box: false, world: true })],
       cast: [{ c: CAST.dost, x: 560, y: 990, s: 1.0, pose: 'crossed', hdx: .9, acts: [[4.4, 'calm', 1.2]] }, { c: CAST.aman, x: 1100, y: 1010, s: 1.06, flip: true, pose: 'calm' }],
@@ -422,7 +423,7 @@ VIDEO3({
     { line: 'जिस दिन आप अपनी सीमाएं तय करना सीख जाएंगे, उसी दिन से असली लोग आपकी असली कद्र करना शुरू करेंगे।', tone: 'sunrise', mood: 'triumph', energy: .88, tr: 'flash',
       cues: [{ at: .2, snd: 'gong', v: .9 }, { at: 3.4, snd: 'chime', v: .8 }],
       layers: () => [...dawnPath({ sunX: 960 }), L(.44, (g, t) => { const k = EASE.out(clamp(t / 1.6)); g.save(); g.translate(960, 1010); g.scale(1, .22); g.globalCompositeOperation = 'lighter'; g.strokeStyle = rgba('#ffd890', .6 * k); g.lineWidth = 30; g.beginPath(); g.arc(0, 0, 330 * k, 0, TAU); g.stroke(); g.globalCompositeOperation = 'source-over'; g.strokeStyle = '#fff0c0'; g.lineWidth = 8; g.beginPath(); g.arc(0, 0, 330 * k, 0, TAU); g.stroke(); g.restore(); }), FX.petals({ n: 30, d: .72, vx: 80, vy: 30 }), FX.hearts({ x: 960, y: 700, n: 14, t0: 2.4, spread: 700, rise: 150 })],
-      cast: [{ c: CAST.didi, x: 330, y: 995, s: 1.0, pose: 'namaste', alpha: [[0, 0], [2, 1]] }, { c: CAST.dost, x: 1560, y: 995, s: 1.02, flip: true, pose: 'namaste', alpha: [[0, 0], [2.6, 1]] }, { c: CAST.boss, x: 150, y: 960, s: .84, d: .5, pose: 'namaste', alpha: [[0, 0], [3.2, 1]] }, { c: CAST.chacha, x: 1760, y: 960, s: .84, d: .5, flip: true, pose: 'bless', alpha: [[0, 0], [3.8, 1]] },
+      cast: [{ c: CAST.didi, x: 330, y: 995, s: 1.0, pose: 'namaste', pop: 1.7 }, { c: CAST.dost, x: 1560, y: 995, s: 1.02, flip: true, pose: 'namaste', pop: 2.3 }, { c: CAST.boss, x: 150, y: 960, s: .84, d: .5, pose: 'namaste', pop: 2.9 }, { c: CAST.chacha, x: 1760, y: 960, s: .84, d: .5, flip: true, pose: 'bless', pop: 3.5 },
         { c: CAST.aman, x: 960, y: 1020, s: 1.1, pose: 'calm', acts: [[1, 'proud', 1.4]], glow: { r: 560, color: '#ffe3a0', a: .35 } }],
       cam: { keys: [[0, 960, 600, 1.1, 'out'], [9, 960, 580, 1.0, 'io']] } },
 
@@ -450,4 +451,6 @@ VIDEO3({
       cast: [{ c: CAST.aman, x: 960, y: 1030, s: 1.0, pose: 'namaste', glow: { r: 520, color: '#ffe3a0', a: .3 } }],
       cam: { keys: [[0, 960, 620, 1.2, 'out'], [6, 960, 540, 1, 'io']] } },
   ]
-});
+};
+STORY.shots.forEach((sh, i) => { if (sh.crowd) sh.cast = [...crowd(i), ...(sh.cast || [])]; });
+VIDEO3(STORY);
