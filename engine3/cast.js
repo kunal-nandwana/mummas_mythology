@@ -535,3 +535,20 @@ CAST.sariW1 = WHITE(140, { d: '#8a5f4a', b: '#b5866c', l: '#dcb298' });
 CAST.sariW2 = WHITE(141, { d: '#7a5240', b: '#a67a62', l: '#cfa488' });
 CAST.sariW3 = WHITE(142, { d: '#6a4634', b: '#94684e', l: '#bf9278' });
 CAST.sariW4 = WHITE(143, { d: '#8a6048', b: '#b88a6c', l: '#e0b89c' });
+
+/* =====================================================================
+   Everyday India pack (Dec 2026, people-pleasing-long-form): a modern kind man, his friend, boss, colleague,
+   neighbour, a child, the Zen master and the Zen student. Plain clothes, no jewellery.
+   ===================================================================== */
+const KURTA = (c, trim) => ({ top: { color: c, trim: trim || shade(c, -.35), neckline: true, len: -190 }, sleeve: c });
+const TROUSER = (c) => ({ dhoti: c, belt: shade(c, -.4), pouch: null, trim: shade(c, -.3), trouser: true });
+CAST.aman = man(deepMerge({ seed: 201, sw: 86, rim: '#ffe2bc', skin: { d: '#6a4a3a', b: '#8d6650', l: '#b58c72' }, cloth: TROUSER('#2f3644'), head: { crop: '#15110e', browW: 4.6, jaw: 22, fw: 39 }, crown: { type: 'none' } }, KURTA('#5f86a8', '#34506a')));
+CAST.dost = man(deepMerge({ seed: 202, sw: 92, waist: 60, rim: '#ffe2bc', skin: { d: '#7a5a46', b: '#a47c62', l: '#cfa688' }, cloth: TROUSER('#6a5a44'), head: { crop: '#1a130e', moustache: 'small', hairCol: '#1a130e', browW: 5 }, crown: { type: 'none' } }, KURTA('#d98a3a', '#8a4e1c')));
+CAST.boss = man(deepMerge({ seed: 203, sw: 106, waist: 80, rim: '#ffe2bc', skin: { d: '#7a5238', b: '#a47450', l: '#cfa07a' }, cloth: TROUSER('#1f2430'), head: { crop: '#2a2420', moustache: 'big', hairCol: '#2a2420', browW: 6.5, jaw: 26, fw: 44, tilak: 'tri' }, crown: { type: 'none' }, necklace: true, pendant: '#d8b45c', beads: '#d8b45c' }, KURTA('#e8e0cf', '#8a7a56')));
+CAST.didi = woman({ seed: 204, skin: { d: '#8a5f4a', b: '#b5866c', l: '#dcb298' }, skirt: { w: 138, color: '#25605e', trim: '#d8b45c', stripes: 'rgba(255,255,255,.08)' }, top: { color: '#2f8a82', trim: '#d8b45c', neckline: true }, drape: { color: '#e8c05a', trim: '#d8b45c', w: 50, side: 1, hem: -120 }, hair: { color: '#15100d', len: 230 }, necklace: false, armlet: false, head: { lip: '#8a2a30' } });
+CAST.aunty = woman({ seed: 205, skin: { d: '#7a5240', b: '#a67a62', l: '#cfa488' }, skirt: { w: 152, color: '#9a3a52', trim: '#e0b060', stripes: 'rgba(240,200,120,.16)' }, top: { color: '#7a2a3e', trim: '#e0b060', neckline: true }, drape: null, crown: { type: 'veil', color: '#c25a72', trim: '#e0b060' }, hair: null, necklace: true, armlet: '#e0b060', head: { lip: '#7a2a30' } });
+CAST.bachcha = man(deepMerge({ seed: 206, sw: 74, waist: 50, skin: { d: '#7a5a46', b: '#a47c62', l: '#cfa688' }, cloth: TROUSER('#3a5a7a'), head: { crop: '#15110e', browW: 4, jaw: 18, fw: 38, iris: '#1c1612' }, crown: { type: 'none' } }, KURTA('#e0c040', '#8a7a20')));
+CAST.chacha = man(deepMerge({ seed: 207, sw: 80, waist: 58, skin: { d: '#6a4a3a', b: '#8d6650', l: '#b58c72' }, cloth: TROUSER('#d8d0b8'), head: { moustache: 'big', hairCol: '#e8e4da', brow: '#d8d4ca', crop: '#e8e4da', browW: 5.4 }, crown: { type: 'none' } }, KURTA('#e8e0c8', '#8a7a56')));
+/* Zen master: bald, white goatee and brows, ochre robe */
+CAST.zenGuru = man(deepMerge({ seed: 210, sw: 82, waist: 56, rim: '#ffe9c0', skin: { d: '#7a5a46', b: '#a47c62', l: '#cfa688' }, cloth: { dhoti: '#8a4a22', belt: '#5a2e14', pouch: null, trim: '#5a2e14', long: true, fold: '#6a3a1a' }, head: { beard: 'goatee', beardCol: '#f0ede4', brow: '#e8e4da', browW: 6.2, crop: null, hairCol: '#f0ede4', jaw: 20, fw: 38, iris: '#1c1612' }, crown: { type: 'none' }, necklace: true, beads: '#5a3a1a', pendant: '#5a3a1a' }, { top: { color: '#c9741c', trim: '#7a3a10', neckline: true, len: -150 }, sleeve: '#c9741c' }));
+CAST.zenShishya = man(deepMerge({ seed: 211, sw: 84, skin: { d: '#6a4a3a', b: '#8d6650', l: '#b58c72' }, cloth: TROUSER('#4a4a42'), head: { crop: '#15110e', stubble: true, browW: 4.6 }, crown: { type: 'none' } }, KURTA('#7a8a6a', '#4a5a3a')));
