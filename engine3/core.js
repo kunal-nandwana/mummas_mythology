@@ -42,7 +42,8 @@ function evalCam(shot, t) {
   let [fx, fy, Z] = Array.isArray(k) ? k : [W / 2, H / 2, 1];
   const sh = c.shake ? c.shake * (shot._shakeEnv ? shot._shakeEnv(t) : 1) : 0;
   if (sh) { fx += Math.sin(t * 47.3) * sh + Math.sin(t * 91.7) * sh * .5; fy += Math.cos(t * 53.1) * sh + Math.cos(t * 83.3) * sh * .5; }
-  const roll = c.roll ? (Array.isArray(c.roll) ? keyAt(c.roll, t, 0) : c.roll) : 0;
+  let roll = c.roll ? (Array.isArray(c.roll) ? keyAt(c.roll, t, 0) : c.roll) : 0;
+  if (typeof CFG !== 'undefined' && CFG && CFG.handheld) { const hk = CFG.handheld === true ? 1 : CFG.handheld; fx += (Math.sin(t * .9 + 1) * 3.4 + Math.sin(t * 2.3) * 1.2) * hk; fy += (Math.cos(t * .7) * 2.8 + Math.cos(t * 1.9) * 1) * hk; roll += Math.sin(t * .5) * .16 * hk; }
   const dof = c.dof ? (Array.isArray(c.dof) ? keyAt(c.dof, t, 0) : c.dof) : 0;
   return { fx, fy, Z, roll, dof, focus: c.focus ?? .6 };
 }
@@ -61,7 +62,7 @@ function swapForms(e, t) {
 }
 function castItem(e) {
   return { d: e.d ?? .6, blur: e.blur, draw(gg, t) {
-    const x = val(e.x, t, 0), y = val(e.y, t, 0), s = val(e.s, t, 1), al = val(e.alpha, t, 1), rot = val(e.rot, t, 0);
+    const pop = e.pop !== undefined, x = val(e.x, t, 0), y = val(e.y, t, 0), s = val(e.s, t, 1) * (pop ? .86 + .14 * EASE.spring(clamp((t - e.pop) / .6)) : 1), al = val(e.alpha, t, 1) * (pop ? clamp((t - e.pop) / .16) : 1), rot = val(e.rot, t, 0), ol = e.outline ?? ((typeof CFG !== 'undefined' && CFG && CFG.outline) || 0);
     if (al <= .004) return;
     const pose = poseAt(e, t), wk = Array.isArray(e.walk) ? keyAt(e.walk, t, 0) : (e.walk ? 1 : 0);
     const st = { t: e.still ? (e.tOff || 0) : t + (e.tOff || 0), pose, walkAmt: wk, walkPh: t * (e.walkSpeed || 6.2), alpha: al, talk: !!e.talk && (e.talk === true || e.talk.some(([a, b]) => t >= a && t <= b)), props: e.props, blink: 0, hdx0: 0, mark: val(e.mark, t, 0), cover: val(e.cover, t, 0) };
@@ -76,7 +77,9 @@ function castItem(e) {
     if (silA > .004) { const oc = castItem._os || (castItem._os = mkCanvas(1600, 1500)), og = oc.getContext('2d'); og.setTransform(1, 0, 0, 1, 0, 0); og.clearRect(0, 0, 1600, 1500); og.translate(800, 1300); og.globalCompositeOperation = 'source-over'; draw(og);
       og.save(); og.globalCompositeOperation = 'source-atop'; og.globalAlpha = silA; og.fillStyle = e.sil.color || '#05070d'; og.fillRect(-800, -1300, 1600, 1500); og.restore();
       gg.globalAlpha = al; gg.drawImage(oc, -800, -1300); gg.globalAlpha = 1; }
-    else if (al < .995) { const oc = castItem._oc || (castItem._oc = mkCanvas(1600, 1500)), og = oc.getContext('2d'); og.setTransform(1, 0, 0, 1, 0, 0); og.clearRect(0, 0, 1600, 1500); og.translate(800, 1300); draw(og); gg.globalAlpha = al; gg.drawImage(oc, -800, -1300); gg.globalAlpha = 1; }
+    else if (ol > 0 || al < .995) { const oc = castItem._oc || (castItem._oc = mkCanvas(1600, 1500)), og = oc.getContext('2d'); og.setTransform(1, 0, 0, 1, 0, 0); og.clearRect(0, 0, 1600, 1500); og.translate(800, 1300); draw(og);
+      if (ol > 0) { const o2 = castItem._os2 || (castItem._os2 = mkCanvas(1600, 1500)), sg = o2.getContext('2d'); sg.setTransform(1, 0, 0, 1, 0, 0); sg.globalCompositeOperation = 'source-over'; sg.clearRect(0, 0, 1600, 1500); sg.drawImage(oc, 0, 0); sg.globalCompositeOperation = 'source-in'; sg.fillStyle = e.outlineCol || '#140c08'; sg.fillRect(0, 0, 1600, 1500); sg.globalCompositeOperation = 'source-over'; gg.globalAlpha = al; for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; gg.drawImage(o2, -800 + Math.cos(a) * ol, -1300 + Math.sin(a) * ol); } }
+      gg.globalAlpha = al; gg.drawImage(oc, -800, -1300); gg.globalAlpha = 1; }
     else draw(gg);
     gg.restore();
   } };

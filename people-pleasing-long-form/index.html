@@ -545,7 +545,7 @@ function armSegs(P0, P1, P2, w) {
 function segPath(g, Lp, Rp, i0 = 0, i1 = 8) { g.beginPath(); for (let i = i0; i <= i1; i++) i === i0 ? g.moveTo(Lp[i][0], Lp[i][1]) : g.lineTo(Lp[i][0], Lp[i][1]); for (let i = i1; i >= i0; i--) g.lineTo(Rp[i][0], Rp[i][1]); g.closePath(); }
 
 function drawHand(g, S, k, t, grip, seed) {
-  const sk = S.skin, edge = rgba(S.rim, .5), ts = -k, flex = Math.sin(t * 1.6 + seed) * .07;
+  const sk = S.skin, edge = rgba(S.rim, S.toon ? .95 : .5), ts = -k, flex = Math.sin(t * 1.6 + seed) * .07;
   g.lineCap = 'round'; g.lineJoin = 'round';
   const finger = (x0, y0, ang, len, w, curl) => {
     const a1 = ang + flex, a2 = ang + flex * 2 + curl, x1 = x0 + Math.sin(a1) * len * .56, y1 = y0 + Math.cos(a1) * len * .56, x2 = x1 + Math.sin(a2) * len * .46, y2 = y1 + Math.cos(a2) * len * .46;
@@ -568,10 +568,10 @@ function drawHand(g, S, k, t, grip, seed) {
 
 function drawArm(g, S, st, sh, k, a, b, prop, o) {
   const L1 = (S.arm && S.arm.u) || 118, L2 = (S.arm && S.arm.f) || 108, w1 = (S.arm && S.arm.w) || 34;
-  const A = a * Math.PI / 180, A2 = (a + b) * Math.PI / 180, skin = S.skin, rimc = rgba(S.rim, .55);
+  const A = a * Math.PI / 180, A2 = (a + b) * Math.PI / 180, skin = S.skin, rimc = rgba(S.rim, S.toon ? .95 : .55);
   const ex = sh[0] + k * Math.sin(A) * L1, ey = sh[1] + Math.cos(A) * L1, wx = ex + k * Math.sin(A2) * L2, wy = ey + Math.cos(A2) * L2;
   /* deltoid cap */
-  { const r = w1 * .68, rg = g.createRadialGradient(sh[0] + 5, sh[1] - 3, 2, sh[0], sh[1], r); rg.addColorStop(0, skin.l); rg.addColorStop(.6, skin.b); rg.addColorStop(1, skin.d); g.beginPath(); g.arc(sh[0], sh[1] + 3, r, 0, TAU); g.fillStyle = rg; g.fill(); }
+  { const r = w1 * .68, rg = g.createRadialGradient(sh[0] + 5, sh[1] - 3, 2, sh[0], sh[1], r); rg.addColorStop(0, skin.l); rg.addColorStop(.6, skin.b); rg.addColorStop(1, skin.d); g.beginPath(); g.arc(sh[0], sh[1] + 3, r, 0, TAU); g.fillStyle = S.sleeveFull ? S.sleeve : rg; g.fill(); }
   const segs = armSegs(sh, [ex, ey], [wx, wy], w1);
   segs.forEach(sg => {
     let nx = sg.nx, ny = sg.ny; if (nx * LIGHT[0] + ny * LIGHT[1] < 0) { nx = -nx; ny = -ny; }
@@ -585,15 +585,16 @@ function drawArm(g, S, st, sh, k, a, b, prop, o) {
     const i0 = si ? 2 : 1, i1 = si ? 6 : 5; g.strokeStyle = rgba(skin.l, si ? .26 : .34); g.lineWidth = w1 * (si ? .12 : .18); g.lineCap = 'round'; g.beginPath(); for (let i = i0; i <= i1; i++) { const p = [(sg.Lp[i][0] + sg.Rp[i][0]) / 2 + nx * w1 * .15, (sg.Lp[i][1] + sg.Rp[i][1]) / 2 + ny * w1 * .15]; i === i0 ? g.moveTo(p[0], p[1]) : g.lineTo(p[0], p[1]); } g.stroke(); });
   /* sleeve / vambrace */
   if (S.sleeve) { segPath(g, segs[0].Lp, segs[0].Rp, 0, 4); g.fillStyle = S.sleeve; g.fill(); }
+  if (S.sleeveFull) { segPath(g, segs[0].Lp, segs[0].Rp, 0, 8); g.fillStyle = S.sleeve; g.fill(); segPath(g, segs[1].Lp, segs[1].Rp, 0, 6); g.fillStyle = S.sleeve; g.fill(); const sg1 = segs[1]; g.strokeStyle = rgba(shade(S.sleeve, -.5), .8); g.lineWidth = 3; g.beginPath(); g.moveTo(sg1.Lp[6][0], sg1.Lp[6][1]); g.lineTo(sg1.Rp[6][0], sg1.Rp[6][1]); g.stroke(); g.strokeStyle = rgba(shade(S.sleeve, -.3), .35); g.lineWidth = 2.4; g.beginPath(); g.moveTo(segs[0].Lp[8][0], segs[0].Lp[8][1]); g.lineTo(segs[0].Rp[8][0], segs[0].Rp[8][1]); g.stroke(); }
   if (S.vambrace) { const sg = segs[1]; segPath(g, sg.Lp, sg.Rp, 1, 6); const vg = g.createLinearGradient(sg.mid[0] - 20, sg.mid[1], sg.mid[0] + 20, sg.mid[1]); vg.addColorStop(0, shade(S.vambrace, -.3)); vg.addColorStop(.6, S.vambrace); vg.addColorStop(1, shade(S.vambrace, .25)); g.fillStyle = vg; g.fill(); g.strokeStyle = rgba(S.gold, .85); g.lineWidth = 2.2; g.stroke(); }
   /* outline */
-  g.strokeStyle = rimc; g.lineWidth = 2.1; g.lineJoin = 'round';
+  g.strokeStyle = rimc; g.lineWidth = S.toon ? 3 : 2.1; g.lineJoin = 'round';
   for (const side of ['Lp', 'Rp']) { g.beginPath(); segs.forEach((sg, si) => sg[side].forEach((p, i) => (si === 0 && i === 0) ? g.moveTo(p[0], p[1]) : g.lineTo(p[0], p[1]))); g.stroke(); }
   /* armlet: gold band with gem */
-  if (S.armlet !== false) { const sg = segs[0], c = S.armlet || S.gold, i0 = 2, i1 = 3; g.beginPath(); g.moveTo(sg.Lp[i0][0], sg.Lp[i0][1]); g.lineTo(sg.Lp[i1][0], sg.Lp[i1][1]); g.lineTo(sg.Rp[i1][0], sg.Rp[i1][1]); g.lineTo(sg.Rp[i0][0], sg.Rp[i0][1]); g.closePath(); const bg = g.createLinearGradient(sg.Lp[i0][0], sg.Lp[i0][1], sg.Rp[i0][0], sg.Rp[i0][1]); bg.addColorStop(0, shade(c, -.35)); bg.addColorStop(.55, c); bg.addColorStop(1, shade(c, .3)); g.fillStyle = bg; g.fill(); g.strokeStyle = 'rgba(255,245,210,.8)'; g.lineWidth = 1.6; g.stroke();
+  if (S.armlet !== false && !S.toon) { const sg = segs[0], c = S.armlet || S.gold, i0 = 2, i1 = 3; g.beginPath(); g.moveTo(sg.Lp[i0][0], sg.Lp[i0][1]); g.lineTo(sg.Lp[i1][0], sg.Lp[i1][1]); g.lineTo(sg.Rp[i1][0], sg.Rp[i1][1]); g.lineTo(sg.Rp[i0][0], sg.Rp[i0][1]); g.closePath(); const bg = g.createLinearGradient(sg.Lp[i0][0], sg.Lp[i0][1], sg.Rp[i0][0], sg.Rp[i0][1]); bg.addColorStop(0, shade(c, -.35)); bg.addColorStop(.55, c); bg.addColorStop(1, shade(c, .3)); g.fillStyle = bg; g.fill(); g.strokeStyle = 'rgba(255,245,210,.8)'; g.lineWidth = 1.6; g.stroke();
     const cx = (sg.Lp[i0][0] + sg.Rp[i1][0]) / 2, cy = (sg.Lp[i0][1] + sg.Rp[i1][1]) / 2; g.beginPath(); g.arc(cx, cy, 4.2, 0, TAU); g.fillStyle = S.gem || '#b32c22'; g.fill(); g.strokeStyle = 'rgba(255,245,210,.9)'; g.lineWidth = 1.2; g.stroke(); }
   /* bracelets */
-  { const sg = segs[1]; for (const [i0, i1] of [[6, 6.7], [7, 7.5]]) { const f = i => { const a0 = Math.floor(i), fr = i - a0, a1 = Math.min(8, a0 + 1); return [[lerp(sg.Lp[a0][0], sg.Lp[a1][0], fr), lerp(sg.Lp[a0][1], sg.Lp[a1][1], fr)], [lerp(sg.Rp[a0][0], sg.Rp[a1][0], fr), lerp(sg.Rp[a0][1], sg.Rp[a1][1], fr)]]; }; const p = f(i0), q = f(i1); g.beginPath(); g.moveTo(...p[0]); g.lineTo(...q[0]); g.lineTo(...q[1]); g.lineTo(...p[1]); g.closePath(); g.fillStyle = S.gold; g.fill(); g.strokeStyle = 'rgba(255,245,210,.8)'; g.lineWidth = 1.3; g.stroke(); } }
+  if (!S.toon) { const sg = segs[1]; for (const [i0, i1] of [[6, 6.7], [7, 7.5]]) { const f = i => { const a0 = Math.floor(i), fr = i - a0, a1 = Math.min(8, a0 + 1); return [[lerp(sg.Lp[a0][0], sg.Lp[a1][0], fr), lerp(sg.Lp[a0][1], sg.Lp[a1][1], fr)], [lerp(sg.Rp[a0][0], sg.Rp[a1][0], fr), lerp(sg.Rp[a0][1], sg.Rp[a1][1], fr)]]; }; const p = f(i0), q = f(i1); g.beginPath(); g.moveTo(...p[0]); g.lineTo(...q[0]); g.lineTo(...q[1]); g.lineTo(...p[1]); g.closePath(); g.fillStyle = S.gold; g.fill(); g.strokeStyle = 'rgba(255,245,210,.8)'; g.lineWidth = 1.3; g.stroke(); } }
   /* prop then hand */
   const grip = !!(prop && PROPS[prop] && prop !== 'none' && prop !== 'bee' && prop !== 'diya');
   if (prop && PROPS[prop]) { g.save(); g.translate(wx, wy); g.rotate(Math.PI - k * (a + b) * Math.PI / 180); g.rotate(((o && o.propRot) || 0) * k * Math.PI / 180); PROPS[prop](g, S, st.t); g.restore(); }
@@ -645,7 +646,7 @@ function drawTorso(g, S, st, P, b) {
     const T = S.top, len = T.len ?? (f ? -402 : -340), top0 = -496 + b;
     g.beginPath(); if (f) { g.moveTo(-ww - 8, len); g.bezierCurveTo(-sw * .9 + L, len - 14, -sw + L, -440 + b, -sw + L, -492 + b); g.lineTo(sw + L, -492 + b); g.bezierCurveTo(sw + L, -440 + b, sw * .9 + L, len - 14, ww + 8, len); g.quadraticCurveTo(0, len + 12, -ww - 8, len); }
     else { g.moveTo(-ww - 6, len); g.bezierCurveTo(-sw * .8 + L, len - 30, -sw * 1.02 + L, -440 + b, -sw + L, -496 + b); g.lineTo(sw + L, -496 + b); g.bezierCurveTo(sw * 1.02 + L, -440 + b, sw * .8 + L, len - 30, ww + 6, len); g.closePath(); }
-    g.closePath(); const tg = g.createLinearGradient(-sw, 0, sw, 0); tg.addColorStop(0, shade(T.color, -.4)); tg.addColorStop(.5, T.color); tg.addColorStop(1, shade(T.color, .2)); g.fillStyle = tg; g.fill(); g.strokeStyle = T.trim || S.gold; g.lineWidth = 3.4; g.stroke();
+    g.closePath(); const tg = g.createLinearGradient(-sw, 0, sw, 0); tg.addColorStop(0, shade(T.color, -.4)); tg.addColorStop(.5, T.color); tg.addColorStop(1, shade(T.color, .2)); g.fillStyle = tg; g.fill(); g.strokeStyle = S.toon ? 'rgba(20,12,8,.9)' : (T.trim || S.gold); g.lineWidth = S.toon ? 3.2 : 3.4; g.stroke();
     if (T.plate) {
       const gc = rgba(T.trim || S.gold, .8); g.strokeStyle = gc; g.lineWidth = 2.6; g.beginPath(); g.moveTo(L, -490 + b); g.lineTo(L * .8, len); g.stroke();
       for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(-sw * .78 + L, -472 + i * 38 + b * (1 - i * .3)); g.quadraticCurveTo(L, -444 + i * 38 + b * .5, sw * .78 + L, -472 + i * 38 + b * (1 - i * .3)); g.stroke(); }
@@ -751,8 +752,59 @@ function drawVanaraFace(g, S, st, P, o) {
   /* vaishnava tilak: white U with a red line */
   if (H.tilak) { g.fillStyle = '#efe8d4'; g.beginPath(); g.moveTo(fx - 9, -62); g.lineTo(fx - 4, -34); g.lineTo(fx, -42); g.lineTo(fx + 4, -34); g.lineTo(fx + 9, -62); g.lineTo(fx + 5.5, -62); g.lineTo(fx, -47); g.lineTo(fx - 5.5, -62); g.closePath(); g.fill(); g.fillStyle = '#b3201e'; g.beginPath(); g.roundRect(fx - 1.8, -60, 3.6, 21, 1.8); g.fill(); }
 }
+/* ------------------------------ toon face (Dec 2026): big readable eyes, thick brows, dark outline, flat colour ------------------------------ */
+function toonEye(g, S, k, st, P, fx) {
+  const H = S.head, cx = k * 22 + fx, cy = -3, wide = P.lid < 0 ? -P.lid : 0, rx = 12.5 + wide * 1.5, ry = 14.5 + wide * 4, cover = clamp(.1 + Math.max(0, P.lid) * .62 + st.blink - wide * .2, 0, 1.1);
+  g.save(); g.translate(cx, cy);
+  g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, TAU); g.fillStyle = H.eyeWhite || '#fbf8f0'; g.fill(); g.save(); g.clip();
+  const gx = clamp(P.ex, -1, 1) * 4.5 + fx * .5, gy = clamp(P.ey, -1, 1) * 3.2 + Math.sin(st.t * .6 + k) * .5, pr = 8.6 - wide * 2.6;
+  g.beginPath(); g.arc(gx, gy, pr, 0, TAU); g.fillStyle = H.iris || '#2a1a10'; g.fill(); g.beginPath(); g.arc(gx, gy, pr * .52, 0, TAU); g.fillStyle = '#0a0606'; g.fill();
+  g.beginPath(); g.arc(gx - 2.4, gy - 2.8, 2.6, 0, TAU); g.fillStyle = '#fff'; g.fill(); g.beginPath(); g.arc(gx + 2.8, gy + 2.6, 1.2, 0, TAU); g.fillStyle = 'rgba(255,255,255,.75)'; g.fill();
+  if (cover > .02) { g.fillStyle = S.skin.b; g.fillRect(-rx - 2, -ry - 2, rx * 2 + 4, ry * 2 * Math.min(1, cover) + 2); }
+  g.restore();
+  g.strokeStyle = '#1c120c'; g.lineWidth = 2.6; g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, TAU); g.stroke();
+  const ly = -ry + ry * 2 * Math.min(1, cover); g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); if (cover > .04) { g.moveTo(-rx - 1, ly + 2); g.quadraticCurveTo(0, ly - 3, rx + 1, ly + 2); } else g.ellipse(0, 0, rx + .6, ry, 0, Math.PI * 1.06, Math.PI * 1.94); g.stroke();
+  if (P.lid > .25) { g.strokeStyle = rgba(shade(S.skin.d, -.2), .55 * P.lid); g.lineWidth = 3; g.beginPath(); g.arc(0, ry + 6, rx * .8, .15 * Math.PI, .85 * Math.PI); g.stroke(); }
+  g.restore();
+}
+function toonBrow(g, S, k, P, fx) {
+  const H = S.head, b = clamp(P.brow, -1, 1), lift = P.lid < 0 ? -P.lid * 7 : 0, ix = k * 8 + fx, ox = k * 36 + fx, iy = -29 - b * 9 - lift, oy = -31 + b * 6 - lift, my = Math.min(iy, oy) - 4;
+  g.strokeStyle = H.brow || H.hairCol || '#18110c'; g.lineCap = 'round'; g.lineWidth = H.browW ? H.browW + 2 : 7.5; g.beginPath(); g.moveTo(ix, iy); g.quadraticCurveTo(k * 22 + fx, my, ox, oy); g.stroke();
+}
+function toonHair(g, S, P, fx) {
+  const H = S.head, st = H.toonHair; if (!st || st === 'none') return; const hc = H.hairCol || H.crop || '#1b140f';
+  g.beginPath();
+  if (st === 'quiff') { g.moveTo(-43, -14); g.bezierCurveTo(-54, -62, -24, -94, 12, -92); g.bezierCurveTo(42, -92, 56, -64, 44, -14); g.lineTo(38, -22); g.bezierCurveTo(36, -42, 22, -54, 4, -52); g.bezierCurveTo(-12, -52, -28, -44, -37, -22); g.closePath(); }
+  else if (st === 'fringe') { g.moveTo(-44, -6); g.bezierCurveTo(-56, -62, -22, -90, 14, -88); g.bezierCurveTo(46, -86, 58, -52, 44, -6); g.bezierCurveTo(40, -26, 32, -42, 20, -48); g.bezierCurveTo(8, -30, -14, -36, -30, -30); g.bezierCurveTo(-36, -24, -41, -14, -44, -6); g.closePath(); }
+  else { g.moveTo(-42, -16); g.bezierCurveTo(-52, -64, -22, -82, 6, -82); g.bezierCurveTo(36, -82, 53, -62, 43, -16); g.lineTo(38, -22); g.bezierCurveTo(34, -40, 18, -50, 0, -48); g.bezierCurveTo(-18, -50, -34, -40, -38, -22); g.closePath(); }
+  g.fillStyle = hc; g.fill(); g.strokeStyle = '#140c08'; g.lineWidth = 3; g.lineJoin = 'round'; g.stroke(); g.strokeStyle = 'rgba(255,255,255,.2)'; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(-28, -64); g.quadraticCurveTo(-6, -82, 22, -76); g.stroke();
+}
+function drawToonFace(g, S, st, P, o) {
+  const H = S.head, fx = P.hdx * 5, sk = S.skin, ol = '#1c120c';
+  facePath(g, S); g.fillStyle = sk.b; g.fill();
+  g.save(); facePath(g, S); g.clip();
+  g.fillStyle = rgba(sk.d, .38); g.beginPath(); g.ellipse(-46, 6, 24, 90, 0, 0, TAU); g.fill();
+  const jg = g.createLinearGradient(0, 30, 0, 68); jg.addColorStop(0, 'rgba(0,0,0,0)'); jg.addColorStop(1, rgba(sk.d, .45)); g.fillStyle = jg; g.fillRect(-46, 30, 92, 40);
+  g.fillStyle = rgba('#ff6a5a', .16 + Math.max(0, P.smile) * .12); for (const k of [-1, 1]) { g.beginPath(); g.ellipse(k * 28 + fx, 18, 11, 7, 0, 0, TAU); g.fill(); }
+  g.fillStyle = 'rgba(0,0,0,.18)'; g.beginPath(); g.ellipse(fx * .5, -58, 44, 14, 0, 0, TAU); g.fill();
+  g.restore();
+  g.strokeStyle = ol; g.lineWidth = 3.2; g.lineJoin = 'round'; facePath(g, S); g.stroke();
+  toonEye(g, S, -1, st, P, fx); toonEye(g, S, 1, st, P, fx);
+  if (H.glasses) { g.strokeStyle = H.glasses === true ? '#2a2018' : H.glasses; g.lineWidth = 3.4; for (const k of [-1, 1]) { g.beginPath(); g.roundRect(k * 22 + fx - 19, -22, 38, 36, 13); g.stroke(); g.fillStyle = 'rgba(180,220,255,.12)'; g.fill(); } g.beginPath(); g.moveTo(fx - 3, -8); g.lineTo(fx + 3, -8); g.stroke(); g.lineWidth = 2.6; g.beginPath(); g.moveTo(fx - 39, -8); g.lineTo(-43, -12); g.moveTo(fx + 39, -8); g.lineTo(43, -12); g.stroke(); }
+  toonBrow(g, S, -1, P, fx); toonBrow(g, S, 1, P, fx);
+  g.strokeStyle = rgba(shade(sk.d, -.5), .9); g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(fx + 1, 6); g.quadraticCurveTo(fx + 9, 14, fx, 19); g.stroke(); g.beginPath(); g.moveTo(fx - 7, 20); g.quadraticCurveTo(fx - 1, 23, fx + 5, 20); g.stroke();
+  const sm = clamp(P.smile, -1, 1), op = clamp(P.open + (st.talk ? .4 * Math.abs(Math.sin(st.t * 12.5)) + .1 : 0), 0, 1.2), my = 40;
+  if (H.moustache) { g.strokeStyle = H.hairCol || '#15110e'; g.lineWidth = H.moustache === 'big' ? 11 : 7; g.lineCap = 'round'; g.beginPath(); g.moveTo(fx - 26, my - 3 - sm * 2); g.quadraticCurveTo(fx - 11, my - 14, fx, my - 9); g.quadraticCurveTo(fx + 11, my - 14, fx + 26, my - 3 - sm * 2); g.stroke(); }
+  if (op > .12) { const w = 11 + op * 4, h = 4 + op * 13; g.beginPath(); g.ellipse(fx, my + 3, w, h, 0, 0, TAU); g.fillStyle = '#2a0c0c'; g.fill(); g.save(); g.clip(); g.fillStyle = '#e8605a'; g.beginPath(); g.ellipse(fx, my + 3 + h * .8, w * .8, h * .55, 0, 0, TAU); g.fill(); if (op > .3) { g.fillStyle = '#fbf8f0'; g.fillRect(fx - w, my + 3 - h, w * 2, 5); } g.restore(); g.strokeStyle = ol; g.lineWidth = 3; g.beginPath(); g.ellipse(fx, my + 3, w, h, 0, 0, TAU); g.stroke(); }
+  else { g.strokeStyle = ol; g.lineWidth = 3.6; g.lineCap = 'round'; g.beginPath(); g.moveTo(fx - 15, my - sm * 3 - 1); g.quadraticCurveTo(fx, my + sm * 13 + 2, fx + 15, my - sm * 3 - 1); g.stroke(); if (sm > .4) { g.fillStyle = '#fbf8f0'; g.beginPath(); g.moveTo(fx - 11, my - sm * 1.5 + 1); g.quadraticCurveTo(fx, my + sm * 10 + 2, fx + 11, my - sm * 1.5 + 1); g.quadraticCurveTo(fx, my + sm * 4, fx - 11, my - sm * 1.5 + 1); g.fill(); } }
+  if (H.tilak === 'tri') { g.strokeStyle = '#eee8d6'; g.lineWidth = 3; for (let i = -1; i <= 1; i++) { g.beginPath(); g.moveTo(fx - 16, -50 + i * 6); g.lineTo(fx + 16, -50 + i * 6); g.stroke(); } }
+  if (S.female) { g.fillStyle = H.bindi || '#b3202a'; g.beginPath(); g.arc(fx, -46, 4.6, 0, TAU); g.fill(); }
+  if (H.stubble) { g.fillStyle = 'rgba(0,0,0,.2)'; g.beginPath(); g.moveTo(-34, 16); g.quadraticCurveTo(0, 88, 34, 16); g.quadraticCurveTo(0, 44, -34, 16); g.fill(); }
+  toonHair(g, S, P, fx);
+}
 function drawFace(g, S, st, P, o) {
   const H = S.head, fx = P.hdx * 5, sk = S.skin;
+  if (H.toon) return drawToonFace(g, S, st, P, o);
   if (H.vanara) return drawVanaraFace(g, S, st, P, o);
   facePath(g, S); g.fillStyle = hgrad(g, -42, 42, sk.d, sk.b, sk.l); g.fill();
   g.save(); facePath(g, S); g.clip();
@@ -1362,21 +1414,32 @@ CAST.sariW3 = WHITE(142, { d: '#6a4634', b: '#94684e', l: '#bf9278' });
 CAST.sariW4 = WHITE(143, { d: '#8a6048', b: '#b88a6c', l: '#e0b89c' });
 
 /* =====================================================================
-   Everyday India pack (Dec 2026, people-pleasing-long-form): a modern kind man, his friend, boss, colleague,
-   neighbour, a child, the Zen master and the Zen student. Plain clothes, no jewellery.
+   Everyday India pack (Dec 2026, people-pleasing-long-form): toon-style characters (big eyes, thick brows, dark linework,
+   sleeves to the wrist, no jewellery) so a modern story reads like a clean explainer cartoon. toonify(spec, {head:{...}}).
    ===================================================================== */
+function toonify(c, o = {}) {
+  const t = deepMerge(Object.assign({}, c), { toon: true, rim: '#1e120c', armlet: false, necklace: false, sleeveFull: !!c.sleeve });
+  t.head = Object.assign({}, c.head, { toon: true, earring: c.female ? c.head.earring : false }, o.head || {});
+  return Object.assign(t, o.top || {});
+}
 const KURTA = (c, trim) => ({ top: { color: c, trim: trim || shade(c, -.35), neckline: true, len: -190 }, sleeve: c });
 const TROUSER = (c) => ({ dhoti: c, belt: shade(c, -.4), pouch: null, trim: shade(c, -.3), trouser: true });
-CAST.aman = man(deepMerge({ seed: 201, sw: 86, rim: '#ffe2bc', skin: { d: '#6a4a3a', b: '#8d6650', l: '#b58c72' }, cloth: TROUSER('#2f3644'), head: { crop: '#15110e', browW: 4.6, jaw: 22, fw: 39 }, crown: { type: 'none' } }, KURTA('#5f86a8', '#34506a')));
-CAST.dost = man(deepMerge({ seed: 202, sw: 92, waist: 60, rim: '#ffe2bc', skin: { d: '#7a5a46', b: '#a47c62', l: '#cfa688' }, cloth: TROUSER('#6a5a44'), head: { crop: '#1a130e', moustache: 'small', hairCol: '#1a130e', browW: 5 }, crown: { type: 'none' } }, KURTA('#d98a3a', '#8a4e1c')));
-CAST.boss = man(deepMerge({ seed: 203, sw: 106, waist: 80, rim: '#ffe2bc', skin: { d: '#7a5238', b: '#a47450', l: '#cfa07a' }, cloth: TROUSER('#1f2430'), head: { crop: '#2a2420', moustache: 'big', hairCol: '#2a2420', browW: 6.5, jaw: 26, fw: 44, tilak: 'tri' }, crown: { type: 'none' }, necklace: true, pendant: '#d8b45c', beads: '#d8b45c' }, KURTA('#e8e0cf', '#8a7a56')));
-CAST.didi = woman({ seed: 204, skin: { d: '#8a5f4a', b: '#b5866c', l: '#dcb298' }, skirt: { w: 138, color: '#25605e', trim: '#d8b45c', stripes: 'rgba(255,255,255,.08)' }, top: { color: '#2f8a82', trim: '#d8b45c', neckline: true }, drape: { color: '#e8c05a', trim: '#d8b45c', w: 50, side: 1, hem: -120 }, hair: { color: '#15100d', len: 230 }, necklace: false, armlet: false, head: { lip: '#8a2a30' } });
-CAST.aunty = woman({ seed: 205, skin: { d: '#7a5240', b: '#a67a62', l: '#cfa488' }, skirt: { w: 152, color: '#9a3a52', trim: '#e0b060', stripes: 'rgba(240,200,120,.16)' }, top: { color: '#7a2a3e', trim: '#e0b060', neckline: true }, drape: null, crown: { type: 'veil', color: '#c25a72', trim: '#e0b060' }, hair: null, necklace: true, armlet: '#e0b060', head: { lip: '#7a2a30' } });
-CAST.bachcha = man(deepMerge({ seed: 206, sw: 74, waist: 50, skin: { d: '#7a5a46', b: '#a47c62', l: '#cfa688' }, cloth: TROUSER('#3a5a7a'), head: { crop: '#15110e', browW: 4, jaw: 18, fw: 38, iris: '#1c1612' }, crown: { type: 'none' } }, KURTA('#e0c040', '#8a7a20')));
-CAST.chacha = man(deepMerge({ seed: 207, sw: 80, waist: 58, skin: { d: '#6a4a3a', b: '#8d6650', l: '#b58c72' }, cloth: TROUSER('#d8d0b8'), head: { moustache: 'big', hairCol: '#e8e4da', brow: '#d8d4ca', crop: '#e8e4da', browW: 5.4 }, crown: { type: 'none' } }, KURTA('#e8e0c8', '#8a7a56')));
-/* Zen master: bald, white goatee and brows, ochre robe */
-CAST.zenGuru = man(deepMerge({ seed: 210, sw: 82, waist: 56, rim: '#ffe9c0', skin: { d: '#7a5a46', b: '#a47c62', l: '#cfa688' }, cloth: { dhoti: '#8a4a22', belt: '#5a2e14', pouch: null, trim: '#5a2e14', long: true, fold: '#6a3a1a' }, head: { beard: 'goatee', beardCol: '#f0ede4', brow: '#e8e4da', browW: 6.2, crop: null, hairCol: '#f0ede4', jaw: 20, fw: 38, iris: '#1c1612' }, crown: { type: 'none' }, necklace: true, beads: '#5a3a1a', pendant: '#5a3a1a' }, { top: { color: '#c9741c', trim: '#7a3a10', neckline: true, len: -150 }, sleeve: '#c9741c' }));
-CAST.zenShishya = man(deepMerge({ seed: 211, sw: 84, skin: { d: '#6a4a3a', b: '#8d6650', l: '#b58c72' }, cloth: TROUSER('#4a4a42'), head: { crop: '#15110e', stubble: true, browW: 4.6 }, crown: { type: 'none' } }, KURTA('#7a8a6a', '#4a5a3a')));
+CAST.aman = toonify(man(deepMerge({ seed: 201, sw: 86, skin: { d: '#b07850', b: '#d49a6c', l: '#eab88a' }, cloth: TROUSER('#2f3644'), head: { browW: 5, jaw: 22, fw: 39, iris: '#3a2214' }, crown: { type: 'none' } }, KURTA('#5f86a8', '#34506a'))), { head: { toonHair: 'quiff', hairCol: '#1b130e' } });
+CAST.dost = toonify(man(deepMerge({ seed: 202, sw: 92, waist: 60, skin: { d: '#a87450', b: '#cc9468', l: '#e6b488' }, cloth: TROUSER('#6a5a44'), head: { moustache: 'small', browW: 5, iris: '#3a2214' }, crown: { type: 'none' } }, KURTA('#e08a30', '#8a4e1c'))), { head: { toonHair: 'short', hairCol: '#1a130e' } });
+CAST.boss = toonify(man(deepMerge({ seed: 203, sw: 106, waist: 80, skin: { d: '#a06c48', b: '#c48c60', l: '#e0aa80' }, cloth: TROUSER('#1f2430'), head: { moustache: 'big', browW: 6.5, jaw: 26, fw: 44, tilak: 'tri', iris: '#2a1608' }, crown: { type: 'none' } }, KURTA('#eee6d4', '#8a7a56'))), { head: { toonHair: 'short', hairCol: '#2a2420', glasses: '#3a2c20' } });
+CAST.didi = toonify(woman({ seed: 204, skin: { d: '#b07850', b: '#d49a6c', l: '#eab88a' }, skirt: { w: 138, color: '#25605e', trim: '#d8b45c', stripes: 'rgba(255,255,255,.08)' }, top: { color: '#2f8a82', trim: '#d8b45c', neckline: true, len: -330 }, sleeve: '#2f8a82', drape: { color: '#e8c05a', trim: '#d8b45c', w: 50, side: 1, hem: -120 }, hair: { color: '#1a1210', len: 230 }, head: { lip: '#a8303a', iris: '#3a2214' } }), { head: { toonHair: 'fringe', hairCol: '#1a1210' } });
+CAST.aunty = toonify(woman({ seed: 205, skin: { d: '#a87450', b: '#cc9468', l: '#e6b488' }, skirt: { w: 152, color: '#9a3a52', trim: '#e0b060', stripes: 'rgba(240,200,120,.16)' }, top: { color: '#7a2a3e', trim: '#e0b060', neckline: true }, drape: null, crown: { type: 'veil', color: '#c25a72', trim: '#e0b060' }, hair: null, head: { lip: '#8a2a30', iris: '#3a2214' } }));
+CAST.bachcha = toonify(man(deepMerge({ seed: 206, sw: 74, waist: 50, skin: { d: '#b07850', b: '#d49a6c', l: '#eab88a' }, cloth: TROUSER('#3a5a7a'), head: { browW: 4.6, jaw: 20, fw: 40, iris: '#3a2214' }, crown: { type: 'none' } }, KURTA('#e8c030', '#8a7a20'))), { head: { toonHair: 'short', hairCol: '#1b130e' } });
+CAST.chacha = toonify(man(deepMerge({ seed: 207, sw: 80, waist: 58, skin: { d: '#a06c48', b: '#c48c60', l: '#e0aa80' }, cloth: TROUSER('#d8d0b8'), head: { moustache: 'big', browW: 6, iris: '#2a1608', brow: '#d8d4ca', hairCol: '#e8e4da' }, crown: { type: 'none' } }, KURTA('#eae2ca', '#8a7a56'))), { head: { toonHair: 'short', hairCol: '#e4e0d6' } });
+/* Zen master: bald, big white brows, white goatee, ochre robe */
+CAST.zenGuru = toonify(man(deepMerge({ seed: 210, sw: 82, waist: 56, skin: { d: '#a87450', b: '#cc9468', l: '#e6b488' }, cloth: { dhoti: '#8a4a22', belt: '#5a2e14', pouch: null, trim: '#5a2e14', long: true, fold: '#6a3a1a' }, head: { beard: 'goatee', beardCol: '#f0ede4', brow: '#f0ece2', browW: 7, jaw: 20, fw: 38, iris: '#2a1608' }, crown: { type: 'none' } }, { top: { color: '#d07a1c', trim: '#7a3a10', neckline: true, len: -150 }, sleeve: '#d07a1c' })), { head: { toonHair: 'none' } });
+CAST.zenShishya = toonify(man(deepMerge({ seed: 211, sw: 84, skin: { d: '#a87450', b: '#cc9468', l: '#e6b488' }, cloth: TROUSER('#4a4a42'), head: { browW: 5, iris: '#3a2214' }, crown: { type: 'none' } }, KURTA('#7a9a6a', '#4a5a3a'))), { head: { toonHair: 'short', hairCol: '#1b130e', stubble: true } });
+/* village / crowd: toon versions */
+CAST.vilT1 = toonify(man({ seed: 81, sw: 84, skin: { d: '#a06c48', b: '#c48c60', l: '#e0aa80' }, cloth: { dhoti: '#e6dfc8', belt: '#8a4a2a', fold: '#7a3a2a', long: true }, top: { color: '#c0a468', trim: '#6a5a3a', neckline: true, len: -230 }, sleeve: '#c0a468', crown: { type: 'turban', color: '#d8a838', h: 64, tail: true }, head: { moustache: 'small', browW: 5.4, iris: '#2a1608' } }));
+CAST.vilT2 = toonify(man({ seed: 82, sw: 78, waist: 52, skin: { d: '#946040', b: '#b88458', l: '#d4a478' }, cloth: { dhoti: '#8c8168', belt: '#4a3a22', fold: '#5a4a32', long: true }, crown: { type: 'turban', color: '#3d6a9a', h: 58 }, head: { moustache: 'small', browW: 5.4, iris: '#2a1608' } }));
+CAST.vilT3 = toonify(man({ seed: 38, sw: 80, skin: { d: '#a87450', b: '#cc9468', l: '#e6b488' }, cloth: { dhoti: '#8a7f62', belt: '#5a4a2a', long: true }, crown: { type: 'bun', hair: '#2a2420', color: '#6a5a3a' }, head: { browW: 5, iris: '#2a1608' } }));
+CAST.elderT = toonify(man({ seed: 84, sw: 76, waist: 52, skin: { d: '#a06c48', b: '#c48c60', l: '#e0aa80' }, cloth: { dhoti: '#dcd5be', belt: '#8a7a56', fold: '#8a6a42', long: true }, drape: { color: '#e4dcc4', trim: '#8a7a56', side: -1, hem: -160 }, crown: { type: 'turban', color: '#f0ece0', h: 56 }, head: { beard: 'long', beardCol: '#f2efe6', brow: '#e0dcd0', browW: 6.4, jaw: 19, iris: '#2a1608' } }));
+CAST.womanT = toonify(woman({ seed: 92, skin: { d: '#a06c48', b: '#c48c60', l: '#e0aa80' }, skirt: { w: 150, color: '#c85a30', trim: '#e0b060', stripes: 'rgba(240,200,120,.15)' }, crown: { type: 'veil', color: '#d8703a', trim: '#e0b060' }, hair: null, top: { color: '#8a3a22', trim: '#e0b060', neckline: true }, head: { lip: '#8a2a30', iris: '#3a2214' } }));
 
 /* ---- engine3/fx.js ---- */
 /* =====================================================================
@@ -2069,7 +2132,7 @@ FX.homeRoom = (o = {}) => ({ d: o.d ?? .1, draw(g, t) {
   let gr = g.createLinearGradient(0, -300, 0, fy); gr.addColorStop(0, o.wall0 || '#111826'); gr.addColorStop(1, o.wall1 || '#2a3445'); g.fillStyle = gr; g.fillRect(-900, -400, FW + 1800, fy + 400);
   g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(-900, fy - 170, FW + 1800, 170); g.fillStyle = 'rgba(255,255,255,.06)'; g.fillRect(-900, fy - 172, FW + 1800, 4);
   const wx = o.wx ?? 380, wy = o.wy ?? 90, ww = o.ww ?? 400, wh = o.wh ?? 480; skylineWindow(g, wx, wy, ww, wh, t, o.win || {});
-  for (const k of [0, 1]) { const cx = k ? wx + ww + 6 : wx - 6, dir = k ? 1 : -1; g.fillStyle = '#3a2a3a'; g.beginPath(); g.moveTo(cx, wy - 20); g.lineTo(cx + dir * 74, wy - 20); g.quadraticCurveTo(cx + dir * 52, wy + wh * .5, cx + dir * 84, wy + wh + 40); g.lineTo(cx, wy + wh + 40); g.closePath(); g.fill(); g.strokeStyle = 'rgba(255,255,255,.07)'; g.lineWidth = 3; for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(cx + dir * i * 18, wy - 10); g.quadraticCurveTo(cx + dir * (i * 14 + 6), wy + wh * .5, cx + dir * (i * 20 + 4), wy + wh + 30); g.stroke(); } }
+  for (const k of [0, 1]) { const cx = k ? wx + ww + 6 : wx - 6, dir = k ? 1 : -1; g.fillStyle = '#3a2a3a'; g.beginPath(); g.moveTo(cx, wy - 20); g.lineTo(cx + dir * 74, wy - 20); g.quadraticCurveTo(cx + dir * (52 + Math.sin(t * .8 + dir) * 7), wy + wh * .5, cx + dir * (84 + Math.sin(t * .8 + dir + 1) * 6), wy + wh + 40); g.lineTo(cx, wy + wh + 40); g.closePath(); g.fill(); g.strokeStyle = 'rgba(255,255,255,.07)'; g.lineWidth = 3; for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(cx + dir * i * 18, wy - 10); g.quadraticCurveTo(cx + dir * (i * 14 + 6), wy + wh * .5, cx + dir * (i * 20 + 4), wy + wh + 30); g.stroke(); } }
   g.fillStyle = '#2a2018'; g.fillRect(wx - 40, wy - 34, ww + 80, 14);
   const [ch, cm] = o.clock || [11, 40]; wallClock(g, o.cx ?? 1020, o.cy ?? 250, 62, ch, cm + t / 25, t);
   for (const [px, py, pw, ph, c] of [[1180, 190, 110, 140, '#4a6a5a'], [1320, 230, 90, 110, '#6a4a5a']]) { g.fillStyle = '#1a1612'; g.fillRect(px - 8, py - 8, pw + 16, ph + 16); g.fillStyle = c; g.fillRect(px, py, pw, ph); g.fillStyle = 'rgba(255,255,255,.18)'; g.beginPath(); g.arc(px + pw * .5, py + ph * .45, pw * .22, 0, TAU); g.fill(); g.fillRect(px + 8, py + ph * .7, pw - 16, 8); }
@@ -2289,6 +2352,36 @@ FX.lantern = (o) => ({ d: o.d ?? .5, draw(g, t) {
   const s = o.s || 1, fl = .85 + .15 * Math.sin(t * 8 + (o.x || 0)); g.save(); g.translate(o.x, o.y); g.scale(s, s); g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(0, 4, 70, 10, 0, 0, TAU); g.fill();
   g.fillStyle = '#7a7a72'; g.fillRect(-46, -26, 92, 26); g.fillRect(-18, -130, 36, 104); g.fillRect(-52, -158, 104, 30); g.fillStyle = rgba('#ffd890', .9 * fl); g.fillRect(-30, -150, 60, 14); g.fillStyle = '#6a6a62'; g.beginPath(); g.moveTo(-76, -158); g.lineTo(76, -158); g.lineTo(40, -204); g.lineTo(-40, -204); g.closePath(); g.fill(); g.beginPath(); g.arc(0, -214, 12, 0, TAU); g.fill();
   g.save(); g.globalCompositeOperation = 'lighter'; const lg = g.createRadialGradient(0, -144, 4, 0, -144, 220); lg.addColorStop(0, rgba('#ffc070', .5 * fl)); lg.addColorStop(1, rgba('#ffc070', 0)); g.fillStyle = lg; g.fillRect(-240, -360, 480, 480); g.restore(); g.restore();
+} });
+
+/* ---- richer rooms, foreground depth and nature (Dec 2026, second pass) ---- */
+/* bookshelf, sleeping cat, corner plant, soft wallpaper stripes: sits in front of FX.homeRoom. o: floor, sx (sofa x), cat:false */
+FX.homeExtras = (o = {}) => ({ d: o.d ?? .12, draw(g, t) {
+  const fy = o.floor ?? 800, sx = o.sx ?? 1250, rr = rng(5);
+  g.save(); g.globalAlpha = .045; g.fillStyle = '#fff'; for (let x = -200; x < 2300; x += 70) g.fillRect(x, -100, 26, fy + 100); g.restore();
+  const bx = o.bx ?? 30, bw = 270, by = 150, bh = fy - by + 30;
+  g.fillStyle = '#3a2a20'; g.fillRect(bx - 12, by - 12, bw + 24, bh + 12); g.fillStyle = '#150e0a'; g.fillRect(bx, by, bw, bh);
+  for (let r = 0; r < 5; r++) { const y0 = by + r * (bh / 5); g.fillStyle = '#4a3628'; g.fillRect(bx, y0 + bh / 5 - 8, bw, 8); let x = bx + 8; while (x < bx + bw - 26) { const w = 14 + rr() * 18, h = (bh / 5 - 14) * (.5 + rr() * .45); g.fillStyle = ['#c0504a', '#4a78b0', '#d8a838', '#5a9a6a', '#8a5aa8', '#e8dcc0', '#c07838'][Math.floor(rr() * 7)]; g.fillRect(x, y0 + bh / 5 - 8 - h, w, h); g.fillStyle = 'rgba(255,255,255,.2)'; g.fillRect(x + 2, y0 + bh / 5 - 8 - h + 4, 3, h - 8); x += w + 2; if (rr() < .12) x += 28; } }
+  if (o.cat !== false) { const cx = sx + 120, cy = fy - 94, br = Math.sin(t * 1.6) * 1.6; g.save(); g.translate(cx, cy); g.fillStyle = '#d9904e'; g.strokeStyle = '#2a1608'; g.lineWidth = 3; g.beginPath(); g.ellipse(0, -18 + br * .3, 60, 28 + br, 0, 0, TAU); g.fill(); g.stroke(); g.beginPath(); g.arc(-52, -28, 22, 0, TAU); g.fill(); g.stroke(); for (const k of [-1, 1]) { g.beginPath(); g.moveTo(-52 + k * 8, -46); g.lineTo(-52 + k * 20, -66); g.lineTo(-52 + k * 22, -40); g.closePath(); g.fill(); g.stroke(); } g.strokeStyle = '#8a4a1a'; g.lineWidth = 4; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(-20 + i * 24, -42); g.quadraticCurveTo(-14 + i * 24, -30, -22 + i * 24, -14); g.stroke(); } g.strokeStyle = '#2a1608'; g.lineWidth = 3; g.beginPath(); g.moveTo(-60, -28); g.lineTo(-48, -28); g.stroke(); g.strokeStyle = '#d9904e'; g.lineWidth = 14; g.lineCap = 'round'; g.beginPath(); g.moveTo(50, -8); g.quadraticCurveTo(84, 6 + Math.sin(t * 1.3) * 3, 70, -30); g.stroke(); g.restore(); }
+  const px = o.px ?? 1860; g.fillStyle = '#6a3a28'; g.beginPath(); g.moveTo(px - 52, fy + 130); g.lineTo(px + 52, fy + 130); g.lineTo(px + 40, fy + 20); g.lineTo(px - 40, fy + 20); g.closePath(); g.fill(); g.strokeStyle = '#2a1408'; g.lineWidth = 3; g.stroke();
+  for (let i = -3; i <= 3; i++) { g.save(); g.translate(px + i * 8, fy + 20); g.rotate(i * .26 + Math.sin(t * .8 + i) * .03); g.fillStyle = i % 2 ? '#3f8a4a' : '#2f7a3c'; g.beginPath(); g.ellipse(0, -80, 22, 86, 0, 0, TAU); g.fill(); g.strokeStyle = '#143a1c'; g.lineWidth = 2.4; g.stroke(); g.restore(); }
+} });
+/* colleagues typing at the desks behind the glass monitors */
+FX.officeExtras = (o = {}) => ({ d: o.d ?? .115, draw(g, t) {
+  const fy = o.floor ?? 790, y = fy - 4; for (const k of o.desks || [0, 2]) { const x = 90 + k * 520, bob = Math.sin(t * 3 + k) * 1.4; g.save(); g.translate(x + 185, y - 124); g.fillStyle = ['#2a2018', '#3a2a22'][k % 2]; g.strokeStyle = '#120a06'; g.lineWidth = 3; g.beginPath(); g.ellipse(0, -176 + bob, 34, 38, 0, 0, TAU); g.fillStyle = ['#a87450', '#d49a6c'][k % 2]; g.fill(); g.stroke(); g.fillStyle = ['#1a1a22', '#3a1a2a'][k % 2]; g.beginPath(); g.ellipse(0, -176 + bob - 12, 36, 24, 0, Math.PI, TAU); g.fill(); g.restore(); g.fillStyle = ['#4a5a7a', '#8a4a5a'][k % 2]; g.beginPath(); g.roundRect(x + 120, y - 200 + bob, 130, 90, 30); g.fill(); g.strokeStyle = '#120a06'; g.lineWidth = 3; g.stroke(); }
+} });
+/* big out-of-focus leaves at the bottom corners: foreground depth. o: col, side:'both'|'l'|'r' */
+FX.fgPlants = (o = {}) => ({ d: o.d ?? .96, blur: o.blur ?? 7, draw(g, t) {
+  const col = o.col || '#0a1610', sides = o.side === 'l' ? [-1] : o.side === 'r' ? [1] : [-1, 1];
+  for (const sd of sides) { const bx = sd < 0 ? -80 : 2000; for (let i = 0; i < 7; i++) { const ang = -sd * (.12 + i * .2) + Math.sin(t * .7 + i * 1.3) * .04, len = 360 + (i % 3) * 90; g.save(); g.translate(bx, 1170); g.rotate(ang); g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(-60, -len * .35, -50, -len * .8, 0, -len); g.bezierCurveTo(50, -len * .8, 60, -len * .35, 0, 0); g.fillStyle = shade(col, (i % 2) * .08); g.fill(); g.restore(); } }
+} });
+/* swaying grass blades along a ground line. o: y, n, col, h, d, blur */
+FX.grass = (o = {}) => ({ d: o.d ?? .94, blur: o.blur ?? 2, draw(g, t) {
+  const r = rng(o.seed || 6), n = o.n || 90, h = o.h || 110; for (let i = 0; i < n; i++) { const x = -300 + r() * 2600, hh = h * (.5 + r() * .8), sw = Math.sin(t * 1.1 + i) * 10, w = 5 + r() * 6; g.fillStyle = mixc(o.col || '#2a4a2a', o.col2 || '#7aa05a', r() * .6); g.beginPath(); g.moveTo(x - w, o.y ?? 1090); g.quadraticCurveTo(x - w * .2 + sw * .4, (o.y ?? 1090) - hh * .6, x + sw, (o.y ?? 1090) - hh); g.quadraticCurveTo(x + w * .3 + sw * .4, (o.y ?? 1090) - hh * .6, x + w, o.y ?? 1090); g.closePath(); g.fill(); }
+} });
+/* butterflies drifting in lazy loops */
+FX.butterflies = (o = {}) => ({ d: o.d ?? .68, draw(g, t) {
+  const r = rng(o.seed || 12), n = o.n || 4; for (let i = 0; i < n; i++) { const cx = o.x0 + r() * (o.x1 - o.x0), cy = o.y0 + r() * (o.y1 - o.y0), ph = r() * 9, x = cx + Math.sin(t * .5 + ph) * 160, y = cy + Math.sin(t * .9 + ph * 1.7) * 60, fl = Math.abs(Math.sin(t * 9 + i)), col = ['#f6a8c8', '#ffd860', '#a8d8f6', '#f6f0e8'][i % 4]; g.save(); g.translate(x, y); g.rotate(Math.sin(t * .5 + ph) * .3); g.fillStyle = col; g.strokeStyle = 'rgba(30,15,20,.7)'; g.lineWidth = 1.6; for (const k of [-1, 1]) { g.beginPath(); g.ellipse(k * 11 * fl, -6, 14 * fl + 3, 20, k * .5, 0, TAU); g.fill(); g.stroke(); g.beginPath(); g.ellipse(k * 8 * fl, 10, 9 * fl + 2, 12, k * -.4, 0, TAU); g.fill(); g.stroke(); } g.strokeStyle = '#2a1a20'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, -18); g.lineTo(0, 18); g.stroke(); g.restore(); }
 } });
 
 /* ---- engine3/music.js ---- */
@@ -2593,7 +2686,8 @@ function evalCam(shot, t) {
   let [fx, fy, Z] = Array.isArray(k) ? k : [W / 2, H / 2, 1];
   const sh = c.shake ? c.shake * (shot._shakeEnv ? shot._shakeEnv(t) : 1) : 0;
   if (sh) { fx += Math.sin(t * 47.3) * sh + Math.sin(t * 91.7) * sh * .5; fy += Math.cos(t * 53.1) * sh + Math.cos(t * 83.3) * sh * .5; }
-  const roll = c.roll ? (Array.isArray(c.roll) ? keyAt(c.roll, t, 0) : c.roll) : 0;
+  let roll = c.roll ? (Array.isArray(c.roll) ? keyAt(c.roll, t, 0) : c.roll) : 0;
+  if (typeof CFG !== 'undefined' && CFG && CFG.handheld) { const hk = CFG.handheld === true ? 1 : CFG.handheld; fx += (Math.sin(t * .9 + 1) * 3.4 + Math.sin(t * 2.3) * 1.2) * hk; fy += (Math.cos(t * .7) * 2.8 + Math.cos(t * 1.9) * 1) * hk; roll += Math.sin(t * .5) * .16 * hk; }
   const dof = c.dof ? (Array.isArray(c.dof) ? keyAt(c.dof, t, 0) : c.dof) : 0;
   return { fx, fy, Z, roll, dof, focus: c.focus ?? .6 };
 }
@@ -2612,7 +2706,7 @@ function swapForms(e, t) {
 }
 function castItem(e) {
   return { d: e.d ?? .6, blur: e.blur, draw(gg, t) {
-    const x = val(e.x, t, 0), y = val(e.y, t, 0), s = val(e.s, t, 1), al = val(e.alpha, t, 1), rot = val(e.rot, t, 0);
+    const pop = e.pop !== undefined, x = val(e.x, t, 0), y = val(e.y, t, 0), s = val(e.s, t, 1) * (pop ? .86 + .14 * EASE.spring(clamp((t - e.pop) / .6)) : 1), al = val(e.alpha, t, 1) * (pop ? clamp((t - e.pop) / .16) : 1), rot = val(e.rot, t, 0), ol = e.outline ?? ((typeof CFG !== 'undefined' && CFG && CFG.outline) || 0);
     if (al <= .004) return;
     const pose = poseAt(e, t), wk = Array.isArray(e.walk) ? keyAt(e.walk, t, 0) : (e.walk ? 1 : 0);
     const st = { t: e.still ? (e.tOff || 0) : t + (e.tOff || 0), pose, walkAmt: wk, walkPh: t * (e.walkSpeed || 6.2), alpha: al, talk: !!e.talk && (e.talk === true || e.talk.some(([a, b]) => t >= a && t <= b)), props: e.props, blink: 0, hdx0: 0, mark: val(e.mark, t, 0), cover: val(e.cover, t, 0) };
@@ -2627,7 +2721,9 @@ function castItem(e) {
     if (silA > .004) { const oc = castItem._os || (castItem._os = mkCanvas(1600, 1500)), og = oc.getContext('2d'); og.setTransform(1, 0, 0, 1, 0, 0); og.clearRect(0, 0, 1600, 1500); og.translate(800, 1300); og.globalCompositeOperation = 'source-over'; draw(og);
       og.save(); og.globalCompositeOperation = 'source-atop'; og.globalAlpha = silA; og.fillStyle = e.sil.color || '#05070d'; og.fillRect(-800, -1300, 1600, 1500); og.restore();
       gg.globalAlpha = al; gg.drawImage(oc, -800, -1300); gg.globalAlpha = 1; }
-    else if (al < .995) { const oc = castItem._oc || (castItem._oc = mkCanvas(1600, 1500)), og = oc.getContext('2d'); og.setTransform(1, 0, 0, 1, 0, 0); og.clearRect(0, 0, 1600, 1500); og.translate(800, 1300); draw(og); gg.globalAlpha = al; gg.drawImage(oc, -800, -1300); gg.globalAlpha = 1; }
+    else if (ol > 0 || al < .995) { const oc = castItem._oc || (castItem._oc = mkCanvas(1600, 1500)), og = oc.getContext('2d'); og.setTransform(1, 0, 0, 1, 0, 0); og.clearRect(0, 0, 1600, 1500); og.translate(800, 1300); draw(og);
+      if (ol > 0) { const o2 = castItem._os2 || (castItem._os2 = mkCanvas(1600, 1500)), sg = o2.getContext('2d'); sg.setTransform(1, 0, 0, 1, 0, 0); sg.globalCompositeOperation = 'source-over'; sg.clearRect(0, 0, 1600, 1500); sg.drawImage(oc, 0, 0); sg.globalCompositeOperation = 'source-in'; sg.fillStyle = e.outlineCol || '#140c08'; sg.fillRect(0, 0, 1600, 1500); sg.globalCompositeOperation = 'source-over'; gg.globalAlpha = al; for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; gg.drawImage(o2, -800 + Math.cos(a) * ol, -1300 + Math.sin(a) * ol); } }
+      gg.globalAlpha = al; gg.drawImage(oc, -800, -1300); gg.globalAlpha = 1; }
     else draw(gg);
     gg.restore();
   } };
@@ -2803,29 +2899,30 @@ const L = (d, draw, extra) => Object.assign({ d, draw }, extra || {});
 const GOLDC = '#f0cf7a';
 
 /* ---------- backgrounds (each returns an array of layers) ---------- */
-const homeNight = (o = {}) => [FX.homeRoom(o), FX.dust({ n: 22, color: '#ffd9a0', size: 5, d: .8 })];
-const homeDay = (o = {}) => [FX.homeRoom(Object.assign({ wall0: '#8a6a50', wall1: '#d6b88c', lamp: [[0, .12]], win: { sky: ['#8ac4ec', '#cfe8f6', '#f6f2de'], moon: false, frame: '#5a4030' }, clock: [4, 10] }, o)), FX.dust({ n: 24, color: '#fff2c8', size: 5, d: .8 })];
-const streetDusk = (o = {}) => [FX.sky('rose', { stars: 0, glow: { x: 1200, y: 560, r: 900, a: .35, color: '#ffb070' } }), FX.clouds({ y: 220, d: .08, n: 7, col: ['#d8a8b0', '#6a4a62'], a: .6, speed: 5 }), FX.street(Object.assign({ y: 900 }, o)), FX.motes({ n: 36, color: '#ffd9a0', size: 2.4, d: .66 })];
-const officeDay = (o = {}) => [FX.office(Object.assign({}, o)), FX.dust({ n: 22, color: '#fffbe8', size: 5, d: .8 })];
+const homeNight = (o = {}) => [FX.homeRoom(o), FX.homeExtras(o), FX.dust({ n: 22, color: '#ffd9a0', size: 5, d: .8 }), FX.fgPlants({ col: '#050a08' })];
+const homeDay = (o = {}) => [FX.homeRoom(Object.assign({ wall0: '#8a6a50', wall1: '#d6b88c', lamp: [[0, .12]], win: { sky: ['#8ac4ec', '#cfe8f6', '#f6f2de'], moon: false, frame: '#5a4030' }, clock: [4, 10] }, o)), FX.homeExtras(o), FX.dust({ n: 24, color: '#fff2c8', size: 5, d: .8 }), FX.fgPlants({ col: '#2a4a24' })];
+const streetDusk = (o = {}) => [FX.sky('rose', { stars: 0, glow: { x: 1200, y: 560, r: 900, a: .35, color: '#ffb070' } }), FX.clouds({ y: 220, d: .08, n: 7, col: ['#d8a8b0', '#6a4a62'], a: .6, speed: 5 }), FX.street(Object.assign({ y: 900 }, o)), FX.motes({ n: 36, color: '#ffd9a0', size: 2.4, d: .66 }), Object.assign(FX.bokeh({ n: 8, a: .18, d: .95, x0: -100, x1: 2000, y0: 700, y1: 1100, color: '#ffb868', seed: 3 }), { blur: 9 })];
+const officeDay = (o = {}) => [FX.office(Object.assign({}, o)), FX.officeExtras({ desks: o.late ? [1] : [0, 2] }), FX.dust({ n: 22, color: '#fffbe8', size: 5, d: .8 }), FX.fgPlants({ col: o.late ? '#08100c' : '#1c3a22', side: 'l' })];
 const dawnPath = (o = {}) => [FX.sky('dawn', { stars: 0, glow: { x: o.sunX ?? 1330, y: 470, r: 1000, a: .6, color: '#fff0c0' } }), FX.sun(o.sunX ?? 1330, 470, 78, .03, { color: '#fff4cf' }), FX.clouds({ y: 250, d: .08, n: 7, col: ['#f2ead2', '#a8a898'], a: .6, speed: 5 }),
   FX.ridge({ y: 760, amp: 150, c1: '#7a8a82', c2: '#4a5a58', d: .15, seed: 6, a: .9 }), FX.ridge({ y: 840, amp: 120, c1: '#4a5a4a', c2: '#2a3a2e', d: .26, seed: 9 }),
   FX.tree({ x: 220, y: 900, s: 1.3, color: '#1c2a1e', d: .36, seed: 3 }), FX.tree({ x: 1750, y: 900, s: 1.1, color: '#1c2a1e', d: .36, seed: 5, flip: true }),
-  FX.path({ y0: 800, y1: 1250, wTop: 260, wBot: 2000, cx: 960, c0: '#b8a888', c1: '#6a5a44', d: .45 }), FX.fog({ y: 820, a: .2, d: .5, color: '#fff0d0' }), FX.motes({ n: 40, color: '#fff2c8', size: 2.4, d: .66 }), FX.petals({ n: 14, d: .7, vx: 60, vy: 24 })];
+  FX.path({ y0: 800, y1: 1250, wTop: 260, wBot: 2000, cx: 960, c0: '#b8a888', c1: '#6a5a44', d: .45 }), FX.fog({ y: 820, a: .2, d: .5, color: '#fff0d0' }), FX.motes({ n: 40, color: '#fff2c8', size: 2.4, d: .66 }), FX.petals({ n: 14, d: .7, vx: 60, vy: 24 }), FX.butterflies({ x0: 300, x1: 1700, y0: 520, y1: 800, n: 3 }), FX.grass({ y: 1100, col: '#2a4a2a', h: 130 })];
 const drySet = (o = {}) => [FX.sky('amber', { stars: 0, glow: { x: 960, y: 260, r: 1100, a: .55, color: '#fff0b8' } }), FX.sun(960, 250, 110, .03, { color: '#fff6d8' }), FX.ridge({ y: 780, amp: 130, c1: '#b8946a', c2: '#7a5a3e', d: .18, seed: 4 }),
   FX.cracks({ y: 820, c1: '#a8845a', c2: '#4a3220', d: .42 }), FX.dust({ n: 40, color: '#f6e0b0', size: 6, d: .9, wind: 40 }), FX.fog({ y: 860, a: .16, d: .5, color: '#f6d8a0' })];
 const zenSet = (o = {}) => [FX.sky('dawn', { stars: 0, glow: { x: 1400, y: 420, r: 1000, a: .5, color: '#fff0c8' } }), FX.sun(1400, 400, 70, .03, { color: '#fff4d8' }),
   FX.peak({ x: 420, y: 250, w: 640, h: 760, color: '#6a7a7c', d: .08 }), FX.peak({ x: 1500, y: 340, w: 760, h: 700, color: '#58686a', d: .12 }), FX.fog({ y: 600, a: .45, d: .14, color: '#e8e4d0', h: 220 }),
   FX.hall2({ x: 1180, y: 760, s: .9, d: .22 }), FX.bamboo({ x0: -200, x1: 700, y: 830, n: 12, d: .3, seed: 3 }), FX.bamboo({ x0: 1600, x1: 2200, y: 830, n: 8, d: .3, seed: 5 }), FX.fog({ y: 800, a: .22, d: .34, color: '#f4efdc' }),
-  FX.sandGarden({ y: 800, stones: o.stones || [{ x: 1500, r: 60 }, { x: 330, r: 80 }], d: .42 }), FX.birds({ y: 200, n: 4, color: '#3a4a50', d: .1 }), FX.petals({ n: 10, d: .7, vx: 40, vy: 30, colors: ['#f6e8c0', '#e8d098'], seed: 4 })];
+  FX.sandGarden({ y: 800, stones: o.stones || [{ x: 1500, r: 60 }, { x: 330, r: 80 }], d: .42 }), FX.birds({ y: 200, n: 4, color: '#3a4a50', d: .1 }), FX.petals({ n: 10, d: .7, vx: 40, vy: 30, colors: ['#f6e8c0', '#e8d098'], seed: 4 }), FX.shaft({ x: 700, w0: 40, w1: 260, a: .16, skew: 200, d: .4 }), FX.grass({ y: 1100, col: '#3a5a3a', h: 120, seed: 9 }), FX.fgPlants({ col: '#16301c', side: 'r' })];
 const lakeDawn = (o = {}) => [FX.sky('sunrise', { stars: 0, glow: { x: 960, y: 520, r: 1100, a: .7, color: '#ffe6a0' } }), FX.sun(960, 500, 96, .03, { color: '#fff6d8' }), FX.clouds({ y: 260, d: .08, n: 8, col: ['#ffe6c8', '#c89aa0'], a: .65, speed: 5 }),
-  FX.ridge({ y: 700, amp: 110, c1: '#7a6a8a', c2: '#4a4060', d: .14, seed: 7 }), FX.water({ y: 760, c0: '#f0b090', c1: '#7a5a8a', sunX: 960, d: .3 }), FX.lotus({ x: o.lx ?? 1500, y: 900, s: .5, d: .5 }), FX.birds({ y: 260, n: 5, color: '#4a3a5a', d: .1 }), FX.motes({ n: 46, color: '#fff2c8', size: 2.6, d: .66 }), FX.petals({ n: 18, d: .7, vx: 50, vy: 22 })];
+  FX.ridge({ y: 700, amp: 110, c1: '#7a6a8a', c2: '#4a4060', d: .14, seed: 7 }), FX.water({ y: 760, c0: '#f0b090', c1: '#7a5a8a', sunX: 960, d: .3 }), FX.lotus({ x: o.lx ?? 1500, y: 900, s: .5, d: .5 }), FX.birds({ y: 260, n: 5, color: '#4a3a5a', d: .1 }), FX.motes({ n: 46, color: '#fff2c8', size: 2.6, d: .66 }), FX.petals({ n: 18, d: .7, vx: 50, vy: 22 }), FX.grass({ y: 1100, col: '#4a3a5a', col2: '#9a7aa0', h: 160, n: 40, seed: 3 })];
 const mindSpace = (o = {}) => [FX.sky('indigo', { stars: 150, glow: { x: o.gx ?? 960, y: o.gy ?? 520, r: 900, a: .35, color: o.gc || '#8a9aff' } }), FX.mandala({ x: o.gx ?? 960, y: o.gy ?? 520, r: 560, d: .2, a: .26, speed: .05, color: '#c8d0ff' }), FX.fog({ y: 940, a: .22, d: .5, color: '#6a7aa8' }), FX.motes({ n: 50, color: '#cfd8ff', size: 2.4, d: .66 })];
 const gnd = (y, c1, c2) => FX.ground({ y, c1, c2, d: .45 });
 
+const crowd = (seed = 1) => Array.from({ length: 5 }, (_, i) => { const dir = (i + seed) % 2 ? 1 : -1; return { c: [CAST.vilT1, CAST.womanT, CAST.vilT3, CAST.dost, CAST.didi][i % 5], x: [[0, dir > 0 ? -300 - i * 260 : 2200 + i * 260], [16, dir > 0 ? 2500 : -600]], y: 905 + (i % 2) * 8, s: .4, d: .4, flip: dir < 0, walk: 1, walkSpeed: 4.6 + i * .5, pose: 'idle', sil: { color: '#1a1424', a: .74 }, blur: 2.2, shadow: false, outline: 0 }; });
 const BUB = (text, x, y, at, extra) => Object.assign({ text, x, y, at }, extra || {});
 
-VIDEO3({
-  title: 'ना कहना सीखिए — पीपल प्लीज़िंग', ending: 3.4, fadeIn: 1.2, capCurrent: true,
+const STORY = {
+  title: 'ना कहना सीखिए — पीपल प्लीज़िंग', ending: 3.4, fadeIn: 1.2, capCurrent: true, outline: 4.5, handheld: 1,
   music: { root: 'D', bpm: 52, seed: 11, level: 1 },
   shots: [
     /* ───────── 1. HOOK: tired and kind ───────── */
@@ -2850,7 +2947,7 @@ VIDEO3({
       cues: [{ at: 1.6, snd: 'hit', v: .7 }],
       layers: () => [...homeNight({ lamp: [[0, .5]] }), FX.bigWord({ text: 'हाँ', x: 1380, y: 520, size: 300, at: 1.6, color: '#8ae0a0', rot: -.08, spin: .5 }), FX.bubbles({ items: [BUB('हाँ, ठीक है, मैं कर दूंगा', 1060, 250, .5, { kind: 'speech', side: -1, size: 40 })] })],
       cast: [{ c: CAST.aman, x: 760, y: 1080, s: 1.4, pose: 'calm', talk: [[.6, 4]], acts: [[2.4, 'smirk', 1]] }],
-      cam: { keys: [[0, 790, 560, 1.28, 'out'], [4.6, 800, 540, 1.46, 'io']] } },
+      cam: { keys: [[0, 790, 560, 1.28, 'out'], [1.5, 790, 560, 1.3, 'io'], [1.85, 800, 540, 1.46, 'spring'], [4.6, 800, 540, 1.5, 'io']] } },
 
     { line: 'और फिर थोड़ी देर बाद आप अकेले बैठकर खुद पर गुस्सा करते हैं कि मैंने हाँ क्यों कहा?', tone: 'night', mood: 'despair', energy: .4, tr: 'dip',
       cues: [{ at: .3, snd: 'riser', dur: 3, v: .5 }, { at: 4.8, snd: 'hit', v: .5 }],
@@ -2865,7 +2962,7 @@ VIDEO3({
       cast: [{ c: CAST.aman, x: 960, y: 1000, s: 1.08, pose: 'chest', acts: [[.6, 'calm', 1]], glow: { r: 520, color: '#ffe3a0', a: .22 } }],
       cam: { keys: [[0, 960, 580, 1, 'io'], [4, 960, 540, 1.14, 'io']] } },
 
-    { line: 'क्योंकि आज हम उस एक आदत के बारे में बात करेंगे, जो बाहर से तो आपको बहुत "अच्छा इंसान" दिखाती है,', tone: 'rose', mood: 'wonder', energy: .42, tr: 'wipe',
+    { crowd: 1, line: 'क्योंकि आज हम उस एक आदत के बारे में बात करेंगे, जो बाहर से तो आपको बहुत "अच्छा इंसान" दिखाती है,', tone: 'rose', mood: 'wonder', energy: .42, tr: 'wipe',
       layers: () => [...streetDusk({}), FX.label({ text: 'अच्छा इंसान', x: 1180, y: 330, size: 64, at: 1.4, color: '#ffe9a8', world: true, glow: 30 })],
       cast: [{ c: CAST.dost, x: 1500, y: 960, s: .9, flip: true, pose: 'bless', talk: [[.2, 3]] }, { c: CAST.aunty, x: 1780, y: 955, s: .86, flip: true, pose: 'namaste', d: .58 },
         { c: CAST.aman, x: [[0, 140], [6.8, 1100]], y: 990, s: 1.04, walk: 1, walkSpeed: 5.2, pose: 'calm', glow: { r: 460, color: '#ffe9a8', a: .26 } }],
@@ -2879,16 +2976,16 @@ VIDEO3({
       cam: { keys: [[0, 960, 560, 1, 'io'], [6.6, 960, 520, 1.18, 'io']] } },
 
     /* ───────── 3. who is the most tired? ───────── */
-    { line: 'कभी आपने सोचा है कि दुनिया में सबसे ज़्यादा दुखी और थके हुए कौन लोग रहते हैं?', tone: 'rose', mood: 'wonder', energy: .4, tr: 'fade',
+    { crowd: 1, line: 'कभी आपने सोचा है कि दुनिया में सबसे ज़्यादा दुखी और थके हुए कौन लोग रहते हैं?', tone: 'rose', mood: 'wonder', energy: .4, tr: 'fade',
       layers: () => [...streetDusk({ lamps: [200, 900, 1600] }), FX.bigWord({ text: '?', x: 1560, y: 520, size: 420, at: 1.2, color: 'rgba(255,233,168,.55)', world: true, glow: 40 })],
       cast: [{ c: CAST.dost, x: [[0, 2100], [8, -300]], y: 950, s: .8, d: .5, flip: true, walk: 1, walkSpeed: 4.4, pose: 'weary' }, { c: CAST.didi, x: [[0, -300], [8, 2100]], y: 960, s: .84, d: .5, walk: 1, walkSpeed: 4.8, pose: 'weary' },
         { c: CAST.boss, x: [[0, 2300], [8, -100]], y: 965, s: .88, d: .52, flip: true, walk: 1, walkSpeed: 3.8, pose: 'weary' }, { c: CAST.aunty, x: [[0, -500], [8, 1900]], y: 975, s: .84, d: .52, walk: 1, walkSpeed: 4.2, pose: 'weary' },
         { c: CAST.aman, x: 960, y: 1010, s: 1.1, pose: 'weary', acts: [[3, 'grief', 1.4]] }],
       cam: { keys: [[0, 960, 560, 1, 'io'], [8, 960, 540, 1.1, 'io']] } },
 
-    { line: 'बुरे लोग नहीं—बल्कि वो अच्छे लोग, जो हर किसी को खुश रखने की कोशिश करते हैं।', tone: 'rose', mood: 'scheme', energy: .45, tr: 'fade',
+    { crowd: 1, line: 'बुरे लोग नहीं—बल्कि वो अच्छे लोग, जो हर किसी को खुश रखने की कोशिश करते हैं।', tone: 'rose', mood: 'scheme', energy: .45, tr: 'fade',
       layers: () => [...streetDusk({ lamps: [400, 1200, 1900] }), FX.hearts({ x: 960, y: 520, n: 12, t0: 1.2, spread: 300, rise: 120 })],
-      cast: [{ c: CAST.dost, x: 560, y: 975, s: 1.0, pose: 'plead', alpha: [[0, 0], [.5, 1]] }, { c: CAST.didi, x: 270, y: 975, s: .96, pose: 'plead', alpha: [[0, 0], [1.2, 1]] }, { c: CAST.boss, x: 1370, y: 985, s: 1.0, flip: true, pose: 'point', alpha: [[0, 0], [1.9, 1]] }, { c: CAST.aunty, x: 1640, y: 985, s: .98, flip: true, pose: 'plead', alpha: [[0, 0], [2.6, 1]] },
+      cast: [{ c: CAST.dost, x: 560, y: 975, s: 1.0, pose: 'plead', pop: 0.2 }, { c: CAST.didi, x: 270, y: 975, s: .96, pose: 'plead', pop: 0.9 }, { c: CAST.boss, x: 1370, y: 985, s: 1.0, flip: true, pose: 'point', pop: 1.6 }, { c: CAST.aunty, x: 1640, y: 985, s: .98, flip: true, pose: 'plead', pop: 2.3 },
         { c: CAST.aman, x: 960, y: 1010, s: 1.08, pose: 'calm', talk: [[1, 5]], glow: { r: 460, color: '#ffe9a8', a: .26 } }],
       cam: { keys: [[0, 960, 580, 1, 'io'], [6.2, 960, 560, 1.12, 'io']] } },
 
@@ -2906,7 +3003,7 @@ VIDEO3({
 
     { line: 'जो हमेशा सबकी बात माने और किसी का दिल न दुखाए।', tone: 'dawn', mood: 'calm', energy: .3, tr: 'fade',
       layers: () => [...dawnPath({ sunX: 1500 }), FX.hearts({ x: 960, y: 700, n: 10, t0: .8, spread: 500, rise: 140 })],
-      cast: [{ c: CAST.chacha, x: 1380, y: 960, s: .94, flip: true, pose: 'bless', talk: true }, { c: CAST.villager2, x: 520, y: 960, s: .62, pose: 'plead' }, { c: CAST.bachcha, x: 900, y: 985, s: .78, pose: 'bless', acts: [[2, 'namaste', .8]] }],
+      cast: [{ c: CAST.chacha, x: 1380, y: 960, s: .94, flip: true, pose: 'bless', talk: true }, { c: CAST.vilT3, x: 520, y: 960, s: .62, pose: 'plead' }, { c: CAST.bachcha, x: 900, y: 985, s: .78, pose: 'bless', acts: [[2, 'namaste', .8]] }],
       cam: { keys: [[0, 900, 600, 1, 'io'], [4.4, 1000, 580, 1.1, 'io']] } },
 
     { line: 'धीरे-धीरे यह बात हमारे दिमाग में इतनी गहरी बैठ जाती है कि हमें \'ना\' (No) कहने से डर लगने लगता है।', tone: 'indigo', mood: 'dread', energy: .55, tr: 'dip',
@@ -2918,7 +3015,7 @@ VIDEO3({
     { line: 'हमें लगता है कि अगर मैंने मना कर दिया, तो सामने वाला नाराज़ हो जाएगा, या मुझे स्वार्थी समझेगा।', tone: 'storm', mood: 'dread', energy: .6, tr: 'fade',
       cues: [{ at: 1.2, snd: 'hit', v: .5 }, { at: 3.6, snd: 'hit', v: .5 }],
       layers: () => [...mindSpace({ gc: '#ff4a3a', gy: 460 }), FX.label({ text: 'नाराज़', x: 440, y: 230, size: 64, at: 1, color: '#ff8a7a', world: true, glow: 26 }), FX.label({ text: 'स्वार्थी', x: 1480, y: 230, size: 64, at: 3.4, color: '#ff8a7a', world: true, glow: 26 })],
-      cast: [{ c: CAST.dost, x: 440, y: 990, s: .94, pose: 'rage', sil: { color: '#3a0a10', a: .78 }, d: .5, alpha: [[0, 0], [1, 1]] }, { c: CAST.aunty, x: 1480, y: 990, s: .94, flip: true, pose: 'point', sil: { color: '#3a0a10', a: .78 }, d: .5, alpha: [[0, 0], [3.4, 1]] },
+      cast: [{ c: CAST.dost, x: 440, y: 990, s: .94, pose: 'rage', sil: { color: '#3a0a10', a: .78 }, d: .5, pop: 0.7 }, { c: CAST.aunty, x: 1480, y: 990, s: .94, flip: true, pose: 'point', sil: { color: '#3a0a10', a: .78 }, d: .5, pop: 3.1 },
         { c: CAST.aman, x: 960, y: 1020, s: 1.1, pose: 'cower', acts: [[2.5, 'plead', 1], [5, 'cower', 1]] }],
       cam: { keys: [[0, 960, 560, 1, 'io'], [8, 960, 540, 1.1, 'io']], shake: 1.2 } },
 
@@ -2929,7 +3026,7 @@ VIDEO3({
       cast: [{ c: CAST.aman, x: 960, y: 1020, s: 1.1, pose: 'think', glow: { r: 480, color: '#cfd8ff', a: .2 } }],
       cam: { keys: [[0, 960, 600, 1, 'io'], [3.6, 960, 500, 1.2, 'io']] } },
 
-    { line: 'जब आप हर किसी को \'हाँ\' कहते हैं, तो असल में आप किसको \'ना\' कह रहे होते हैं?', tone: 'rose', mood: 'scheme', energy: .45, tr: 'fade',
+    { crowd: 1, line: 'जब आप हर किसी को \'हाँ\' कहते हैं, तो असल में आप किसको \'ना\' कह रहे होते हैं?', tone: 'rose', mood: 'scheme', energy: .45, tr: 'fade',
       cues: [{ at: 5.6, snd: 'sting', v: .6 }],
       layers: () => [...streetDusk({ lamps: [300, 1100, 1800] }), FX.bubbles({ items: [BUB('हाँ!', 520, 330, .8, { kind: 'speech', col: '#d8f4dc', side: 1 }), BUB('हाँ!', 320, 500, 1.6, { kind: 'speech', col: '#d8f4dc', side: 1 }), BUB('हाँ!', 1400, 330, 2.4, { kind: 'speech', col: '#d8f4dc', side: -1 }), BUB('हाँ!', 1620, 500, 3.2, { kind: 'speech', col: '#d8f4dc', side: -1 })] }), FX.bigWord({ text: '?', x: 960, y: 340, size: 300, at: 5.2, color: '#ff8a7a' })],
       cast: [{ c: CAST.dost, x: 560, y: 985, s: .98, pose: 'listen' }, { c: CAST.didi, x: 290, y: 985, s: .94, pose: 'listen' }, { c: CAST.boss, x: 1370, y: 990, s: 1.0, flip: true, pose: 'crossed' }, { c: CAST.aunty, x: 1640, y: 990, s: .96, flip: true, pose: 'listen' },
@@ -2940,7 +3037,7 @@ VIDEO3({
       cues: [{ at: 1.1, snd: 'hit', v: .9 }],
       layers: () => [...homeNight({ lamp: [[0, .2]], wall0: '#080b14', wall1: '#161c2a' }), FX.bigWord({ text: 'ना', x: 960, y: 640, size: 380, at: 1.1, color: '#ff5a48', rot: -.08, spin: .6, world: true })],
       cast: [{ c: CAST.aman, x: 560, y: 1000, s: 1.0, pose: 'plead', sil: { color: '#0a1020', a: .88 }, alpha: .85, d: .5 }, { c: CAST.aman, x: 1340, y: 1010, s: 1.08, flip: true, pose: 'stern', acts: [[1, 'proud', .6]] }],
-      cam: { keys: [[0, 960, 580, 1.05, 'out'], [3.6, 960, 560, 1.0, 'io']] } },
+      cam: { keys: [[0, 960, 580, 1.05, 'out'], [1.0, 960, 580, 1.0, 'io'], [1.2, 960, 560, 1.14, 'snap'], [3.6, 960, 560, 1.02, 'io']] } },
 
     { line: 'आप अपनी नींद को, अपनी सेहत को, अपने सपनों को और अपनी मानसिक शांति को \'ना\' कह रहे होते हैं।', tone: 'indigo', mood: 'despair', energy: .6, tr: 'dip',
       cues: [{ at: 1.5, snd: 'hit', v: .5 }, { at: 3.1, snd: 'hit', v: .5 }, { at: 4.7, snd: 'hit', v: .5 }, { at: 6.3, snd: 'gong', v: .8 }],
@@ -2963,8 +3060,8 @@ VIDEO3({
     { line: 'आप रास्ते में चलते जा रहे हैं, और जो भी मिलता है, आपसे थोड़ा पानी मांगता है।', tone: 'dawn', mood: 'scheme', energy: .4, tr: 'fade',
       layers: () => [...dawnPath({ sunX: 1560 })],
       cast: [{ c: CAST.aman, x: [[0, 260], [7.4, 1000]], y: 1010, s: 1.06, walk: 1, walkSpeed: 5, pose: 'hold', props: { R: 'glassF' } },
-        { c: CAST.woman2, x: 1300, y: 985, s: .92, flip: true, pose: 'plead', props: { R: 'glassE' }, alpha: [[0, 0], [1.2, 0], [1.8, 1]], d: .56 }, { c: CAST.villager2, x: 1520, y: 985, s: .9, flip: true, pose: 'plead', props: { R: 'glassE' }, alpha: [[0, 0], [2.8, 0], [3.4, 1]], d: .56 },
-        { c: CAST.elder1, x: 1720, y: 985, s: .88, flip: true, pose: 'plead', props: { R: 'glassE' }, alpha: [[0, 0], [4.4, 0], [5, 1]], d: .56 }, { c: CAST.dost, x: 1860, y: 985, s: .9, flip: true, pose: 'plead', props: { R: 'glassE' }, alpha: [[0, 0], [5.8, 0], [6.4, 1]], d: .56 }],
+        { c: CAST.womanT, x: 1300, y: 985, s: .92, flip: true, pose: 'plead', props: { R: 'glassE' }, pop: 1.4, d: .56 }, { c: CAST.vilT3, x: 1520, y: 985, s: .9, flip: true, pose: 'plead', props: { R: 'glassE' }, pop: 3.0, d: .56 },
+        { c: CAST.elderT, x: 1720, y: 985, s: .88, flip: true, pose: 'plead', props: { R: 'glassE' }, pop: 4.6, d: .56 }, { c: CAST.dost, x: 1860, y: 985, s: .9, flip: true, pose: 'plead', props: { R: 'glassE' }, pop: 6.0, d: .56 }],
       cam: { keys: [[0, 700, 580, 1, 'io'], [7.8, 1150, 580, 1.05, 'io']] } },
 
     { line: 'आप सबको खुश रखने के लिए थोड़ा-थोड़ा पानी सबके गिलास में डालते जाते हैं।', tone: 'dawn', mood: 'scheme', energy: .45, tr: 'fade',
@@ -2992,11 +3089,11 @@ VIDEO3({
     { line: 'और जिन लोगों का गिलास आपने भरा था, वे अपने रास्ते आगे बढ़ चुके होते हैं।', tone: 'amber', mood: 'despair', energy: .55, tr: 'fade',
       layers: () => [...drySet({}), FX.path({ y0: 790, y1: 1250, wTop: 120, wBot: 1500, cx: 1300, c0: '#c8a878', c1: '#7a5a3a', d: .44 })],
       cast: [{ c: CAST.aman, x: 520, y: 1020, s: 1.12, pose: 'grief', props: { R: 'glassE' }, acts: [[3, 'weary', 1]] },
-        { c: CAST.woman2, x: [[0, 900], [9, 1900]], y: 900, s: .6, d: .46, walk: 1, walkSpeed: 3.4, pose: 'proud', props: { R: 'glassF' } }, { c: CAST.villager2, x: [[0, 1050], [9, 2050]], y: 905, s: .58, d: .46, walk: 1, walkSpeed: 3.8, pose: 'proud', props: { R: 'glassF' } },
-        { c: CAST.elder1, x: [[0, 1200], [9, 2250]], y: 900, s: .56, d: .46, walk: 1, walkSpeed: 3.2, pose: 'proud', props: { R: 'glassF' } }, { c: CAST.dost, x: [[0, 1360], [9, 2400]], y: 905, s: .58, d: .46, walk: 1, walkSpeed: 3.6, pose: 'proud', props: { R: 'glassF' } }],
+        { c: CAST.womanT, x: [[0, 900], [9, 1900]], y: 900, s: .6, d: .46, walk: 1, walkSpeed: 3.4, pose: 'proud', props: { R: 'glassF' } }, { c: CAST.vilT3, x: [[0, 1050], [9, 2050]], y: 905, s: .58, d: .46, walk: 1, walkSpeed: 3.8, pose: 'proud', props: { R: 'glassF' } },
+        { c: CAST.elderT, x: [[0, 1200], [9, 2250]], y: 900, s: .56, d: .46, walk: 1, walkSpeed: 3.2, pose: 'proud', props: { R: 'glassF' } }, { c: CAST.dost, x: [[0, 1360], [9, 2400]], y: 905, s: .58, d: .46, walk: 1, walkSpeed: 3.6, pose: 'proud', props: { R: 'glassF' } }],
       cam: { keys: [[0, 900, 600, 1, 'io'], [9, 1100, 600, 1.0, 'io']] } },
 
-    { line: 'यही हमारी ज़िंदगी में हो रहा है। हम खाली गिलास लेकर दूसरों की प्यास बुझाने की कोशिश कर रहे हैं।', tone: 'rose', mood: 'despair', energy: .5, tr: 'fade',
+    { crowd: 1, line: 'यही हमारी ज़िंदगी में हो रहा है। हम खाली गिलास लेकर दूसरों की प्यास बुझाने की कोशिश कर रहे हैं।', tone: 'rose', mood: 'despair', energy: .5, tr: 'fade',
       layers: () => [...streetDusk({ lamps: [300, 1100, 1800] }), FX.glasses({ list: [{ x: 1560, y: 1050, s: 1.2, level: [[0, 0]], shadow: false }], d: .8 })],
       cast: [{ c: CAST.dost, x: [[0, 2100], [10, -200]], y: 950, s: .8, d: .5, flip: true, walk: 1, walkSpeed: 4, pose: 'crossed' }, { c: CAST.didi, x: [[0, -300], [10, 2100]], y: 960, s: .84, d: .5, walk: 1, walkSpeed: 4.4, pose: 'crossed' },
         { c: CAST.aman, x: 820, y: 1010, s: 1.1, pose: 'plead', props: { R: 'glassE' }, acts: [[5, 'grief', 1.4]] }],
@@ -3020,21 +3117,21 @@ VIDEO3({
       cast: [{ c: CAST.aman, x: 560, y: 1000, s: 1.06, pose: 'bow', props: { R: 'files' }, acts: [[2.4, 'weary', 1]] }, { c: CAST.boss, x: 1400, y: 990, s: 1.04, flip: true, pose: 'point', hdx: .8 }],
       cam: { keys: [[0, 960, 580, 1, 'io'], [6.4, 960, 560, 1.08, 'io']] } },
 
-    { line: 'जिस दिन आप सौ बार \'हाँ\' कहने के बाद एक बार भी \'ना\' कह देंगे,', tone: 'rose', mood: 'scheme', energy: .55, tr: 'fade',
+    { crowd: 1, line: 'जिस दिन आप सौ बार \'हाँ\' कहने के बाद एक बार भी \'ना\' कह देंगे,', tone: 'rose', mood: 'scheme', energy: .55, tr: 'fade',
       cues: [{ at: 5.4, snd: 'hit', v: .7 }],
       layers: () => [...streetDusk({ lamps: [300, 1100, 1800] }), L(.95, (g, t) => { const n = Math.floor(clamp(t / 4.6) * 100); TXT(g, 'हाँ × ' + NUMD(Math.max(1, n)), 340, 150, 96, '#8ae0a0', { glow: 20 }); }, { screen: true }), FX.bubbles({ items: [BUB('ना', 1110, 300, 5.2, { kind: 'speech', side: -1, size: 60, w: 160 })] })],
       cast: [{ c: CAST.dost, x: 560, y: 985, s: .98, pose: 'bless' }, { c: CAST.didi, x: 290, y: 985, s: .94, pose: 'bless' }, { c: CAST.boss, x: 1400, y: 990, s: 1.0, flip: true, pose: 'bless' }, { c: CAST.aunty, x: 1660, y: 990, s: .96, flip: true, pose: 'bless' },
         { c: CAST.aman, x: 960, y: 1015, s: 1.08, pose: 'calm', talk: [[5, 6.2]], acts: [[5, 'hold', .5]] }],
       cam: { keys: [[0, 960, 580, 1, 'io'], [6.6, 960, 560, 1.08, 'io']] } },
 
-    { line: 'लोग आपके पिछले सारे एहसान भूलकर आपको बुरा बना देंगे।', tone: 'storm', mood: 'dread', energy: .72, tr: 'flash', grade: { color: '#ff2a1a', a: .16 },
+    { crowd: 1, line: 'लोग आपके पिछले सारे एहसान भूलकर आपको बुरा बना देंगे।', tone: 'storm', mood: 'dread', energy: .72, tr: 'flash', grade: { color: '#ff2a1a', a: .16 },
       cues: [{ at: .1, snd: 'boom', v: .8 }, { at: 2.2, snd: 'hit', v: .6 }],
       layers: () => [...streetDusk({ lamps: [300, 1100, 1800] }), FX.bubbles({ items: [BUB('स्वार्थी!', 480, 260, .6, { kind: 'speech', col: '#ffd0c8', side: 1, size: 44 }), BUB('तुम बदल गए हो!', 1400, 250, 1.4, { kind: 'speech', col: '#ffd0c8', side: -1, size: 44 }), BUB('बुरा इंसान!', 1640, 400, 2.4, { kind: 'speech', col: '#ffd0c8', side: -1, size: 44 })] })],
       cast: [{ c: CAST.dost, x: 560, y: 985, s: .98, pose: 'rage', talk: true }, { c: CAST.didi, x: 290, y: 985, s: .94, pose: 'point' }, { c: CAST.boss, x: 1400, y: 990, s: 1.0, flip: true, pose: 'rage', talk: true }, { c: CAST.aunty, x: 1660, y: 990, s: .96, flip: true, pose: 'point' },
         { c: CAST.aman, x: 960, y: 1015, s: 1.08, pose: 'cower', acts: [[3, 'grief', 1.2]] }],
       cam: { keys: [[0, 960, 580, 1.08, 'out'], [5.4, 960, 580, 1.0, 'io']], shake: 2 } },
 
-    { line: 'इतना ही नहीं, जब आप बिना मन के किसी के लिए कुछ करते हैं, तो आपके अंदर एक अनकहा गुस्सा जमा होने लगता है।', tone: 'rose', mood: 'dread', energy: .6, tr: 'dip',
+    { crowd: 1, line: 'इतना ही नहीं, जब आप बिना मन के किसी के लिए कुछ करते हैं, तो आपके अंदर एक अनकहा गुस्सा जमा होने लगता है।', tone: 'rose', mood: 'dread', energy: .6, tr: 'dip',
       cues: [{ at: .3, snd: 'riser', dur: 6, v: .6 }],
       layers: () => [...streetDusk({ lamps: [500, 1300, 1900] }), FX.anger({ x: 960, y: 590, r: 140, level: [[0, 0], [1, .12], [8, 1]], d: .7 })],
       cast: [{ c: CAST.dost, x: 420, y: 985, s: .98, pose: 'point', talk: true }, { c: CAST.aman, x: 960, y: 1015, s: 1.1, pose: 'calm', props: { R: 'files' }, acts: [[.4, 'hold', .8]] }],
@@ -3091,13 +3188,13 @@ VIDEO3({
     { line: 'जब कोई तुम्हारी तरफ अपनी उम्मीदों का बोझ बढ़ाए, और तुम उसे न उठाओ, तो वह बोझ उसी के पास रह जाता है।', tone: 'dawn', mood: 'reveal', energy: .55, tr: 'fade',
       cues: [{ at: 5, snd: 'hit', v: .6 }],
       layers: () => [...zenSet({ stones: [{ x: 960, r: 50 }] })],
-      cast: [{ c: CAST.villager4, x: 560, y: 990, s: 1.0, pose: 'plead', props: { R: 'stone' }, acts: [[.5, 'hold', .8], [5.2, 'cower', 1.4]] }, { c: CAST.zenShishya, x: 1340, y: 990, s: 1.0, flip: true, pose: 'calm', acts: [[2.2, 'point', .8], [5.4, 'calm', 1]] }, { c: CAST.zenGuru, x: 960, y: 940, s: .72, d: .5, pose: 'bless' }],
+      cast: [{ c: CAST.vilT1, x: 560, y: 990, s: 1.0, pose: 'plead', props: { R: 'stone' }, acts: [[.5, 'hold', .8], [5.2, 'cower', 1.4]] }, { c: CAST.zenShishya, x: 1340, y: 990, s: 1.0, flip: true, pose: 'calm', acts: [[2.2, 'point', .8], [5.4, 'calm', 1]] }, { c: CAST.zenGuru, x: 960, y: 940, s: .72, d: .5, pose: 'bless' }],
       cam: { keys: [[0, 960, 600, 1, 'io'], [8.2, 900, 620, 1.18, 'io']] } },
 
     { line: 'तुम बुरे नहीं बनते, तुम बस अपनी सीमा तय करते हो।', tone: 'divine', mood: 'hope', energy: .6, tr: 'fade',
       cues: [{ at: 1.2, snd: 'chime', v: .8 }],
       layers: () => [...zenSet({ stones: [{ x: 1700, r: 60 }] }), L(.5, (g, t) => { const k = EASE.out(clamp((t - .8) / 1.8)); if (k <= 0) return; g.save(); g.lineCap = 'round'; g.globalCompositeOperation = 'lighter'; g.strokeStyle = rgba('#ffd890', .5); g.lineWidth = 34; g.beginPath(); g.moveTo(960, 780); g.lineTo(960, 780 + 340 * k); g.stroke(); g.globalCompositeOperation = 'source-over'; g.strokeStyle = '#fff0c0'; g.lineWidth = 8; g.beginPath(); g.moveTo(960, 780); g.lineTo(960, 780 + 340 * k); g.stroke(); g.restore(); }), FX.label({ text: 'सीमा', x: 960, y: 420, size: 90, at: 2, color: '#ffe9a8', box: false, glow: 30, world: true })],
-      cast: [{ c: CAST.zenShishya, x: 640, y: 1000, s: 1.02, pose: 'calm', glow: { r: 380, color: '#ffe9a8', a: .18 } }, { c: CAST.zenGuru, x: 330, y: 960, s: .9, pose: 'bless', d: .55 }, { c: CAST.villager4, x: 1300, y: 1000, s: 1.0, flip: true, pose: 'plead' }, { c: CAST.villager5, x: 1560, y: 970, s: .92, flip: true, pose: 'plead', d: .56 }],
+      cast: [{ c: CAST.zenShishya, x: 640, y: 1000, s: 1.02, pose: 'calm', glow: { r: 380, color: '#ffe9a8', a: .18 } }, { c: CAST.zenGuru, x: 330, y: 960, s: .9, pose: 'bless', d: .55 }, { c: CAST.vilT1, x: 1300, y: 1000, s: 1.0, flip: true, pose: 'plead' }, { c: CAST.vilT2, x: 1560, y: 970, s: .92, flip: true, pose: 'plead', d: .56 }],
       cam: { keys: [[0, 960, 620, 1, 'io'], [5, 960, 640, 1.15, 'io']] } },
 
     /* ───────── 9. 'No' is not a crime ───────── */
@@ -3126,18 +3223,18 @@ VIDEO3({
       cam: { keys: [[0, 960, 540, 1.06, 'out'], [4.4, 960, 540, 1, 'io']] } },
 
     /* ───────── 11. rule one ───────── */
-    { line: 'पहला नियम—तुरंत जवाब न दें।', tone: 'rose', mood: 'reveal', energy: .5, tr: 'wipe',
+    { crowd: 1, line: 'पहला नियम—तुरंत जवाब न दें।', tone: 'rose', mood: 'reveal', energy: .5, tr: 'wipe',
       cues: [{ at: .2, snd: 'chime', v: .7 }],
       layers: () => [...streetDusk({ lamps: [200, 1000, 1700] }), FX.ruleCard({ n: '१', title: 'तुरंत जवाब न दें', sub: 'पहला नियम', at: .2 }), FX.bubbles({ items: [BUB('भाई, ये कर दोगे?', 520, 330, .6, { kind: 'speech', side: 1, size: 40 })] }), L(.9, (g, t) => { const k = EASE.back(clamp((t - 1.4) / .5)); if (k <= 0) return; g.save(); g.translate(1230, 300); g.scale(k, k); g.fillStyle = '#ffe9a8'; g.shadowColor = '#ffd890'; g.shadowBlur = 26; g.beginPath(); g.roundRect(-46, -56, 32, 112, 8); g.fill(); g.beginPath(); g.roundRect(14, -56, 32, 112, 8); g.fill(); g.restore(); })],
       cast: [{ c: CAST.dost, x: 440, y: 990, s: 1.0, pose: 'plead', talk: [[.4, 2.4]] }, { c: CAST.aman, x: 1230, y: 1010, s: 1.06, flip: true, pose: 'calm', acts: [[1.2, 'point', .7]] }],
       cam: { keys: [[0, 860, 580, 1, 'io'], [4.2, 900, 560, 1.1, 'io']] } },
 
-    { line: 'जब भी कोई आपसे कोई काम कहे, उसी सेकंड \'हाँ\' या \'ना\' मत बोलिए।', tone: 'rose', mood: 'scheme', energy: .45, tr: 'fade',
+    { crowd: 1, line: 'जब भी कोई आपसे कोई काम कहे, उसी सेकंड \'हाँ\' या \'ना\' मत बोलिए।', tone: 'rose', mood: 'scheme', energy: .45, tr: 'fade',
       layers: () => [...streetDusk({ lamps: [200, 1000, 1700] }), FX.bubbles({ items: [BUB('भाई, एक काम है...', 520, 330, .4, { kind: 'speech', side: 1, size: 40 }), BUB('हाँ', 1170, 240, 2, { kind: 'speech', col: '#d8f4dc', side: -1, size: 52, w: 150, strike: 3.4 }), BUB('ना', 1400, 340, 3, { kind: 'speech', col: '#ffd8d0', side: -1, size: 52, w: 150, strike: 4.4 })] })],
       cast: [{ c: CAST.dost, x: 440, y: 990, s: 1.0, pose: 'plead', talk: [[.4, 2]] }, { c: CAST.aman, x: 1230, y: 1010, s: 1.06, flip: true, pose: 'listen', acts: [[3.6, 'chest', 1]] }],
       cam: { keys: [[0, 860, 580, 1, 'io'], [6, 960, 560, 1.1, 'io']] } },
 
-    { line: 'बस इतना कहिए—"मैं थोड़ा देखकर या अपना शेड्यूल चेक करके आपको बताता हूँ।"', tone: 'rose', mood: 'hope', energy: .45, tr: 'fade',
+    { crowd: 1, line: 'बस इतना कहिए—"मैं थोड़ा देखकर या अपना शेड्यूल चेक करके आपको बताता हूँ।"', tone: 'rose', mood: 'hope', energy: .45, tr: 'fade',
       cues: [{ at: 3, snd: 'chime', v: .6 }],
       layers: () => [...streetDusk({ lamps: [200, 1000, 1700] }), FX.bubbles({ items: [BUB('मैं थोड़ा देखकर या अपना शेड्यूल', 1180, 250, .8, { kind: 'speech', side: -1, size: 40 }), BUB('चेक करके आपको बताता हूँ', 1200, 360, 2.2, { kind: 'speech', side: -1, size: 40 })] })],
       cast: [{ c: CAST.dost, x: 440, y: 990, s: 1.0, pose: 'listen', acts: [[3.6, 'bless', 1]] }, { c: CAST.aman, x: 1230, y: 1010, s: 1.06, flip: true, pose: 'hold', props: { R: 'phone' }, talk: [[.8, 5]] }],
@@ -3162,7 +3259,7 @@ VIDEO3({
       cast: [{ c: CAST.aman, x: 960, y: 1015, s: 1.1, pose: 'cower', acts: [[5.2, 'calm', 1.2]] }],
       cam: { keys: [[0, 960, 580, 1, 'io'], [8, 960, 560, 1.1, 'io']] } },
 
-    { line: 'शांत और विनम्र आवाज़ में सीधा जवाब दीजिए—जैसे, "अभी मेरे पास समय नहीं है, लेकिन अगली बार ज़रूर कोशिश करूंगा"', tone: 'rose', mood: 'hope', energy: .5, tr: 'glow',
+    { crowd: 1, line: 'शांत और विनम्र आवाज़ में सीधा जवाब दीजिए—जैसे, "अभी मेरे पास समय नहीं है, लेकिन अगली बार ज़रूर कोशिश करूंगा"', tone: 'rose', mood: 'hope', energy: .5, tr: 'glow',
       cues: [{ at: .3, snd: 'bell', n: 5, v: .6 }],
       layers: () => [...streetDusk({ lamps: [200, 1000, 1700] }), FX.mandala({ x: 1260, y: 520, r: 380, d: .5, a: .22, speed: .06, color: '#ffe9a8' }), FX.bubbles({ items: [BUB('अभी मेरे पास समय नहीं है,', 1180, 240, .8, { kind: 'speech', side: -1, size: 40 }), BUB('लेकिन अगली बार ज़रूर कोशिश करूंगा', 1200, 350, 2.8, { kind: 'speech', side: -1, size: 40 })] })],
       cast: [{ c: CAST.dost, x: 440, y: 990, s: 1.0, pose: 'listen', acts: [[5, 'namaste', 1]] }, { c: CAST.aman, x: 1260, y: 1010, s: 1.06, flip: true, pose: 'chest', talk: [[.8, 6]], glow: { r: 440, color: '#ffe9a8', a: .22 } }],
@@ -3186,7 +3283,7 @@ VIDEO3({
       cast: [{ c: CAST.dost, x: 480, y: 1000, s: .8, pose: 'crossed', d: .55 }, { c: CAST.aman, x: 1400, y: 1030, s: 1.0, flip: true, pose: 'grief' }],
       cam: { keys: [[0, 960, 560, 1, 'io'], [8, 960, 560, 1.06, 'io']] } },
 
-    { line: 'अगर आपके \'ना\' कहने से कोई पांच मिनट के लिए नाराज़ हो भी जाता है, तो होने दीजिए।', tone: 'rose', mood: 'calm', energy: .4, tr: 'fade',
+    { crowd: 1, line: 'अगर आपके \'ना\' कहने से कोई पांच मिनट के लिए नाराज़ हो भी जाता है, तो होने दीजिए।', tone: 'rose', mood: 'calm', energy: .4, tr: 'fade',
       cues: [{ at: 4.6, snd: 'chime', v: .7 }],
       layers: () => [...streetDusk({ lamps: [200, 1000, 1700] }), FX.anger({ x: 560, y: 330, r: 90, level: [[0, .9], [4.6, 0]], always: true, d: .7 }), FX.countdown({ x: 1560, y: 400, r: 120, t0: .2, from: 5, per: .9, color: '#8ae0a0' }), FX.label({ text: 'मिनट', x: 1560, y: 600, size: 44, at: .4, color: '#cfe8d0', box: false, world: true })],
       cast: [{ c: CAST.dost, x: 560, y: 990, s: 1.0, pose: 'crossed', hdx: .9, acts: [[4.4, 'calm', 1.2]] }, { c: CAST.aman, x: 1100, y: 1010, s: 1.06, flip: true, pose: 'calm' }],
@@ -3220,7 +3317,7 @@ VIDEO3({
     { line: 'जिस दिन आप अपनी सीमाएं तय करना सीख जाएंगे, उसी दिन से असली लोग आपकी असली कद्र करना शुरू करेंगे।', tone: 'sunrise', mood: 'triumph', energy: .88, tr: 'flash',
       cues: [{ at: .2, snd: 'gong', v: .9 }, { at: 3.4, snd: 'chime', v: .8 }],
       layers: () => [...dawnPath({ sunX: 960 }), L(.44, (g, t) => { const k = EASE.out(clamp(t / 1.6)); g.save(); g.translate(960, 1010); g.scale(1, .22); g.globalCompositeOperation = 'lighter'; g.strokeStyle = rgba('#ffd890', .6 * k); g.lineWidth = 30; g.beginPath(); g.arc(0, 0, 330 * k, 0, TAU); g.stroke(); g.globalCompositeOperation = 'source-over'; g.strokeStyle = '#fff0c0'; g.lineWidth = 8; g.beginPath(); g.arc(0, 0, 330 * k, 0, TAU); g.stroke(); g.restore(); }), FX.petals({ n: 30, d: .72, vx: 80, vy: 30 }), FX.hearts({ x: 960, y: 700, n: 14, t0: 2.4, spread: 700, rise: 150 })],
-      cast: [{ c: CAST.didi, x: 330, y: 995, s: 1.0, pose: 'namaste', alpha: [[0, 0], [2, 1]] }, { c: CAST.dost, x: 1560, y: 995, s: 1.02, flip: true, pose: 'namaste', alpha: [[0, 0], [2.6, 1]] }, { c: CAST.boss, x: 150, y: 960, s: .84, d: .5, pose: 'namaste', alpha: [[0, 0], [3.2, 1]] }, { c: CAST.chacha, x: 1760, y: 960, s: .84, d: .5, flip: true, pose: 'bless', alpha: [[0, 0], [3.8, 1]] },
+      cast: [{ c: CAST.didi, x: 330, y: 995, s: 1.0, pose: 'namaste', pop: 1.7 }, { c: CAST.dost, x: 1560, y: 995, s: 1.02, flip: true, pose: 'namaste', pop: 2.3 }, { c: CAST.boss, x: 150, y: 960, s: .84, d: .5, pose: 'namaste', pop: 2.9 }, { c: CAST.chacha, x: 1760, y: 960, s: .84, d: .5, flip: true, pose: 'bless', pop: 3.5 },
         { c: CAST.aman, x: 960, y: 1020, s: 1.1, pose: 'calm', acts: [[1, 'proud', 1.4]], glow: { r: 560, color: '#ffe3a0', a: .35 } }],
       cam: { keys: [[0, 960, 600, 1.1, 'out'], [9, 960, 580, 1.0, 'io']] } },
 
@@ -3248,7 +3345,9 @@ VIDEO3({
       cast: [{ c: CAST.aman, x: 960, y: 1030, s: 1.0, pose: 'namaste', glow: { r: 520, color: '#ffe3a0', a: .3 } }],
       cam: { keys: [[0, 960, 620, 1.2, 'out'], [6, 960, 540, 1, 'io']] } },
   ]
-});
+};
+STORY.shots.forEach((sh, i) => { if (sh.crowd) sh.cast = [...crowd(i), ...(sh.cast || [])]; });
+VIDEO3(STORY);
 
 })();
 </script>
