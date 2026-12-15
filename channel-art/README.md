@@ -1,6 +1,6 @@
-# Channel art
-
-- `profile.png` (800x800): YouTube profile picture. YouTube shows it as a circle; everything important is inside the circle.
-- `banner.png` (2560x1440): YouTube channel banner. The name and tagline sit inside the safe area for phones, desktop and TV (1546x423 in the centre).
-- `*.svg` / `*.html`: sources. `make.js` generates them (`node channel-art/make.js`). Uses the same fonts and colours as the videos (night sky, gold name, Krishna's bansuri with a peacock feather, in front of the Sudarshan Chakra).
-- `watermark.png` (150x150, transparent background): YouTube video watermark. Chakra and bansuri only, no text, so it stays clear when small.
+# Learn and Live channel art
+- `thumbnail-en.jpg` 1280x720 thumbnail for the People Pleasing video (English)
+- `profile.png` 800x800 channel profile photo
+- `banner.png` 2560x1440 channel banner (text sits in the 1546x423 safe area)
+Rebuild: `node tools/build3.js channel-art/hero`, screenshot its page to `hero.png` (green background), then `bash channel-art/shoot.sh`
+(edit text/layout in `compose.tpl.html`; font: Noto Sans ExtraCondensed Black, OFL).
