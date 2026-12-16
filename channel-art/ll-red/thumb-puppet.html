@@ -81,9 +81,11 @@ function strings(){const c=f;const tips=[[770,178],[1225,178],[1495,178],[1830,1
  /* text */
  const T=(t,x,y,s,fill,o={})=>{g.save();g.font=s+'px Cond';g.lineJoin='round';g.translate(x,y);g.rotate(o.rot||0);g.fillStyle='#000';g.fillText(t,s*.05,s*.055);g.strokeStyle='#000';g.lineWidth=s*.15;g.strokeText(t,0,0);if(o.glow){g.shadowColor=o.glow;g.shadowBlur=s*.3}g.fillStyle=fill;g.fillText(t,0,0);g.restore();};
  const fit=(t,s,m)=>{g.font=s+'px Cond';const w=g.measureText(t).width;return w>m?s*m/w:s};
- const ns=fit('NICE',620,700);g.font=ns+'px Cond';const nw=g.measureText('NICE').width;
- T('TOO',80,930-ns*.74-40,ns*.62,'#fff',{rot:-.03});
- T('NICE',70,930,ns,'#fff',{rot:-.03});
- T('?',70+nw+14,930,ns*.9,'#e5161c',{rot:-.03,glow:'rgba(255,40,30,.9)'});
+ const rot=-.035;
+ T('THEY',70,440,230,'#fff',{rot});
+ T('USE',60,745,400,'#ffd21f',{rot,glow:'rgba(255,190,0,.55)'});
+ T('YOU',66,1030,400,'#fff',{rot});
+ g.font='400px Cond';const yw=g.measureText('YOU').width;
+ T('?',66+yw+22,1030,400,'#ffd21f',{rot,glow:'rgba(255,190,0,.55)'});
  document.title='ready';})();
 </script>
