@@ -1,4 +1,4 @@
-# हल्की बूंदाबांदी — Thumbnail — Recording script
+# The Region-Beta Paradox — Thumbnail — Recording script
 
 Total length: **0:06.0** · 1 shots · 16:9
 
