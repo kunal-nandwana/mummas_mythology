@@ -65,7 +65,7 @@ function castItem(e) {
     const pop = e.pop !== undefined, x = val(e.x, t, 0), y = val(e.y, t, 0), s = val(e.s, t, 1) * (pop ? .86 + .14 * EASE.spring(clamp((t - e.pop) / .6)) : 1), al = val(e.alpha, t, 1) * (pop ? clamp((t - e.pop) / .16) : 1), rot = val(e.rot, t, 0), ol = e.outline ?? ((typeof CFG !== 'undefined' && CFG && CFG.outline) || 0);
     if (al <= .004) return;
     const pose = poseAt(e, t), wk = Array.isArray(e.walk) ? keyAt(e.walk, t, 0) : (e.walk ? 1 : 0);
-    const st = { t: e.still ? (e.tOff || 0) : t + (e.tOff || 0), pose, walkAmt: wk, walkPh: t * (e.walkSpeed || 6.2), alpha: al, talk: !!e.talk && (e.talk === true || e.talk.some(([a, b]) => t >= a && t <= b)), props: e.props, blink: 0, hdx0: 0, mark: val(e.mark, t, 0), cover: val(e.cover, t, 0) };
+    const st = { t: e.still ? (e.tOff || 0) : t + (e.tOff || 0), pose, walkAmt: wk, walkPh: t * (e.walkSpeed || 6.2), alpha: al, talk: !!e.talk && (e.talk === true || e.talk.some(([a, b]) => t >= a && t <= b)), props: e.props, blink: 0, hdx0: 0, mark: val(e.mark, t, 0), cover: val(e.cover, t, 0), opt: e.opt };
     /* swap: [{t,c,dur}] turns this actor into another character with a cross-fade (disguise, shape-shift); sil: {color,a} paints the actor as a flat silhouette */
     const forms = swapForms(e, t), silA = e.sil ? val(e.sil.a, t, 1) : 0;
     if (e.hdx !== undefined) pose.hdx = val(e.hdx, t, 0);
@@ -175,6 +175,7 @@ function drawFrame(t) {
     renderShot(gA, CFG, i, local); renderShot(gB, CFG, pi, pl);
     g.fillStyle = '#000'; g.fillRect(0, 0, W, H); composite(g, cvA, cvB, local / trd, type, s);
   } else renderShot(g, CFG, i, local);
+  if (CFG.paint && typeof PT !== 'undefined') PT.apply(g, t, CFG, s, local); /* painted pack: oil-paint filter + canvas texture (opt-in) */
   post(g, t, PLAN, CFG, s);
   updateCaption(t, i, local);
   curShot = i;
@@ -211,7 +212,7 @@ function VIDEO3(cfg) {
   if (q.has('target') && +q.get('target') > 5) { cfg.target = +q.get('target'); cfg.minShot = 1.3; } /* render3 passes the voice length */
   if (q.has('anchors')) { try { cfg.anchors = JSON.parse(q.get('anchors')); } catch (e) { } }
   PLAN = planTiming(cfg);
-  CFG._noText = q.has('notext'); CFG._noMusic = q.has('nomusic') || render;
+  CFG._noText = q.has('notext'); CFG._noMusic = q.has('nomusic') || render || cfg.music === false; /* music:false = no music track at all (the owner adds his own) */
   document.title = cfg.title || 'Mumma\'s Mythology';
   stage = document.createElement('div'); stage.id = 'stage'; document.body.appendChild(stage);
   if (cfg.format === 'short') { stage.style.width = CW + 'px'; stage.style.height = H + 'px'; stage.style.left = '50%'; stage.setAttribute('data-short', '1'); }
@@ -232,7 +233,7 @@ function VIDEO3(cfg) {
   window.__ENGINE.musicWav = async () => { await ready; if (!musicBuf) return null; return wavBytes(musicBuf); };
 }
 function buildUI() {
-  const bar = document.createElement('div'); bar.id = 'ui'; bar.innerHTML = `<button id="pl">▶</button><input id="br" type="range" min="0" max="1000" value="0"><span id="tm">0:00</span><button id="mu">♪</button><span id="st">Making music…</span>`; document.body.appendChild(bar);
+  const bar = document.createElement('div'); bar.id = 'ui'; bar.innerHTML = `<button id="pl">▶</button><input id="br" type="range" min="0" max="1000" value="0"><span id="tm">0:00</span><button id="mu">♪</button><span id="st">${CFG._noMusic ? '' : 'Making music…'}</span>`; document.body.appendChild(bar);
   ui.play = bar.querySelector('#pl'); ui.bar = bar.querySelector('#br'); ui.time = bar.querySelector('#tm'); ui.status = bar.querySelector('#st');
   ui.play.onclick = () => playing ? pause() : play(); ui.bar.oninput = () => seekTo(ui.bar.value / 1000 * PLAN.duration);
   bar.querySelector('#mu').onclick = () => { muted = !muted; if (muted) stopAudio(); else if (playing) startAudio(tNow); };
