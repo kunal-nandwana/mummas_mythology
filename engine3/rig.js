@@ -58,7 +58,7 @@ const POSES = {
   limp4: mkPose({ aL: 8, bL: 4, aR: 28, bR: 30, tilt: -9, lid: 1, smile: -.3, brow: .5, bob: 8 }),
   japa: mkPose({ aL: 26, bL: 168, aR: 26, bR: 168, tilt: 2, lid: 1, smile: .18, brow: .1, bob: 4, fanA: 60, fanS: 20 }),
 };
-function lerpPose(a, b, k) { const o = {}; for (const key in POSE_DEF) o[key] = lerp(a[key], b[key], k); return o; }
+function lerpPose(a, b, k) { const o = {}; for (const key in POSE_DEF) o[key] = lerp(a[key] ?? POSE_DEF[key], b[key] ?? POSE_DEF[key], k); return o; }
 function poseAt(entry, t) {
   let cur = POSES[entry.pose || 'idle'] || POSES.idle;
   const acts = entry.acts || [];

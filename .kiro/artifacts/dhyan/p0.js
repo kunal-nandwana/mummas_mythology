@@ -1,0 +1,18 @@
+/* "ध्यान वापस लीजिए" (attention / Shiny Object Syndrome). Long-form 16:9 on engine3 + the PAINTED pack (Dec 2026).
+   Look: oil-paint filter + canvas texture on everything (VIDEO3 paint:{}), painted profile figures (Ira, Kabir) with a real skeleton, no music (owner adds his own).
+   Visual idea: attention is a flame. It is split into a hundred flames (moths chase every bright lamp), and four habits gather it back into one steady light.
+   Arc: phone glow -> the table and the cinema beam -> shiny objects (moths) -> the cost (loop, drain) -> four habits -> one steady flame among a restless world. */
+const WARM = { x: -.6, y: -.5, col: '#ffb870', k: .55 }, COLD = { x: 1, y: -.2, col: '#9fd8ff', k: .75 }, RIM = { x: -1, y: -.35, col: '#ffcf90', k: .85 }, DAWN = { x: 1, y: -.2, col: '#ffd7a0', k: .6 };
+const FY = 950; /* feet line of the people in rooms */
+const ira = (o) => Object.assign({ c: CAST.ira, y: FY, s: 1.25 }, o), kabir = (o) => Object.assign({ c: CAST.kabir, y: FY, s: 1.25 }, o);
+const nightRoom = (o = {}) => [PT.room('nr' + (o.k || ''), { wall: o.wall || ['#0c1124', '#1a2040'], floor: ['#241c2c', '#0c0810'], win: o.win === false ? null : { x: 1180, y: 120, w: 520, h: 430, sky: o.sky || ['#0a1030', '#3a3a70'], moon: o.moon !== false, frame: o.frame }, shelf: o.shelf === false ? null : { x: 130, y: 400, w: 440 }, plant: { x: 1800, y: 770 }, seed: 3 })];
+const screens = (n, seed) => PT.cards({ n, seed, area: [200, 100, 1800, 700], d: .8, spread: 4, a: .75 });
+const tableRoom = (o = {}) => [PT.room('tbl' + (o.cold || ''), { wall: o.cold ? ['#12142a', '#262a48'] : ['#2a1c1a', '#4a3228'], floor: ['#3a2418', '#140c08'], shelf: { x: 120, y: 360, w: 360 }, plant: { x: 1790, y: 770 }, curtain: { x: 1480, y: 0, w: 440, h: 800, col: '#6a2a2a' }, seed: 5 })];
+const TABLE = (book) => ({ x: 410, y: FY, w: 880, s: 1.25, h: 318, col: '#5a3a28', items: [{ k: 'openbook', x: 440 }, { k: 'mug', x: 130 }, { k: 'mug', x: 760, col: '#c8a878' }] });
+const voidNight = (o = {}) => [PT.sky('vn', [[0, '#05071a'], [.6, '#10183a'], [1, '#1c2448']], { glows: [[o.gx ?? 1100, o.gy ?? 700, 900, o.gc || '#3a4a8a', .35, .5]] }), PT.stars('vns', { seed: 6, h: 800 }), PT.hills({ y: 820, amp: 120, c1: '#0c1128', c2: '#05071a', d: .15, seed: 2 }), PT.ground('vng', 900, '#0c1028', '#04060f', { d: .45, rim: o.rim || '#3a4a8a', rimA: .3 })];
+const deskScene = (o = {}) => [...nightRoom({ k: o.k || '' }), PT.desk({ x: 880, y: FY, w: 760, s: 1.25, items: o.items || [] }), PT.chair({ x: 660, y: FY, s: 1.25 })];
+const SITX = 660;
+const L1 = ['बिजली का बिल भरना', 'जिम फिर से शुरू करना', 'वो ऑनलाइन कोर्स', 'अपनी पहली किताब पूरी करना', 'माँ को फ़ोन करना', 'नया बिज़नेस आइडिया', 'रील एडिट करना सीखना'];
+const dayNook = (o = {}) => [PT.room('nook' + (o.k || ''), { wall: ['#d8c4a0', '#b89a74'], floor: ['#8a6a48', '#4a3422'], win: { x: 1140, y: 90, w: 600, h: 500, sky: ['#8ac4ec', '#f6e8c0'], lights: false, frame: '#6a4a30' }, shelf: { x: 130, y: 400, w: 420 }, plant: { x: 1840, y: 780 }, seed: 11 }), PT.shaft('nsh' + (o.k || ''), { x0: 1180, y0: 140, w0: 480, x1: 640, y1: 1000, w1: 700, col: '#fff0c0', a: .34, d: .35 })];
+const studio = (o = {}) => [PT.room('stu' + (o.k || ''), { wall: ['#3a2a28', '#5a463a'], floor: ['#4a3422', '#1a1008'], win: { x: 1260, y: 110, w: 460, h: 420, sky: ['#6a7ab0', '#f0c890'], lights: false, moon: false, frame: '#3a2a22' }, shelf: { x: 120, y: 330, w: 300 }, seed: 14 }), PT.shaft('stsh' + (o.k || ''), { x0: 1300, y0: 130, w0: 380, x1: 700, y1: 1000, w1: 600, col: '#ffd890', a: .3, d: .35 })];
+const EAS = (progs) => [[330, 960, .95], [720, 960, .95], [1110, 960, .95]].map(([x, y, s], i) => PT.easel({ x, y, s, prog: progs[i], kind: i, d: .55 }));
