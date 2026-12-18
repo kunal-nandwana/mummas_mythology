@@ -59,7 +59,7 @@ if (voice && VTARGET) { try { const tf = path.join(DIR, 'voice-taps.json'), j = 
   const inA = []; if (wav) inA.push('-i', wavPath); if (bgmWav) inA.push('-i', bgmWav); if (voice) inA.push('-i', voice);
   let filt = [], map = [];
   if (wav && voice) { filt = ['-filter_complex', `[1:a]volume=${MV}[m];[2:a]highpass=f=70,loudnorm=I=-16[v];[v]asplit[v1][v2];[m][v2]sidechaincompress=threshold=0.04:ratio=8:attack=20:release=500[md];[v1][md]amix=inputs=2:duration=longest:normalize=0[a]`]; map = ['-map', '0:v', '-map', '[a]']; }
-  else if (bgmWav && voice) { const BV = +opt('musicvol') || 1; filt = ['-filter_complex', `[1:a]volume=${BV}[m];[2:a]highpass=f=70,loudnorm=I=-16:TP=-1.5[v];[v]asplit[v1][v2];[m][v2]sidechaincompress=threshold=0.03:ratio=6:attack=30:release=700:makeup=1[md];[v1][md]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.89[a]`]; map = ['-map', '0:v', '-map', '[a]']; }
+  else if (bgmWav && voice) { const BV = +opt('musicvol') || 1; filt = ['-filter_complex', `[1:a]volume=${BV}[m];[2:a]highpass=f=70,loudnorm=I=-16:TP=-1.5[v];[v]asplit[v1][v2];[m][v2]sidechaincompress=threshold=0.04:ratio=3:attack=30:release=700:makeup=1[md];[v1][md]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.89[a]`]; map = ['-map', '0:v', '-map', '[a]']; }
   else if (bgmWav) { filt = ['-filter_complex', `[1:a]volume=${(+opt('musicvol') || 1) * 1.8}[a]`]; map = ['-map', '0:v', '-map', '[a]']; }
   else if (wav) { filt = ['-filter_complex', `[1:a]volume=${MV * 1.6}[a]`]; map = ['-map', '0:v', '-map', '[a]']; }
   else if (voice) { map = ['-map', '0:v', '-map', '1:a']; }

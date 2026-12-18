@@ -1,7 +1,7 @@
 /* Background-music helper for render3.js (engine3 videos).
    Takes YOUR track from music/ (or --music <part of file name>) and makes a ready-to-mix WAV exactly as long as the video:
      - loops the track as many times as needed; every join is a 3 s equal-power cross-fade (no click, no jump)
-     - levels it (loudnorm to about -28 LUFS, i.e. well below your voice at -16 LUFS)
+     - levels it (loudnorm to about -23 LUFS, i.e. well below your voice at -16 LUFS)
      - 2 s fade-in at the start, 4 s fade-out at the end
    Used by tools/render3.js. Can also be run alone:  node tools/bgm.js <seconds> [part-of-file-name]   (writes music/.bgm-test.wav) */
 const fs = require('fs'), path = require('path'), { spawnSync } = require('child_process');
@@ -20,7 +20,7 @@ function probe(file) {
 /* returns { copies, xfade } or throws */
 function make(track, dur, outWav, o = {}) {
   const L = probe(track); if (!L) throw new Error('cannot read the length of ' + track);
-  const X = Math.max(0.5, Math.min(o.xfade || 3, L / 4)), LUFS = o.lufs || -28;
+  const X = Math.max(0.5, Math.min(o.xfade || 3, L / 4)), LUFS = o.lufs || -23;
   const copies = L >= dur ? 1 : Math.ceil((dur - X) / (L - X));
   const inputs = []; for (let i = 0; i < copies; i++) inputs.push('-i', track);
   const prep = i => `[${i}:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo[s${i}]`;
