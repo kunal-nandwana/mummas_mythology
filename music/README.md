@@ -24,3 +24,10 @@ Hear all of them: `node tools/scene-audio.js preview` → files appear in `music
 
 Loudness: the music dips gently while you speak and swells a little with each scene's mood. To change it, run
 `node tools/render.js <video> --musicvol 0.8` (louder) or `--musicvol 0.3` (softer).
+
+## Long videos made with engine3 (`render3.js`, e.g. dhyan-wapas-long-form)
+
+Your track in this folder is looped automatically to the length of your voice: the track repeats as many times as needed,
+every join is a 3 s cross-fade, the level is set about 12 dB under your voice, the music dips further while you speak,
+and it fades in (2 s) and out (4 s). Nothing to do except put the file here.
+`--musicvol 1.5` = louder, `0.6` = softer, `--music flute` = pick another file, `--nomusic` = voice only.
