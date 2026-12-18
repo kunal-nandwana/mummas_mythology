@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* =====================================================================
-   RENDER (engine3):  node tools/render3.js <topic-folder> [--voice file] [--fps 30] [--draft] [--musicvol 0.45]
+   RENDER (engine3):  node tools/render3.js <topic-folder> [--voice file] [--fps 30] [--draft] [--musicvol 0.45] [--music name] [--nomusic]
    Makes <topic>/<topic>.mp4 on the owner's Mac (needs ffmpeg + Playwright, same as tools/render.js).
    16:9 story.js (no format set) -> 1920x1080. story.js with VIDEO3({format:'short',...}) -> 1080x1920 (9:16 Short).
    Picture : every frame is drawn by __ENGINE.seek(t) and captured. Sound: the video's own composed music (from the tone map), plus
@@ -46,13 +46,25 @@ if (voice && VTARGET) { try { const tf = path.join(DIR, 'voice-taps.json'), j = 
   const wav = await page.evaluate(async () => { const b = await window.__ENGINE.musicWav(); if (!b) return null; let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); });
   if (wav) fs.writeFileSync(wavPath, Buffer.from(wav, 'base64'));
   const out = path.join(DIR, topic + (DRAFT ? '-draft' : '') + '.mp4'), n = Math.ceil(dur * FPS);
-  const inA = []; if (wav) inA.push('-i', wavPath); if (voice) inA.push('-i', voice);
+  /* YOUR background track from music/ (first file, or --music <part of name>; --nomusic = none). Used when the story has no composed music (music:false).
+     tools/bgm.js loops it to the video length with cross-fades, levels it and fades it in/out. */
+  let bgmWav = null;
+  if (!wav && !opt('nomusic') && !opt('noextmusic')) {
+    const bgm = require('./bgm'), name = bgm.findTrack(opt('music'));
+    if (name) { try { bgmWav = path.join(DIR, '.bgm.wav'); const r = bgm.make(path.join(bgm.MDIR, name), dur, bgmWav);
+        console.log(`♫ your music: ${name} (${r.trackLen.toFixed(0)} s) looped x${r.copies} with ${r.xfade} s cross-fades to fill ${dur.toFixed(0)} s`); }
+      catch (e) { console.log('♫ music skipped: ' + e.message); bgmWav = null; } }
+    else console.log('♫ no music in music/ (put an mp3/m4a there to add background music)');
+  }
+  const inA = []; if (wav) inA.push('-i', wavPath); if (bgmWav) inA.push('-i', bgmWav); if (voice) inA.push('-i', voice);
   let filt = [], map = [];
   if (wav && voice) { filt = ['-filter_complex', `[1:a]volume=${MV}[m];[2:a]highpass=f=70,loudnorm=I=-16[v];[v]asplit[v1][v2];[m][v2]sidechaincompress=threshold=0.04:ratio=8:attack=20:release=500[md];[v1][md]amix=inputs=2:duration=longest:normalize=0[a]`]; map = ['-map', '0:v', '-map', '[a]']; }
+  else if (bgmWav && voice) { const BV = +opt('musicvol') || 1; filt = ['-filter_complex', `[1:a]volume=${BV}[m];[2:a]highpass=f=70,loudnorm=I=-16:TP=-1.5[v];[v]asplit[v1][v2];[m][v2]sidechaincompress=threshold=0.03:ratio=6:attack=30:release=700:makeup=1[md];[v1][md]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.89[a]`]; map = ['-map', '0:v', '-map', '[a]']; }
+  else if (bgmWav) { filt = ['-filter_complex', `[1:a]volume=${(+opt('musicvol') || 1) * 1.8}[a]`]; map = ['-map', '0:v', '-map', '[a]']; }
   else if (wav) { filt = ['-filter_complex', `[1:a]volume=${MV * 1.6}[a]`]; map = ['-map', '0:v', '-map', '[a]']; }
   else if (voice) { map = ['-map', '0:v', '-map', '1:a']; }
   const fullScale = DRAFT ? `scale=${OW / 2}:${OH / 2}` : `scale=${OW}:${OH}`;
   const ff = spawn('ffmpeg', ['-y', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', ...inA, ...filt, ...map, '-c:v', 'libx264', '-preset', 'medium', '-crf', DRAFT ? '26' : '17', '-pix_fmt', 'yuv420p', '-vf', fullScale, '-c:a', 'aac', '-b:a', '192k', '-t', String(dur), out], { stdio: ['pipe', 'inherit', 'inherit'] });
   for (let i = 0; i < n; i++) { await page.evaluate(t => window.__ENGINE.seek(t), i / FPS); const buf = await page.screenshot({ type: 'jpeg', quality: 95 }); if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r)); if (i % 60 === 0) process.stdout.write(`\r${(i / n * 100).toFixed(0)}%`); }
-  ff.stdin.end(); await new Promise(r => ff.on('close', r)); await browser.close(); if (fs.existsSync(wavPath)) fs.unlinkSync(wavPath); console.log(`\n✓ ${out}`);
+  ff.stdin.end(); await new Promise(r => ff.on('close', r)); await browser.close(); if (fs.existsSync(wavPath)) fs.unlinkSync(wavPath); if (bgmWav && fs.existsSync(bgmWav)) fs.unlinkSync(bgmWav); console.log(`\n✓ ${out}`);
 })();
