@@ -43,7 +43,7 @@ read -p "Type 1, 2 or 3 and press Enter [3]: " mode
 [ -z "$mode" ] && mode=3
 # every pause inside your recording is cut to 0.25 s automatically (--maxgap 0.25). Add --notighten below to keep your pauses.
 # music: your track in music/ (--musicvol 0.5) and the scene music (--scenemusicvol) are two separate layers.
-EXTRA=""
+EXTRA=""   # louder background music: EXTRA="--musicvol 2"  (1 = default, 2 = twice as loud, 0.5 = softer)
 if [ "$mode" = "1" ] || [ "$mode" = "3" ]; then
   echo ""; echo "=== Draft (quick) ==="
   node $RENDER "$t" --draft $EXTRA || { read -n 1 -s -r -p "Draft failed. Press any key to close."; exit 1; }
