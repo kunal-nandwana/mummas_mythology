@@ -84,3 +84,14 @@ All opt-in. Tones: `monsoon drizzle thunder clear`. Characters (cast.js): `pathi
 - **Mind**: `brain({shield,sleep,energy,arrows:[{at,text}],crackAt})`, `sugarPill({text,crack})`, `flame({level,sugar:[t..],label})`, `gears({speed,stopAt,label})`, `excuses({items:[{text,x,y,at,breakAt}]})`, `balance`, `chainRing`, `elastic`, `wobbleTable`, `wordRain`, `skillBars`, `lifeWheel({labels,pick,tag})`.
 - **Other**: `mirror({part:'back'|'front',crackAt})` (put a character at d .5 between the two parts), `stepStones`, `lectureHall()` (has `.board`) + `chalk({board,title,sub})`, `tower`, `capsToss`, `bike({x,rider})`.
 - Tiro font has no arrows or check marks: don't use `→` or `✓` in text.
+
+## Learning pack (Dec 2026, `desirable-difficulties-long-form/`, file `engine3/paintlayers2.js`)
+Painted-look layers for explainers about memory and study. All opt-in. Characters (paintfig.js, male leads): `aarav` (glasses, rust kurta, "you"), `kabir` (blue shirt), `sirji` (grey-haired teacher, glasses). `PF.make({glasses:true|colour})` draws glasses. Painted figure prop `marker` (highlighter) joins `phone pen book cup`.
+- `PT.tree({x,y(ground),s,crown,roots,fruit (0..1 or keyframes),gust:t,fall:t,soil:false,lab:{at,top,bot}})`: canopy = Retrieval, roots = Storage; `gust`+`fall` topples a shallow-rooted tree. Cover the roots with a `PT.ground` after it when `soil:false`.
+- `PT.gauges({x,y,h,gap,a,b (keyframes 0..1),at,la,lb,sa,sb})` two glass tubes (Storage blue, Retrieval gold).
+- `PT.textPage({x,y,w,h,lines,size,lh,fade:[t0,t1],frac,dust,hl:[{i,at,dur,w,col}],typed:t0,per,alpha,paper,ink,ruled})` paper page. `fade` makes words drift off (forgetting), `typed` writes words in, `hl` highlighter bands.
+- `PT.forgetCurve({x,y,w,h,t0,dur,from,reviews:[0..1],rl:[labels],ghost,col})`: reviews lift the curve and flatten its slope; `from` continues a curve drawn in an earlier shot.
+- `PT.groupBars({x,y,w,h,bw,groups:[{label,a,b,at|atA|atB}],names,nameAt,cols,unit:'%'})`, `PT.tiles({x,y,rows:[{label,seq:'ABC',at,y}],cell,per})`, `PT.mealRow({x,y,gap,heap:[...],at,food})`.
+- `PT.screenWin({mode:'tutorial'|'blank'|'code',x,y,w,h,alpha,tick,msg,msgAt,code,typed})`, `PT.chunk({n,x,y,spread,gather:[t0,t1],labels,name})`, `PT.stumble({words,stuck,stuckAt,x,y,t0,per})`, `PT.cardRow({items:[{text,sub,icon:'mark'|'page'|'play',at,col}],cw,y})`, `PT.candleRow({xs,y,at:[t|null..],labels:[[big,small]..]})`, `PT.weekDots({n,x,y,t0,per,label})`.
+- `PT.mountain({rocks,slide,lantern})` + `PT.trailY(x)` (ground height; put actor feet at `PT.trailY(x)+24`, see `climb()` in that story.js).
+- Story helper `S(line,mood,energy,tr,layers,cast,cam,extra)` in that story.js takes camera key times as fractions of the shot.

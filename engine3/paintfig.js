@@ -7,7 +7,7 @@
    Figures face +x (right); flip:true faces left. Limb angles: 0 = hangs straight down, + swings FORWARD (towards the face).
    lit.x: +1 = light arrives from the side the figure faces, -1 = from behind it (rim light); lit.y: -1 = from above; lit.k = strength 0..1.
    opt.item: 'phone' | 'pen' | 'book' | 'cup' | 'none'. opt.shadow:false hides the ground shadow. opt.phoneGlow = 0..1.
-   Pose parameters (POSES pStand, pSlump, pSit..., all keys are listed in POSE_DEF below).
+   opt.item also: 'marker'. Learning pack: CAST.aarav (glasses, rust kurta), CAST.sirji (teacher). Pose parameters (POSES pStand, pSlump, pSit..., all keys are listed in POSE_DEF below).
    ===================================================================== */
 Object.assign(POSE_DEF, { py: 0, px: 0, hunch: 0, nk: 0, n1: 6, n2: 8, f1: 4, f2: 6, l1: 0, l2: 0, m1: 0, m2: 0, eo: 1, gx: 0, gy: 0, mo: 0, grip: 0, fgrip: 0, br: 0 });
 const SIT = { py: 178, l1: 86, l2: 2, m1: 90, m2: 4 }, CROSS = { py: 338, px: -8, l1: 76, l2: -84, m1: 62, m2: -88 };
@@ -95,6 +95,7 @@ function pfHead(g, S, def, P, t, talk) {
   g.beginPath(); g.moveTo(14, ey + 1); g.quadraticCurveTo(26, ey - 10 * eo - 1, 40, ey + 1); g.quadraticCurveTo(26, ey + 6 * eo + 1, 14, ey + 1); g.closePath();
   if (eo > .14) { g.save(); g.fillStyle = '#efe6d6'; g.fill(); g.clip(); g.beginPath(); g.arc(ex + 4 + gx * 4, ey + gy * 3.2, 6.8, 0, TAU); g.fillStyle = def.eye || '#1c120c'; g.fill(); g.beginPath(); g.arc(ex + 6 + gx * 4, ey + gy * 3.2 - 2.2, 1.9, 0, TAU); g.fillStyle = 'rgba(255,255,255,.85)'; g.fill(); g.restore(); }
   g.beginPath(); g.moveTo(13, ey + 1.5); g.quadraticCurveTo(26, ey - 11 * eo - 2 + (eo < .15 ? 9 : 0), 41, ey + 2); g.strokeStyle = '#140c08'; g.lineWidth = fem ? 3.6 : 3.2; g.lineCap = 'round'; g.stroke();
+  if (def.glasses) { g.save(); g.strokeStyle = def.glasses === true ? '#1a1410' : def.glasses; g.lineWidth = 3.4; g.beginPath(); g.ellipse(28, ey + 2, 19, 16, 0, 0, TAU); g.stroke(); g.beginPath(); g.moveTo(9, ey + 1); g.lineTo(-14, ey - 2); g.stroke(); g.fillStyle = 'rgba(200,230,255,.16)'; g.fill(); g.restore(); }
   const br = P('br'); g.beginPath(); g.moveTo(11, ey - 14 - br * 4); g.quadraticCurveTo(27, ey - 22 - (br < 0 ? -br * 7 : 0), 44, ey - 16 + br * 4); g.strokeStyle = shade(hc, -.05); g.lineWidth = def.brow || 4.4; g.stroke();
   /* mouth */
   const mo = P('mo'), mx = 53, my = 38, op = talk ? .5 + .5 * Math.sin(t * 17) : 0;
@@ -129,6 +130,7 @@ function pfItem(g, S, kind, wrist, fa, t, o = {}) {
     g.globalCompositeOperation = 'lighter'; PT.glow(g, 0, 0, 300 * (o.phoneGlow ?? 1), '#8fd0ff', .34 * (o.phoneGlow ?? 1));
   } else if (kind === 'pen') { g.translate(4, 30); g.rotate(.9); g.fillStyle = '#16161a'; g.fillRect(-3, -34, 6, 64); g.fillStyle = '#d8b44a'; g.fillRect(-3, -34, 6, 9); g.beginPath(); g.moveTo(-3, 30); g.lineTo(3, 30); g.lineTo(0, 40); g.fill(); }
   else if (kind === 'book') { g.translate(14, 26); g.rotate(-.5); pfFill(g, S, '#7a2f2a', [0, 0, 70], gg => { gg.beginPath(); gg.roundRect(-52, -38, 104, 76, 5); }, { rim: false }); g.fillStyle = '#e8dcc0'; g.fillRect(-48, -34, 48, 68); g.fillStyle = '#d8ccae'; g.fillRect(2, -34, 46, 68); g.strokeStyle = 'rgba(60,40,30,.35)'; g.lineWidth = 2; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(-42, -24 + i * 10); g.lineTo(-8, -24 + i * 10); g.moveTo(8, -24 + i * 10); g.lineTo(42, -24 + i * 10); g.stroke(); } }
+  else if (kind === 'marker') { g.translate(4, 30); g.rotate(.9); g.fillStyle = '#2a2a30'; g.fillRect(-5, -30, 10, 56); g.fillStyle = '#ffe84a'; g.fillRect(-5, -30, 10, 14); g.beginPath(); g.moveTo(-5, 26); g.lineTo(5, 26); g.lineTo(2, 38); g.lineTo(-2, 38); g.fill(); }
   else if (kind === 'cup') { g.translate(10, 28); pfFill(g, S, '#e8e0d0', [0, 0, 30], gg => { gg.beginPath(); gg.roundRect(-16, -20, 32, 40, 5); }, { lineW: 2 }); g.fillStyle = '#6a3a1c'; g.fillRect(-14, -18, 28, 7); }
   g.restore();
 }
@@ -200,3 +202,6 @@ const lerpPt = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]
 /* ------------------------------ painted cast ------------------------------ */
 CAST.ira = PF.make({ name: 'ira', fem: true, skin: '#a9683f', hair: { style: 'braid', col: '#171110', tie: '#b02a22' }, top: { col: '#c98a2f', trim: '#7a3a22' }, pants: '#232838', shoe: '#2a1d18', scarf: { col: '#a8402c' }, phase: .4, hem: 100 });
 CAST.kabir = PF.make({ name: 'kabir', skin: '#b4744a', hair: { style: 'short', col: '#120d0b' }, top: { col: '#5d7391', trim: '#34465e' }, pants: '#2b2a30', shoe: '#1c1816', phase: 1.7, hem: 70, w: 1.28, headS: 1.02 });
+/* learning pack (Dec 2026): male leads of desirable-difficulties-long-form */
+CAST.aarav = PF.make({ name: 'aarav', skin: '#9a6038', hair: { style: 'short', col: '#0e0b0a' }, top: { col: '#b8643a', trim: '#7a3a22' }, pants: '#2a2a38', shoe: '#1c1612', phase: .9, hem: 70, w: 1.24, headS: 1.0, glasses: true });
+CAST.sirji = PF.make({ name: 'sirji', skin: '#a8704a', hair: { style: 'short', col: '#cfcac0' }, top: { col: '#e4dcc8', trim: '#8a7a5a' }, pants: '#3a3630', shoe: '#2a2018', phase: 2.3, hem: 80, w: 1.34, headS: 1.04, glasses: '#6a5a3a', brow: 5 });

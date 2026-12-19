@@ -2,7 +2,7 @@
    Runs <topic>/story.js against the engine in a stub sandbox (no browser needed) and returns the config and the timing plan. */
 const fs = require('fs'), path = require('path'), vm = require('vm'), crypto = require('crypto');
 const ROOT = path.join(__dirname, '..'), ENG = path.join(ROOT, 'engine3');
-const FILES = ['util.js', 'rig.js', 'body.js', 'cast.js', 'fx.js', 'paint.js', 'paintfig.js', 'paintscenes.js', 'paintlayers.js', 'music.js', 'core.js'];
+const FILES = ['util.js', 'rig.js', 'body.js', 'cast.js', 'fx.js', 'paint.js', 'paintfig.js', 'paintscenes.js', 'paintlayers.js', 'paintlayers2.js', 'music.js', 'core.js'];
 const read = f => fs.readFileSync(f, 'utf8');
 
 function engine3Topics() {
